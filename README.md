@@ -49,10 +49,12 @@ calculation_service/
 │       └── mappers.py         # hasil engine -> data response (per design standard)
 ├── tools/                     # alat pengembangan (tidak dipakai runtime)
 │   ├── port_engine.sh         # port seluruh engine + test dari python_calc
-│   └── port.sh, port_python_calc.sed   # port satu file (hanya import yang ditulis ulang)
+│   ├── port.sh, port_python_calc.sed   # port satu file (hanya import yang ditulis ulang)
+│   └── make_python_calc_v2_fixtures.py # output python_calc_V2 d_st 3 untuk test paritas
 └── tests/
     ├── engine/                # test python_calc, diport apa adanya
-    └── api/                   # test endpoint lewat FastAPI TestClient
+    ├── api/                   # test endpoint lewat FastAPI TestClient
+    └── fixtures/python_calc_v2/  # request + output python_calc_V2 (d_st 3)
 ```
 
 Aturan:
@@ -65,9 +67,15 @@ Aturan:
   ini: perubahan rumus dilakukan di python_calc dulu, lalu engine diport ulang.
 - Yang tidak diport: `application/output/` python_calc (penyusun nomor report PDF
   lama). Response API disusun `app/<fitur>/mappers.py`; layout report adalah tugas gateway.
+  Untuk d_st 3, setiap nilai angka output python_calc_V2 tetap ada di response dengan
+  rumus dan pembulatan V2, dijaga `tests/api/test_dst3_python_calc_v2_parity.py`. Setelah
+  port commit python_calc baru, jalankan ulang
+  `PYTHONPATH=../python_calc_V2 python3 tools/make_python_calc_v2_fixtures.py`.
 - Engine membulatkan setiap nilai menurut rounding profile design standard
   (`app/engine/calculation/rounding/`). Mapper tidak membulatkan ulang nilai engine; nilai
   yang ia turunkan sendiri (mis. wind load per arm) memakai rounding profile yang sama.
+  Pengecualian: nilai d_st 3 yang di python_calc_V2 tidak dibulatkan juga dibiarkan apa
+  adanya di sini.
 
 ## Instalasi & Persiapan
 
