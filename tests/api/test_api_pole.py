@@ -448,6 +448,17 @@ def test_report_values_are_new_jil_only(client, name):
         assert all("component_totals" not in case for case in position["wind_cases"])
 
 
+@pytest.mark.parametrize("name", ["arm_and_overhead_wire", "new_jil_arm"])
+def test_arm_object_front_area_times_quantity_has_no_float_noise(client, name):
+    body = example(name)
+    mounted = body["arms"][0]["objects"][0]
+    mounted.update(front_area_m2=0.058, quantity=3)  # 0.058 * 3 = 0.17400000000000002
+
+    (item,) = calculate(client, body)["arms"][0]["objects"][1:]
+
+    assert item["front_projected_area_m2"] == 0.174
+
+
 # ===== Upper/lower and Omni: ignored values do not change any result =====
 def test_straight_pole_ignores_upper_values(client):
     plain = example("direct_object_oblique")

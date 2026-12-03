@@ -5,7 +5,9 @@ layout, but it may not drop a V2 value, change its formula or its rounding.
 tests/fixtures/python_calc_v2/dst3_expected.json is V2's own output
 (application/output/standard_3.py) for the requests in dst3_requests.json,
 written by tools/make_python_calc_v2_fixtures.py. Values are compared exactly,
-so V2's unrounded values (e.g. 535.8000000000001) must come through as they are.
+except the few V2 leaves unrounded: every number the service sends is final (the
+gateway does not round, decided 2026-12-03), so those are compared after rounding
+them with the d_st 3 rounding profile (V2_ROUNDED_BY_CALC).
 
 Every V2 leaf must be compared here or be listed in V2_NOT_CARRIED; a new V2
 field fails the test until it is mapped.
@@ -15,6 +17,9 @@ import json
 from pathlib import Path
 
 import pytest
+
+from app.engine.calculation.rounding import CalculationValueType, rounding_profile_for
+from app.engine.domain.standards import DesignStandardCode
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "python_calc_v2"
 REQUESTS = json.loads((FIXTURES / "dst3_requests.json").read_text())
@@ -29,6 +34,21 @@ V2_NOT_CARRIED = {
     "arms[].material": "text; slot 19, the gateway sends it in the request",
     "arms[].totals.status_display": 'text "O.K"/"N.G"; checks[].status carries it',
     "evaluated_positions[].totals.status_display": 'text "O.K"/"N.G"; checks[].status carries it',
+}
+
+ROUNDING = rounding_profile_for(DesignStandardCode.OLD_LIGHTING_POLE)
+
+# V2 values V2 leaves unrounded; the API sends them rounded with the d_st 3
+# profile (decided 2026-12-03, gateway-reply-2026-12-03.md K-2). Only float
+# noise or input digits past the 3rd place differ.
+V2_ROUNDED_BY_CALC = {
+    "arms[].specification.wind_coefficient": lambda v: ROUNDING.policy.apply(v, 3),
+    "arms[].objects[].wind_coefficient": lambda v: ROUNDING.policy.apply(v, 3),
+    "arms[].totals.wind_load_n": lambda v: ROUNDING.apply(v, CalculationValueType.LOAD),
+    "evaluated_positions[].totals.moment_due_to_arm_fix_load_nm":
+        lambda v: ROUNDING.apply(v, CalculationValueType.MOMENT),
+    "evaluated_positions[].totals.wire_tension_moment_nm":
+        lambda v: ROUNDING.apply(v, CalculationValueType.MOMENT),
 }
 
 
@@ -48,6 +68,8 @@ class Parity:
 
     def same(self, path: str, v2_value, api_value, where: str = "") -> None:
         self.compared.add(path)
+        if path in V2_ROUNDED_BY_CALC:
+            v2_value = V2_ROUNDED_BY_CALC[path](v2_value)
         if v2_value != api_value or isinstance(v2_value, bool) is not isinstance(api_value, bool):
             self.errors.append(f"{path}{where}: V2 {v2_value!r} != API {api_value!r}")
 

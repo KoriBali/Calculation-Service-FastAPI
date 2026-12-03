@@ -68,14 +68,15 @@ Aturan:
 - Yang tidak diport: `application/output/` python_calc (penyusun nomor report PDF
   lama). Response API disusun `app/<fitur>/mappers.py`; layout report adalah tugas gateway.
   Untuk d_st 3, setiap nilai angka output python_calc_V2 tetap ada di response dengan
-  rumus dan pembulatan V2, dijaga `tests/api/test_dst3_python_calc_v2_parity.py`. Setelah
+  rumus V2, dijaga `tests/api/test_dst3_python_calc_v2_parity.py`. Setelah
   port commit python_calc baru, jalankan ulang
   `PYTHONPATH=../python_calc_V2 python3 tools/make_python_calc_v2_fixtures.py`.
 - Engine membulatkan setiap nilai menurut rounding profile design standard
   (`app/engine/calculation/rounding/`). Mapper tidak membulatkan ulang nilai engine; nilai
   yang ia turunkan sendiri (mis. wind load per arm) memakai rounding profile yang sama.
-  Pengecualian: nilai d_st 3 yang di python_calc_V2 tidak dibulatkan juga dibiarkan apa
-  adanya di sini.
+  Setiap angka di response sudah final (gateway tidak membulatkan): nilai d_st 3 yang di
+  python_calc_V2 tidak dibulatkan, di sini dibulatkan dengan rounding profile yang sama
+  (`V2_ROUNDED_BY_CALC` di test paritas).
 
 ## Instalasi & Persiapan
 

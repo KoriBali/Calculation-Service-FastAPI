@@ -38,9 +38,8 @@ dibuka:
 - `evaluated_positions_m` harus unik dan tidak boleh di bawah `base_elevation_m`.
 
 ### Response 200
-Envelope `{"success": true, "data": {...}}`. Semua nilai sudah dibulatkan engine
-(aturan rounding design standard), kecuali beberapa nilai d_st 3 yang dibawa apa
-adanya dari python_calc_V2 (lihat di bawah). Key mencantumkan satuan (`_m`, `_n`, `_nm`,
+Envelope `{"success": true, "data": {...}}`. Semua nilai sudah final dan dibulatkan
+dengan aturan rounding design standard; gateway tidak membulatkan lagi. Key mencantumkan satuan (`_m`, `_n`, `_nm`,
 `_n_mm2`, ...). Isi `data` (bentuknya sama untuk kedua design standard):
 - `schema_version`: `"2.2"`. Simpan bersama hasil.
 - `summary.status`: `"OK"` atau `"NG"`, dari seluruh `checks` (tiang dan arm).
@@ -76,7 +75,8 @@ adanya dari python_calc_V2 (lihat di bawah). Key mencantumkan satuan (`_m`, `_n`
 
 ### Tambahan d_st 3 dari output python_calc_V2
 Hanya design standard 3. Semua nilai angka output python_calc_V2
-(`application/output/standard_3.py`) dibawa dengan rumus dan pembulatan V2:
+(`application/output/standard_3.py`) dibawa dengan rumus V2. Nilai yang di V2 tidak
+dibulatkan, di sini dibulatkan dengan rounding profile d_st 3:
 - `conditions`: `pole_shape_factor` (0.7), `arm_object_shape_factor` dan
   `overhead_wire_shape_factor` (1.0), `short_term_allowable_bending_stress_n_mm2`
   (posisi cek pertama).
@@ -85,15 +85,14 @@ Hanya design standard 3. Semua nilai angka output python_calc_V2
 - `arms[]`: input arm (`diameter_mm`, `thickness_mm`, `total_length_m`,
   `exposed_length_m`, `installation_height_m`, `fixed_angle_deg`, `quantity`),
   `objects[].wind_cases[]` (projected area dan wind load per wind case),
-  `wind_cases[].wind_load_n` (jumlah wind load objek, **tidak dibulatkan**), dan
-  `checks[].limit_ratio`. `objects[].wind_coefficient` = nilai input, tanpa
-  pembulatan 3 desimal.
+  `wind_cases[].wind_load_n` (jumlah wind load objek, dibulatkan sebagai LOAD), dan
+  `checks[].limit_ratio`.
 - `evaluated_positions[].wind_cases[].totals`: `arm_wind_load_n` (semua arm),
-  `arm_fix_load_moment_nm` (jumlah, **tidak dibulatkan**), komponen X/Y
+  komponen X/Y
   `arm_fix_load_moment_*` dan `wind_tension_moment_*`, serta
   `ordinary_wind_moment_nm` (= `combined_moment_x_nm`) dan
   `wire_tension_moment_nm` (= |`combined_moment_y_nm`| − `arm_fix_load_moment_nm`,
-  **tidak dibulatkan**). Dua nilai terakhir mengikuti rumus V2: hanya berarti
+  dibulatkan sebagai MOMENT). Dua nilai terakhir mengikuti rumus V2: hanya berarti
   momen angin dan momen tension kabel bila semua kabel dan arm di 0°; bila ada
   yang bersudut, lihat komponen X/Y. `checks[].limit_ratio`.
 
