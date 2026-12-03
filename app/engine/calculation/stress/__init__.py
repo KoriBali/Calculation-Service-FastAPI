@@ -1,6 +1,6 @@
 """Stress calculation policies and immutable result objects.
 
-Ported from python_calc ``calculation/stress/__init__.py`` (commit 270d23b).
+Ported from python_calc ``calculation/stress/__init__.py`` (commit b6ca120).
 """
 
 from .base import StressPolicy

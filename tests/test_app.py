@@ -11,7 +11,9 @@ def test_health(client):
 
 @pytest.mark.parametrize(
     "path",
-    ["/api/section-check/calculate", "/api/load-object/calculate", "/api/opening-part/calculate"],
+    # /api/opening-part/calculate is back with the python_calc b6ca120 contract
+    # (tests/api/test_api_opening_part.py).
+    ["/api/section-check/calculate", "/api/load-object/calculate"],
 )
 def test_legacy_endpoints_are_gone(client, path):
     assert client.post(path, json={}).status_code == 404

@@ -1,6 +1,6 @@
 """Tests for VBA-compatible significant-figure rounding.
 
-Ported from python_calc ``tests/test_significant_figure.py`` (commit 270d23b).
+Ported from python_calc ``tests/test_significant_figure.py`` (commit b6ca120).
 """
 
 import unittest

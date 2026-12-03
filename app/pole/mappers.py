@@ -10,7 +10,7 @@ derives (wire fixed tension, per-arm wind load, arm object front area) use the
 same domain methods and rounding profile the engine uses.
 
 d_st 3 also carries every numeric value of the python_calc_V2 output layer
-(``application/output/standard_3.py``, commit 270d23b) with V2's own formula.
+(``application/output/standard_3.py``, commit b6ca120) with V2's own formula.
 Every number leaves this service final (the gateway does not round): the few
 values V2 leaves unrounded are rounded here with the design standard's rounding
 profile. Suspected V2 output bugs (e.g. ordinary_wind_moment_nm /
@@ -42,7 +42,7 @@ from app.engine.domain.materials import get_pole_material
 from app.engine.domain.overhead_wire import OverheadWire
 from app.engine.domain.pole import PoleObject, PoleSectionProperties
 from app.engine.domain.standards import DesignStandard
-from app.pole.schemas import PoleStandard3Request, PoleStandard7Request
+from app.shared.schemas.pole_request import PoleStandard3Request, PoleStandard7Request
 
 SCHEMA_VERSION = "2.2"
 

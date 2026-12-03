@@ -1,6 +1,6 @@
 """Design-standard identities used by the calculation engine.
 
-Ported from python_calc ``domain/standards/__init__.py`` (commit 270d23b).
+Ported from python_calc ``domain/standards/__init__.py`` (commit b6ca120).
 """
 
 from typing import TYPE_CHECKING, Any

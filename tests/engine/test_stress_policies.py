@@ -1,6 +1,6 @@
 """Tests for the confirmed non-concrete d_st 1, 2, and 6 stress policy.
 
-Ported from python_calc ``tests/test_stress_policies.py`` (commit 270d23b).
+Ported from python_calc ``tests/test_stress_policies.py`` (commit b6ca120).
 """
 
 import unittest

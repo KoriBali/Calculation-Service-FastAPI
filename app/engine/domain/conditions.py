@@ -1,6 +1,6 @@
 """Wind and seismic conditions used by the calculation engine.
 
-Ported from python_calc ``domain/conditions.py`` (commit 270d23b).
+Ported from python_calc ``domain/conditions.py`` (commit b6ca120).
 """
 
 from dataclasses import dataclass

@@ -1,6 +1,6 @@
 """Tests for wind-case selection without load calculations.
 
-Ported from python_calc ``tests/test_wind_case_policies.py`` (commit 270d23b).
+Ported from python_calc ``tests/test_wind_case_policies.py`` (commit b6ca120).
 """
 
 import unittest

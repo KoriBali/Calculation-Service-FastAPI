@@ -38,30 +38,34 @@ calculation_service/
 │   │   └── calculation/       # = python_calc calculation/: calculator per objek,
 │   │                          #   policy (wind, seismic, stress, rounding), workflow per d_st
 │   ├── shared/                # dipakai lebih dari satu fitur
-│   │   ├── schemas/           # sub-schema input (pydantic): pole, direct object, OHW, arm
+│   │   ├── schemas/           # sub-schema input (pydantic): pole, direct object, OHW, arm,
+│   │   │                      #   pole_request.py (body pole/calculate, juga dipakai opening part)
 │   │   ├── adapters.py        # schema -> objek engine
+│   │   ├── pole_inputs.py     # request tiang -> design standard + objek engine
 │   │   ├── errors.py          # 400 body bukan JSON object, 422 input tidak valid
 │   │   └── response.py        # amplop {success, data, unique_code}
-│   └── <fitur>/               # contoh: pole/
+│   └── <fitur>/               # pole/ (POST /api/pole/calculate),
+│       │                      #   opening_part/ (POST /api/opening-part/calculate, d_st 3)
 │       ├── routes.py          # APIRouter + endpoint, tanpa logika hitung
+│       ├── docs.py            # deskripsi + contoh OpenAPI
 │       ├── schemas.py         # request khusus fitur (memakai shared/schemas)
 │       ├── services.py        # schema -> adapter -> engine -> mapper
 │       └── mappers.py         # hasil engine -> data response (per design standard)
 ├── tools/                     # alat pengembangan (tidak dipakai runtime)
 │   ├── port_engine.sh         # port seluruh engine + test dari python_calc
 │   ├── port.sh, port_python_calc.sed   # port satu file (hanya import yang ditulis ulang)
-│   └── make_python_calc_v2_fixtures.py # output python_calc_V2 d_st 3 untuk test paritas
+│   └── make_python_calc_v2_fixtures.py # output python_calc_V2 d_st 3 + opening part untuk test paritas
 └── tests/
     ├── engine/                # test python_calc, diport apa adanya
     ├── api/                   # test endpoint lewat FastAPI TestClient
-    └── fixtures/python_calc_v2/  # request + output python_calc_V2 (d_st 3)
+    └── fixtures/python_calc_v2/  # request + output python_calc_V2 (d_st 3, opening part)
 ```
 
 Aturan:
 
 - `app/engine/` hanya boleh meng-import stdlib dan `app.engine.*` (dijaga `tests/test_engine_boundary.py`).
 - Folder fitur tidak boleh meng-import folder fitur lain. Yang dipakai bersama dipindah ke `app/shared/`.
-- Engine adalah salinan python_calc commit `270d23b` (rumus, rounding, policy per
+- Engine adalah salinan python_calc commit `b6ca120` (rumus, rounding, policy per
   design standard). `tools/port_engine.sh` menyalin file apa adanya dan hanya menulis
   ulang import (`domain.` → `app.engine.domain.`, dst.). Engine tidak diubah di repo
   ini: perubahan rumus dilakukan di python_calc dulu, lalu engine diport ulang.
@@ -77,6 +81,10 @@ Aturan:
   Setiap angka di response sudah final (gateway tidak membulatkan): nilai d_st 3 yang di
   python_calc_V2 tidak dibulatkan, di sini dibulatkan dengan rounding profile yang sama
   (`V2_ROUNDED_BY_CALC` di test paritas).
+- Opening part (`app/opening_part/`): python_calc_V2 belum punya mapping JSON-nya, jadi
+  layout milik service (schema `1.0`, terpisah dari pole). Semua nilai hasil V2 dibawa,
+  dijaga `tests/api/test_opening_part_python_calc_v2_parity.py`. Nilai yang V2 biarkan
+  presisi penuh (c..h, h/g R-Type, Iy R-Type) dibulatkan 2 desimal untuk tampilan saja.
 
 ## Instalasi & Persiapan
 

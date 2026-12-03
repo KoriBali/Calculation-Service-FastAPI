@@ -1,6 +1,6 @@
 """Tests for design-standard capability declarations.
 
-Ported from python_calc ``tests/test_design_standard_features.py`` (commit 270d23b).
+Ported from python_calc ``tests/test_design_standard_features.py`` (commit b6ca120).
 """
 
 import unittest

@@ -2,7 +2,8 @@
 
 The body is a union discriminated by ``design_standard``; the route declares
 the discriminator (``Body(discriminator=...)``), so a body is validated only
-against the model of its own standard.
+against the model of its own standard. Shared because the opening part request
+carries a whole design standard 3 pole request.
 """
 
 from typing import Annotated, Literal

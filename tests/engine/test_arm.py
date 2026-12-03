@@ -1,6 +1,6 @@
 """Domain and calculation tests for Arm_Spec/AO_Each/Arm_Part/Arm_Kmpl.
 
-Ported from python_calc ``tests/test_arm.py`` (commit 270d23b).
+Ported from python_calc ``tests/test_arm.py`` (commit b6ca120).
 """
 
 import unittest
