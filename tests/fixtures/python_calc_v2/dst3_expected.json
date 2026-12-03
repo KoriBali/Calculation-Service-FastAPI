@@ -1,0 +1,1900 @@
+{
+ "python_calc_v2_commit": "270d23b",
+ "generated_by": "tools/make_python_calc_v2_fixtures.py",
+ "scenarios": {
+  "case3": {
+   "design_standard": 3,
+   "design_standard_name": "Old Lighting Pole",
+   "schema_version": "1.0",
+   "status": "READY",
+   "conditions": {
+    "standard_label": "JIL",
+    "wind_speed_m_s": 60.0,
+    "air_density_kg_m3": 1.23,
+    "wind_pressure_n_m2": 2214.0,
+    "pole_shape_factor": 0.7,
+    "arm_object_shape_factor": 1.0,
+    "overhead_wire_shape_factor": 1.0,
+    "short_term_allowable_bending_stress_n_mm2": 235,
+    "wind_case": {
+     "code": "STRAIGHT",
+     "direction_deg": 90.0
+    }
+   },
+   "overhead_wires": [
+    {
+     "name": "OHW-1",
+     "diameter_mm": 11.5,
+     "mass_per_length_kg_m": 0.19,
+     "elevation_m": 6.0,
+     "span_length_m": 10.0,
+     "sag_ratio_percent": 3.0,
+     "wind_coefficient": 1.0,
+     "fix_load_per_length_n_m": 1.86,
+     "fixed_tension_n": 77.5,
+     "combined_wind_line_load_n_m": 25.53,
+     "wind_tension_n": 1063.8
+    }
+   ],
+   "arms": [
+    {
+     "name": "Arm-1",
+     "arm_type": "SingleRoundStraight",
+     "material": "STK400",
+     "diameter_mm": 60.5,
+     "thickness_mm": 3.8,
+     "total_length_m": 0.18,
+     "exposed_length_m": 0.18,
+     "installation_height_m": 10.1,
+     "fixed_angle_deg": 0.0,
+     "quantity": 1,
+     "specification": {
+      "section_area_cm2": 6.77,
+      "section_modulus_cm3": 9.03,
+      "moment_of_inertia_cm4": 27.32,
+      "radius_of_gyration_cm": 2.01,
+      "fix_load_n": 9.4,
+      "projected_area_m2": 0.011,
+      "wind_coefficient": 0.7
+     },
+     "objects": [
+      {
+       "index": 0,
+       "name": "Arm-1",
+       "object_type": "ArmBody",
+       "quantity": 1,
+       "fix_load_n": 9.4,
+       "projected_area_m2": 0.011,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 17.0,
+       "horizontal_load_distance_m": 0.09,
+       "moment_due_to_fix_load_nm": 0.8,
+       "moment_due_to_wind_load_nm": 1.5
+      },
+      {
+       "index": 1,
+       "name": "AO-11",
+       "object_type": "Omni",
+       "quantity": 1,
+       "fix_load_n": 137.3,
+       "projected_area_m2": 0.13,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 287.8,
+       "horizontal_load_distance_m": 0.18,
+       "moment_due_to_fix_load_nm": 24.7,
+       "moment_due_to_wind_load_nm": 51.8
+      }
+     ],
+     "totals": {
+      "fix_load_n": 146.7,
+      "wind_load_n": 304.8,
+      "moment_due_to_fix_load_nm": 25.5,
+      "moment_due_to_wind_load_nm": 53.3,
+      "combined_moment_nm": 59.1,
+      "bending_stress_n_mm2": 6.5,
+      "allowable_stress_n_mm2": 235,
+      "utilization_ratio": 0.028,
+      "limit_ratio": 1.0,
+      "status_code": "OK",
+      "status_display": "O.K"
+     }
+    }
+   ],
+   "evaluated_positions": [
+    {
+     "evaluated_position_m": 0.0,
+     "evaluated_pole_name": "Pole-2",
+     "material": "STK400",
+     "diameter_mm": 175.0,
+     "thickness_mm": 4.0,
+     "section_modulus_cm3": 89.81,
+     "load_rows": [
+      {
+       "source_type": "ARM",
+       "name": "Arm-1",
+       "quantity": 1,
+       "fix_load_n": 146.7,
+       "wind_load_n": 304.8
+      },
+      {
+       "source_type": "OVERHEAD_WIRE",
+       "name": "OHW-1",
+       "quantity": 1,
+       "fix_load_n": 9.3,
+       "projected_area_m2": 0.058,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 128.4
+      },
+      {
+       "source_type": "POLE",
+       "name": "Pole-1",
+       "quantity": 1,
+       "fix_load_n": 1170.9,
+       "projected_area_m2": 1.25,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 1937.3,
+       "load_center_height_m": 4.433,
+       "wind_moment_nm": 8588.1
+      },
+      {
+       "source_type": "POLE",
+       "name": "Pole-2",
+       "quantity": 1,
+       "fix_load_n": 16.5,
+       "projected_area_m2": 0.018,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 27.9,
+       "load_center_height_m": 0.05,
+       "wind_moment_nm": 1.4
+      }
+     ],
+     "totals": {
+      "vertical_fix_load_n": 1343.4,
+      "ordinary_wind_load_n": 2398.4,
+      "wire_wind_tension_n": 1063.8,
+      "resultant_horizontal_load_n": 2623.7,
+      "moment_due_to_arm_fix_load_nm": 25.5,
+      "ordinary_wind_moment_nm": 12438.4,
+      "wire_tension_moment_nm": 6382.8,
+      "combined_moment_nm": 13992.1,
+      "bending_stress_n_mm2": 155.8,
+      "allowable_stress_n_mm2": 235,
+      "utilization_ratio": 0.663,
+      "limit_ratio": 1.0,
+      "status_code": "OK",
+      "status_display": "O.K"
+     }
+    }
+   ]
+  },
+  "case3_wire_45": {
+   "design_standard": 3,
+   "design_standard_name": "Old Lighting Pole",
+   "schema_version": "1.0",
+   "status": "READY",
+   "conditions": {
+    "standard_label": "JIL",
+    "wind_speed_m_s": 60.0,
+    "air_density_kg_m3": 1.23,
+    "wind_pressure_n_m2": 2214.0,
+    "pole_shape_factor": 0.7,
+    "arm_object_shape_factor": 1.0,
+    "overhead_wire_shape_factor": 1.0,
+    "short_term_allowable_bending_stress_n_mm2": 235,
+    "wind_case": {
+     "code": "STRAIGHT",
+     "direction_deg": 90.0
+    }
+   },
+   "overhead_wires": [
+    {
+     "name": "OHW-1",
+     "diameter_mm": 11.5,
+     "mass_per_length_kg_m": 0.19,
+     "elevation_m": 6.0,
+     "span_length_m": 10.0,
+     "sag_ratio_percent": 3.0,
+     "wind_coefficient": 1.0,
+     "fix_load_per_length_n_m": 1.86,
+     "fixed_tension_n": 77.5,
+     "combined_wind_line_load_n_m": 18.1,
+     "wind_tension_n": 754.2
+    }
+   ],
+   "arms": [
+    {
+     "name": "Arm-1",
+     "arm_type": "SingleRoundStraight",
+     "material": "STK400",
+     "diameter_mm": 60.5,
+     "thickness_mm": 3.8,
+     "total_length_m": 0.18,
+     "exposed_length_m": 0.18,
+     "installation_height_m": 10.1,
+     "fixed_angle_deg": 0.0,
+     "quantity": 1,
+     "specification": {
+      "section_area_cm2": 6.77,
+      "section_modulus_cm3": 9.03,
+      "moment_of_inertia_cm4": 27.32,
+      "radius_of_gyration_cm": 2.01,
+      "fix_load_n": 9.4,
+      "projected_area_m2": 0.011,
+      "wind_coefficient": 0.7
+     },
+     "objects": [
+      {
+       "index": 0,
+       "name": "Arm-1",
+       "object_type": "ArmBody",
+       "quantity": 1,
+       "fix_load_n": 9.4,
+       "projected_area_m2": 0.011,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 17.0,
+       "horizontal_load_distance_m": 0.09,
+       "moment_due_to_fix_load_nm": 0.8,
+       "moment_due_to_wind_load_nm": 1.5
+      },
+      {
+       "index": 1,
+       "name": "AO-11",
+       "object_type": "Omni",
+       "quantity": 1,
+       "fix_load_n": 137.3,
+       "projected_area_m2": 0.13,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 287.8,
+       "horizontal_load_distance_m": 0.18,
+       "moment_due_to_fix_load_nm": 24.7,
+       "moment_due_to_wind_load_nm": 51.8
+      }
+     ],
+     "totals": {
+      "fix_load_n": 146.7,
+      "wind_load_n": 304.8,
+      "moment_due_to_fix_load_nm": 25.5,
+      "moment_due_to_wind_load_nm": 53.3,
+      "combined_moment_nm": 59.1,
+      "bending_stress_n_mm2": 6.5,
+      "allowable_stress_n_mm2": 235,
+      "utilization_ratio": 0.028,
+      "limit_ratio": 1.0,
+      "status_code": "OK",
+      "status_display": "O.K"
+     }
+    }
+   ],
+   "evaluated_positions": [
+    {
+     "evaluated_position_m": 0.0,
+     "evaluated_pole_name": "Pole-2",
+     "material": "STK400",
+     "diameter_mm": 175.0,
+     "thickness_mm": 4.0,
+     "section_modulus_cm3": 89.81,
+     "load_rows": [
+      {
+       "source_type": "ARM",
+       "name": "Arm-1",
+       "quantity": 1,
+       "fix_load_n": 146.7,
+       "wind_load_n": 304.8
+      },
+      {
+       "source_type": "OVERHEAD_WIRE",
+       "name": "OHW-1",
+       "quantity": 1,
+       "fix_load_n": 9.3,
+       "projected_area_m2": 0.041,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 90.8
+      },
+      {
+       "source_type": "POLE",
+       "name": "Pole-1",
+       "quantity": 1,
+       "fix_load_n": 1170.9,
+       "projected_area_m2": 1.25,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 1937.3,
+       "load_center_height_m": 4.433,
+       "wind_moment_nm": 8588.1
+      },
+      {
+       "source_type": "POLE",
+       "name": "Pole-2",
+       "quantity": 1,
+       "fix_load_n": 16.5,
+       "projected_area_m2": 0.018,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 27.9,
+       "load_center_height_m": 0.05,
+       "wind_moment_nm": 1.4
+      }
+     ],
+     "totals": {
+      "vertical_fix_load_n": 1343.4,
+      "ordinary_wind_load_n": 2360.8,
+      "wire_wind_tension_n": 754.2,
+      "resultant_horizontal_load_n": 1903.8,
+      "moment_due_to_arm_fix_load_nm": 25.5,
+      "ordinary_wind_moment_nm": 9013.6,
+      "wire_tension_moment_nm": 3199.2,
+      "combined_moment_nm": 9573.1,
+      "bending_stress_n_mm2": 106.6,
+      "allowable_stress_n_mm2": 235,
+      "utilization_ratio": 0.454,
+      "limit_ratio": 1.0,
+      "status_code": "OK",
+      "status_display": "O.K"
+     }
+    }
+   ]
+  },
+  "two_arms": {
+   "design_standard": 3,
+   "design_standard_name": "Old Lighting Pole",
+   "schema_version": "1.0",
+   "status": "READY",
+   "conditions": {
+    "standard_label": "JIL",
+    "wind_speed_m_s": 60.0,
+    "air_density_kg_m3": 1.23,
+    "wind_pressure_n_m2": 2214.0,
+    "pole_shape_factor": 0.7,
+    "arm_object_shape_factor": 1.0,
+    "overhead_wire_shape_factor": 1.0,
+    "short_term_allowable_bending_stress_n_mm2": 235,
+    "wind_case": {
+     "code": "STRAIGHT",
+     "direction_deg": 90.0
+    }
+   },
+   "overhead_wires": [
+    {
+     "name": "OHW-1",
+     "diameter_mm": 11.5,
+     "mass_per_length_kg_m": 0.19,
+     "elevation_m": 6.0,
+     "span_length_m": 10.0,
+     "sag_ratio_percent": 3.0,
+     "wind_coefficient": 1.0,
+     "fix_load_per_length_n_m": 1.86,
+     "fixed_tension_n": 77.5,
+     "combined_wind_line_load_n_m": 25.53,
+     "wind_tension_n": 1063.8
+    }
+   ],
+   "arms": [
+    {
+     "name": "Arm-1",
+     "arm_type": "SingleRoundStraight",
+     "material": "STK400",
+     "diameter_mm": 60.5,
+     "thickness_mm": 3.8,
+     "total_length_m": 0.18,
+     "exposed_length_m": 0.18,
+     "installation_height_m": 10.1,
+     "fixed_angle_deg": 0.0,
+     "quantity": 1,
+     "specification": {
+      "section_area_cm2": 6.77,
+      "section_modulus_cm3": 9.03,
+      "moment_of_inertia_cm4": 27.32,
+      "radius_of_gyration_cm": 2.01,
+      "fix_load_n": 9.4,
+      "projected_area_m2": 0.011,
+      "wind_coefficient": 0.7
+     },
+     "objects": [
+      {
+       "index": 0,
+       "name": "Arm-1",
+       "object_type": "ArmBody",
+       "quantity": 1,
+       "fix_load_n": 9.4,
+       "projected_area_m2": 0.011,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 17.0,
+       "horizontal_load_distance_m": 0.09,
+       "moment_due_to_fix_load_nm": 0.8,
+       "moment_due_to_wind_load_nm": 1.5
+      },
+      {
+       "index": 1,
+       "name": "AO-11",
+       "object_type": "Omni",
+       "quantity": 1,
+       "fix_load_n": 137.3,
+       "projected_area_m2": 0.13,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 287.8,
+       "horizontal_load_distance_m": 0.18,
+       "moment_due_to_fix_load_nm": 24.7,
+       "moment_due_to_wind_load_nm": 51.8
+      }
+     ],
+     "totals": {
+      "fix_load_n": 146.7,
+      "wind_load_n": 304.8,
+      "moment_due_to_fix_load_nm": 25.5,
+      "moment_due_to_wind_load_nm": 53.3,
+      "combined_moment_nm": 59.1,
+      "bending_stress_n_mm2": 6.5,
+      "allowable_stress_n_mm2": 235,
+      "utilization_ratio": 0.028,
+      "limit_ratio": 1.0,
+      "status_code": "OK",
+      "status_display": "O.K"
+     }
+    },
+    {
+     "name": "Arm-2",
+     "arm_type": "SingleRoundStraight",
+     "material": "STK400",
+     "diameter_mm": 76.3,
+     "thickness_mm": 3.2,
+     "total_length_m": 1.2,
+     "exposed_length_m": 1.1,
+     "installation_height_m": 8.0,
+     "fixed_angle_deg": 0.0,
+     "quantity": 1,
+     "specification": {
+      "section_area_cm2": 7.35,
+      "section_modulus_cm3": 12.89,
+      "moment_of_inertia_cm4": 49.18,
+      "radius_of_gyration_cm": 2.59,
+      "fix_load_n": 67.9,
+      "projected_area_m2": 0.084,
+      "wind_coefficient": 0.7
+     },
+     "objects": [
+      {
+       "index": 0,
+       "name": "Arm-2",
+       "object_type": "ArmBody",
+       "quantity": 1,
+       "fix_load_n": 67.9,
+       "projected_area_m2": 0.084,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 130.2,
+       "horizontal_load_distance_m": 0.6,
+       "moment_due_to_fix_load_nm": 40.7,
+       "moment_due_to_wind_load_nm": 78.1
+      },
+      {
+       "index": 1,
+       "name": "AO-21",
+       "object_type": "Directional",
+       "quantity": 2,
+       "fix_load_n": 186.3,
+       "projected_area_m2": 0.4,
+       "wind_coefficient": 1.2,
+       "wind_load_n": 1062.7,
+       "horizontal_load_distance_m": 1.1,
+       "moment_due_to_fix_load_nm": 204.9,
+       "moment_due_to_wind_load_nm": 1169.0
+      }
+     ],
+     "totals": {
+      "fix_load_n": 254.2,
+      "wind_load_n": 1192.9,
+      "moment_due_to_fix_load_nm": 245.6,
+      "moment_due_to_wind_load_nm": 1247.1,
+      "combined_moment_nm": 1271.1,
+      "bending_stress_n_mm2": 98.6,
+      "allowable_stress_n_mm2": 235,
+      "utilization_ratio": 0.42,
+      "limit_ratio": 1.0,
+      "status_code": "OK",
+      "status_display": "O.K"
+     }
+    }
+   ],
+   "evaluated_positions": [
+    {
+     "evaluated_position_m": 0.0,
+     "evaluated_pole_name": "Pole-2",
+     "material": "STK400",
+     "diameter_mm": 175.0,
+     "thickness_mm": 4.0,
+     "section_modulus_cm3": 89.81,
+     "load_rows": [
+      {
+       "source_type": "ARM",
+       "name": "Arm-1",
+       "quantity": 1,
+       "fix_load_n": 146.7,
+       "wind_load_n": 1497.7
+      },
+      {
+       "source_type": "ARM",
+       "name": "Arm-2",
+       "quantity": 1,
+       "fix_load_n": 254.2,
+       "wind_load_n": 1497.7
+      },
+      {
+       "source_type": "OVERHEAD_WIRE",
+       "name": "OHW-1",
+       "quantity": 1,
+       "fix_load_n": 9.3,
+       "projected_area_m2": 0.058,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 128.4
+      },
+      {
+       "source_type": "POLE",
+       "name": "Pole-1",
+       "quantity": 1,
+       "fix_load_n": 1170.9,
+       "projected_area_m2": 1.25,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 1937.3,
+       "load_center_height_m": 4.433,
+       "wind_moment_nm": 8588.1
+      },
+      {
+       "source_type": "POLE",
+       "name": "Pole-2",
+       "quantity": 1,
+       "fix_load_n": 16.5,
+       "projected_area_m2": 0.018,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 27.9,
+       "load_center_height_m": 0.05,
+       "wind_moment_nm": 1.4
+      }
+     ],
+     "totals": {
+      "vertical_fix_load_n": 1597.6,
+      "ordinary_wind_load_n": 3591.3,
+      "wire_wind_tension_n": 1063.8,
+      "resultant_horizontal_load_n": 3745.5,
+      "moment_due_to_arm_fix_load_nm": 271.1,
+      "ordinary_wind_moment_nm": 21981.6,
+      "wire_tension_moment_nm": 6382.799999999999,
+      "combined_moment_nm": 22966.6,
+      "bending_stress_n_mm2": 255.7,
+      "allowable_stress_n_mm2": 235,
+      "utilization_ratio": 1.088,
+      "limit_ratio": 1.0,
+      "status_code": "NG",
+      "status_display": "N.G"
+     }
+    }
+   ]
+  },
+  "two_arms_arm2_90": {
+   "design_standard": 3,
+   "design_standard_name": "Old Lighting Pole",
+   "schema_version": "1.0",
+   "status": "READY",
+   "conditions": {
+    "standard_label": "JIL",
+    "wind_speed_m_s": 60.0,
+    "air_density_kg_m3": 1.23,
+    "wind_pressure_n_m2": 2214.0,
+    "pole_shape_factor": 0.7,
+    "arm_object_shape_factor": 1.0,
+    "overhead_wire_shape_factor": 1.0,
+    "short_term_allowable_bending_stress_n_mm2": 235,
+    "wind_case": {
+     "code": "STRAIGHT",
+     "direction_deg": 90.0
+    }
+   },
+   "overhead_wires": [
+    {
+     "name": "OHW-1",
+     "diameter_mm": 11.5,
+     "mass_per_length_kg_m": 0.19,
+     "elevation_m": 6.0,
+     "span_length_m": 10.0,
+     "sag_ratio_percent": 3.0,
+     "wind_coefficient": 1.0,
+     "fix_load_per_length_n_m": 1.86,
+     "fixed_tension_n": 77.5,
+     "combined_wind_line_load_n_m": 25.53,
+     "wind_tension_n": 1063.8
+    }
+   ],
+   "arms": [
+    {
+     "name": "Arm-1",
+     "arm_type": "SingleRoundStraight",
+     "material": "STK400",
+     "diameter_mm": 60.5,
+     "thickness_mm": 3.8,
+     "total_length_m": 0.18,
+     "exposed_length_m": 0.18,
+     "installation_height_m": 10.1,
+     "fixed_angle_deg": 0.0,
+     "quantity": 1,
+     "specification": {
+      "section_area_cm2": 6.77,
+      "section_modulus_cm3": 9.03,
+      "moment_of_inertia_cm4": 27.32,
+      "radius_of_gyration_cm": 2.01,
+      "fix_load_n": 9.4,
+      "projected_area_m2": 0.011,
+      "wind_coefficient": 0.7
+     },
+     "objects": [
+      {
+       "index": 0,
+       "name": "Arm-1",
+       "object_type": "ArmBody",
+       "quantity": 1,
+       "fix_load_n": 9.4,
+       "projected_area_m2": 0.011,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 17.0,
+       "horizontal_load_distance_m": 0.09,
+       "moment_due_to_fix_load_nm": 0.8,
+       "moment_due_to_wind_load_nm": 1.5
+      },
+      {
+       "index": 1,
+       "name": "AO-11",
+       "object_type": "Omni",
+       "quantity": 1,
+       "fix_load_n": 137.3,
+       "projected_area_m2": 0.13,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 287.8,
+       "horizontal_load_distance_m": 0.18,
+       "moment_due_to_fix_load_nm": 24.7,
+       "moment_due_to_wind_load_nm": 51.8
+      }
+     ],
+     "totals": {
+      "fix_load_n": 146.7,
+      "wind_load_n": 304.8,
+      "moment_due_to_fix_load_nm": 25.5,
+      "moment_due_to_wind_load_nm": 53.3,
+      "combined_moment_nm": 59.1,
+      "bending_stress_n_mm2": 6.5,
+      "allowable_stress_n_mm2": 235,
+      "utilization_ratio": 0.028,
+      "limit_ratio": 1.0,
+      "status_code": "OK",
+      "status_display": "O.K"
+     }
+    },
+    {
+     "name": "Arm-2",
+     "arm_type": "SingleRoundStraight",
+     "material": "STK400",
+     "diameter_mm": 76.3,
+     "thickness_mm": 3.2,
+     "total_length_m": 1.2,
+     "exposed_length_m": 1.1,
+     "installation_height_m": 8.0,
+     "fixed_angle_deg": 90.0,
+     "quantity": 1,
+     "specification": {
+      "section_area_cm2": 7.35,
+      "section_modulus_cm3": 12.89,
+      "moment_of_inertia_cm4": 49.18,
+      "radius_of_gyration_cm": 2.59,
+      "fix_load_n": 67.9,
+      "projected_area_m2": 0.084,
+      "wind_coefficient": 0.7
+     },
+     "objects": [
+      {
+       "index": 0,
+       "name": "Arm-2",
+       "object_type": "ArmBody",
+       "quantity": 1,
+       "fix_load_n": 67.9,
+       "projected_area_m2": 0.0,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 0.0,
+       "horizontal_load_distance_m": 0.6,
+       "moment_due_to_fix_load_nm": 40.7,
+       "moment_due_to_wind_load_nm": 78.1
+      },
+      {
+       "index": 1,
+       "name": "AO-21",
+       "object_type": "Directional",
+       "quantity": 2,
+       "fix_load_n": 186.3,
+       "projected_area_m2": 0.16,
+       "wind_coefficient": 1.2,
+       "wind_load_n": 425.1,
+       "horizontal_load_distance_m": 1.1,
+       "moment_due_to_fix_load_nm": 204.9,
+       "moment_due_to_wind_load_nm": 1169.0
+      }
+     ],
+     "totals": {
+      "fix_load_n": 254.2,
+      "wind_load_n": 425.1,
+      "moment_due_to_fix_load_nm": 245.6,
+      "moment_due_to_wind_load_nm": 1247.1,
+      "combined_moment_nm": 1271.1,
+      "bending_stress_n_mm2": 98.6,
+      "allowable_stress_n_mm2": 235,
+      "utilization_ratio": 0.42,
+      "limit_ratio": 1.0,
+      "status_code": "OK",
+      "status_display": "O.K"
+     }
+    }
+   ],
+   "evaluated_positions": [
+    {
+     "evaluated_position_m": 0.0,
+     "evaluated_pole_name": "Pole-2",
+     "material": "STK400",
+     "diameter_mm": 175.0,
+     "thickness_mm": 4.0,
+     "section_modulus_cm3": 89.81,
+     "load_rows": [
+      {
+       "source_type": "ARM",
+       "name": "Arm-1",
+       "quantity": 1,
+       "fix_load_n": 146.7,
+       "wind_load_n": 729.9
+      },
+      {
+       "source_type": "ARM",
+       "name": "Arm-2",
+       "quantity": 1,
+       "fix_load_n": 254.2,
+       "wind_load_n": 729.9
+      },
+      {
+       "source_type": "OVERHEAD_WIRE",
+       "name": "OHW-1",
+       "quantity": 1,
+       "fix_load_n": 9.3,
+       "projected_area_m2": 0.058,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 128.4
+      },
+      {
+       "source_type": "POLE",
+       "name": "Pole-1",
+       "quantity": 1,
+       "fix_load_n": 1170.9,
+       "projected_area_m2": 1.25,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 1937.3,
+       "load_center_height_m": 4.433,
+       "wind_moment_nm": 8588.1
+      },
+      {
+       "source_type": "POLE",
+       "name": "Pole-2",
+       "quantity": 1,
+       "fix_load_n": 16.5,
+       "projected_area_m2": 0.018,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 27.9,
+       "load_center_height_m": 0.05,
+       "wind_moment_nm": 1.4
+      }
+     ],
+     "totals": {
+      "vertical_fix_load_n": 1597.6,
+      "ordinary_wind_load_n": 2823.5,
+      "wire_wind_tension_n": 1063.8,
+      "resultant_horizontal_load_n": 3017.3,
+      "moment_due_to_arm_fix_load_nm": 271.1,
+      "ordinary_wind_moment_nm": 15593.6,
+      "wire_tension_moment_nm": 6137.2,
+      "combined_moment_nm": 16859.0,
+      "bending_stress_n_mm2": 187.7,
+      "allowable_stress_n_mm2": 235,
+      "utilization_ratio": 0.799,
+      "limit_ratio": 1.0,
+      "status_code": "OK",
+      "status_display": "O.K"
+     }
+    }
+   ]
+  },
+  "two_arms_arm2_90_two_objects": {
+   "design_standard": 3,
+   "design_standard_name": "Old Lighting Pole",
+   "schema_version": "1.0",
+   "status": "READY",
+   "conditions": {
+    "standard_label": "JIL",
+    "wind_speed_m_s": 60.0,
+    "air_density_kg_m3": 1.23,
+    "wind_pressure_n_m2": 2214.0,
+    "pole_shape_factor": 0.7,
+    "arm_object_shape_factor": 1.0,
+    "overhead_wire_shape_factor": 1.0,
+    "short_term_allowable_bending_stress_n_mm2": 235,
+    "wind_case": {
+     "code": "STRAIGHT",
+     "direction_deg": 90.0
+    }
+   },
+   "overhead_wires": [
+    {
+     "name": "OHW-1",
+     "diameter_mm": 11.5,
+     "mass_per_length_kg_m": 0.19,
+     "elevation_m": 6.0,
+     "span_length_m": 10.0,
+     "sag_ratio_percent": 3.0,
+     "wind_coefficient": 1.0,
+     "fix_load_per_length_n_m": 1.86,
+     "fixed_tension_n": 77.5,
+     "combined_wind_line_load_n_m": 25.53,
+     "wind_tension_n": 1063.8
+    }
+   ],
+   "arms": [
+    {
+     "name": "Arm-1",
+     "arm_type": "SingleRoundStraight",
+     "material": "STK400",
+     "diameter_mm": 60.5,
+     "thickness_mm": 3.8,
+     "total_length_m": 0.18,
+     "exposed_length_m": 0.18,
+     "installation_height_m": 10.1,
+     "fixed_angle_deg": 0.0,
+     "quantity": 1,
+     "specification": {
+      "section_area_cm2": 6.77,
+      "section_modulus_cm3": 9.03,
+      "moment_of_inertia_cm4": 27.32,
+      "radius_of_gyration_cm": 2.01,
+      "fix_load_n": 9.4,
+      "projected_area_m2": 0.011,
+      "wind_coefficient": 0.7
+     },
+     "objects": [
+      {
+       "index": 0,
+       "name": "Arm-1",
+       "object_type": "ArmBody",
+       "quantity": 1,
+       "fix_load_n": 9.4,
+       "projected_area_m2": 0.011,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 17.0,
+       "horizontal_load_distance_m": 0.09,
+       "moment_due_to_fix_load_nm": 0.8,
+       "moment_due_to_wind_load_nm": 1.5
+      },
+      {
+       "index": 1,
+       "name": "AO-11",
+       "object_type": "Omni",
+       "quantity": 1,
+       "fix_load_n": 137.3,
+       "projected_area_m2": 0.13,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 287.8,
+       "horizontal_load_distance_m": 0.18,
+       "moment_due_to_fix_load_nm": 24.7,
+       "moment_due_to_wind_load_nm": 51.8
+      }
+     ],
+     "totals": {
+      "fix_load_n": 146.7,
+      "wind_load_n": 304.8,
+      "moment_due_to_fix_load_nm": 25.5,
+      "moment_due_to_wind_load_nm": 53.3,
+      "combined_moment_nm": 59.1,
+      "bending_stress_n_mm2": 6.5,
+      "allowable_stress_n_mm2": 235,
+      "utilization_ratio": 0.028,
+      "limit_ratio": 1.0,
+      "status_code": "OK",
+      "status_display": "O.K"
+     }
+    },
+    {
+     "name": "Arm-2",
+     "arm_type": "SingleRoundStraight",
+     "material": "STK400",
+     "diameter_mm": 76.3,
+     "thickness_mm": 3.2,
+     "total_length_m": 1.2,
+     "exposed_length_m": 1.1,
+     "installation_height_m": 8.0,
+     "fixed_angle_deg": 90.0,
+     "quantity": 1,
+     "specification": {
+      "section_area_cm2": 7.35,
+      "section_modulus_cm3": 12.89,
+      "moment_of_inertia_cm4": 49.18,
+      "radius_of_gyration_cm": 2.59,
+      "fix_load_n": 67.9,
+      "projected_area_m2": 0.084,
+      "wind_coefficient": 0.7
+     },
+     "objects": [
+      {
+       "index": 0,
+       "name": "Arm-2",
+       "object_type": "ArmBody",
+       "quantity": 1,
+       "fix_load_n": 67.9,
+       "projected_area_m2": 0.0,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 0.0,
+       "horizontal_load_distance_m": 0.6,
+       "moment_due_to_fix_load_nm": 40.7,
+       "moment_due_to_wind_load_nm": 78.1
+      },
+      {
+       "index": 1,
+       "name": "AO-21",
+       "object_type": "Directional",
+       "quantity": 2,
+       "fix_load_n": 186.3,
+       "projected_area_m2": 0.16,
+       "wind_coefficient": 1.2,
+       "wind_load_n": 425.1,
+       "horizontal_load_distance_m": 1.1,
+       "moment_due_to_fix_load_nm": 204.9,
+       "moment_due_to_wind_load_nm": 1169.0
+      },
+      {
+       "index": 2,
+       "name": "AO-22",
+       "object_type": "Omni",
+       "quantity": 1,
+       "fix_load_n": 29.4,
+       "projected_area_m2": 0.05,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 110.7,
+       "horizontal_load_distance_m": 0.6,
+       "moment_due_to_fix_load_nm": 17.6,
+       "moment_due_to_wind_load_nm": 66.4
+      }
+     ],
+     "totals": {
+      "fix_load_n": 283.6,
+      "wind_load_n": 535.8000000000001,
+      "moment_due_to_fix_load_nm": 263.2,
+      "moment_due_to_wind_load_nm": 1313.5,
+      "combined_moment_nm": 1339.6,
+      "bending_stress_n_mm2": 103.9,
+      "allowable_stress_n_mm2": 235,
+      "utilization_ratio": 0.442,
+      "limit_ratio": 1.0,
+      "status_code": "OK",
+      "status_display": "O.K"
+     }
+    }
+   ],
+   "evaluated_positions": [
+    {
+     "evaluated_position_m": 0.0,
+     "evaluated_pole_name": "Pole-2",
+     "material": "STK400",
+     "diameter_mm": 175.0,
+     "thickness_mm": 4.0,
+     "section_modulus_cm3": 89.81,
+     "load_rows": [
+      {
+       "source_type": "ARM",
+       "name": "Arm-1",
+       "quantity": 1,
+       "fix_load_n": 146.7,
+       "wind_load_n": 840.6
+      },
+      {
+       "source_type": "ARM",
+       "name": "Arm-2",
+       "quantity": 1,
+       "fix_load_n": 283.6,
+       "wind_load_n": 840.6
+      },
+      {
+       "source_type": "OVERHEAD_WIRE",
+       "name": "OHW-1",
+       "quantity": 1,
+       "fix_load_n": 9.3,
+       "projected_area_m2": 0.058,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 128.4
+      },
+      {
+       "source_type": "POLE",
+       "name": "Pole-1",
+       "quantity": 1,
+       "fix_load_n": 1170.9,
+       "projected_area_m2": 1.25,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 1937.3,
+       "load_center_height_m": 4.433,
+       "wind_moment_nm": 8588.1
+      },
+      {
+       "source_type": "POLE",
+       "name": "Pole-2",
+       "quantity": 1,
+       "fix_load_n": 16.5,
+       "projected_area_m2": 0.018,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 27.9,
+       "load_center_height_m": 0.05,
+       "wind_moment_nm": 1.4
+      }
+     ],
+     "totals": {
+      "vertical_fix_load_n": 1627.0,
+      "ordinary_wind_load_n": 2934.2,
+      "wire_wind_tension_n": 1063.8,
+      "resultant_horizontal_load_n": 3121.1,
+      "moment_due_to_arm_fix_load_nm": 288.7,
+      "ordinary_wind_moment_nm": 16461.6,
+      "wire_tension_moment_nm": 6119.6,
+      "combined_moment_nm": 17665.0,
+      "bending_stress_n_mm2": 196.7,
+      "allowable_stress_n_mm2": 235,
+      "utilization_ratio": 0.837,
+      "limit_ratio": 1.0,
+      "status_code": "OK",
+      "status_display": "O.K"
+     }
+    }
+   ]
+  },
+  "case3_positions_ascending": {
+   "design_standard": 3,
+   "design_standard_name": "Old Lighting Pole",
+   "schema_version": "1.0",
+   "status": "READY",
+   "conditions": {
+    "standard_label": "JIL",
+    "wind_speed_m_s": 60.0,
+    "air_density_kg_m3": 1.23,
+    "wind_pressure_n_m2": 2214.0,
+    "pole_shape_factor": 0.7,
+    "arm_object_shape_factor": 1.0,
+    "overhead_wire_shape_factor": 1.0,
+    "short_term_allowable_bending_stress_n_mm2": 235,
+    "wind_case": {
+     "code": "STRAIGHT",
+     "direction_deg": 90.0
+    }
+   },
+   "overhead_wires": [
+    {
+     "name": "OHW-1",
+     "diameter_mm": 11.5,
+     "mass_per_length_kg_m": 0.19,
+     "elevation_m": 6.0,
+     "span_length_m": 10.0,
+     "sag_ratio_percent": 3.0,
+     "wind_coefficient": 1.0,
+     "fix_load_per_length_n_m": 1.86,
+     "fixed_tension_n": 77.5,
+     "combined_wind_line_load_n_m": 25.53,
+     "wind_tension_n": 1063.8
+    }
+   ],
+   "arms": [
+    {
+     "name": "Arm-1",
+     "arm_type": "SingleRoundStraight",
+     "material": "STK400",
+     "diameter_mm": 60.5,
+     "thickness_mm": 3.8,
+     "total_length_m": 0.18,
+     "exposed_length_m": 0.18,
+     "installation_height_m": 10.1,
+     "fixed_angle_deg": 0.0,
+     "quantity": 1,
+     "specification": {
+      "section_area_cm2": 6.77,
+      "section_modulus_cm3": 9.03,
+      "moment_of_inertia_cm4": 27.32,
+      "radius_of_gyration_cm": 2.01,
+      "fix_load_n": 9.4,
+      "projected_area_m2": 0.011,
+      "wind_coefficient": 0.7
+     },
+     "objects": [
+      {
+       "index": 0,
+       "name": "Arm-1",
+       "object_type": "ArmBody",
+       "quantity": 1,
+       "fix_load_n": 9.4,
+       "projected_area_m2": 0.011,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 17.0,
+       "horizontal_load_distance_m": 0.09,
+       "moment_due_to_fix_load_nm": 0.8,
+       "moment_due_to_wind_load_nm": 1.5
+      },
+      {
+       "index": 1,
+       "name": "AO-11",
+       "object_type": "Omni",
+       "quantity": 1,
+       "fix_load_n": 137.3,
+       "projected_area_m2": 0.13,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 287.8,
+       "horizontal_load_distance_m": 0.18,
+       "moment_due_to_fix_load_nm": 24.7,
+       "moment_due_to_wind_load_nm": 51.8
+      }
+     ],
+     "totals": {
+      "fix_load_n": 146.7,
+      "wind_load_n": 304.8,
+      "moment_due_to_fix_load_nm": 25.5,
+      "moment_due_to_wind_load_nm": 53.3,
+      "combined_moment_nm": 59.1,
+      "bending_stress_n_mm2": 6.5,
+      "allowable_stress_n_mm2": 235,
+      "utilization_ratio": 0.028,
+      "limit_ratio": 1.0,
+      "status_code": "OK",
+      "status_display": "O.K"
+     }
+    }
+   ],
+   "evaluated_positions": [
+    {
+     "evaluated_position_m": 0.0,
+     "evaluated_pole_name": "Pole-2",
+     "material": "STK400",
+     "diameter_mm": 175.0,
+     "thickness_mm": 4.0,
+     "section_modulus_cm3": 89.81,
+     "load_rows": [
+      {
+       "source_type": "ARM",
+       "name": "Arm-1",
+       "quantity": 1,
+       "fix_load_n": 146.7,
+       "wind_load_n": 304.8
+      },
+      {
+       "source_type": "OVERHEAD_WIRE",
+       "name": "OHW-1",
+       "quantity": 1,
+       "fix_load_n": 9.3,
+       "projected_area_m2": 0.058,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 128.4
+      },
+      {
+       "source_type": "POLE",
+       "name": "Pole-1",
+       "quantity": 1,
+       "fix_load_n": 1170.9,
+       "projected_area_m2": 1.25,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 1937.3,
+       "load_center_height_m": 4.433,
+       "wind_moment_nm": 8588.1
+      },
+      {
+       "source_type": "POLE",
+       "name": "Pole-2",
+       "quantity": 1,
+       "fix_load_n": 16.5,
+       "projected_area_m2": 0.018,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 27.9,
+       "load_center_height_m": 0.05,
+       "wind_moment_nm": 1.4
+      }
+     ],
+     "totals": {
+      "vertical_fix_load_n": 1343.4,
+      "ordinary_wind_load_n": 2398.4,
+      "wire_wind_tension_n": 1063.8,
+      "resultant_horizontal_load_n": 2623.7,
+      "moment_due_to_arm_fix_load_nm": 25.5,
+      "ordinary_wind_moment_nm": 12438.4,
+      "wire_tension_moment_nm": 6382.8,
+      "combined_moment_nm": 13992.1,
+      "bending_stress_n_mm2": 155.8,
+      "allowable_stress_n_mm2": 235,
+      "utilization_ratio": 0.663,
+      "limit_ratio": 1.0,
+      "status_code": "OK",
+      "status_display": "O.K"
+     }
+    },
+    {
+     "evaluated_position_m": 5.0,
+     "evaluated_pole_name": "Pole-1",
+     "material": "STK400",
+     "diameter_mm": 126.0,
+     "thickness_mm": 4.0,
+     "section_modulus_cm3": 45.32,
+     "load_rows": [
+      {
+       "source_type": "ARM",
+       "name": "Arm-1",
+       "quantity": 1,
+       "fix_load_n": 146.7,
+       "wind_load_n": 304.8
+      },
+      {
+       "source_type": "OVERHEAD_WIRE",
+       "name": "OHW-1",
+       "quantity": 1,
+       "fix_load_n": 9.3,
+       "projected_area_m2": 0.058,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 128.4
+      },
+      {
+       "source_type": "POLE",
+       "name": "Pole-1",
+       "quantity": 1,
+       "fix_load_n": 475.6,
+       "projected_area_m2": 0.513,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 795.0,
+       "load_center_height_m": 2.334,
+       "wind_moment_nm": 1855.5
+      }
+     ],
+     "totals": {
+      "vertical_fix_load_n": 631.6,
+      "ordinary_wind_load_n": 1228.2,
+      "wire_wind_tension_n": 1063.8,
+      "resultant_horizontal_load_n": 1624.9,
+      "moment_due_to_arm_fix_load_nm": 25.5,
+      "ordinary_wind_moment_nm": 3538.4,
+      "wire_tension_moment_nm": 1063.8,
+      "combined_moment_nm": 3702.3,
+      "bending_stress_n_mm2": 81.7,
+      "allowable_stress_n_mm2": 235,
+      "utilization_ratio": 0.348,
+      "limit_ratio": 1.0,
+      "status_code": "OK",
+      "status_display": "O.K"
+     }
+    }
+   ]
+  },
+  "pole_only": {
+   "design_standard": 3,
+   "design_standard_name": "Old Lighting Pole",
+   "schema_version": "1.0",
+   "status": "READY",
+   "conditions": {
+    "standard_label": "JIL",
+    "wind_speed_m_s": 60.0,
+    "air_density_kg_m3": 1.23,
+    "wind_pressure_n_m2": 2214.0,
+    "pole_shape_factor": 0.7,
+    "arm_object_shape_factor": 1.0,
+    "overhead_wire_shape_factor": 1.0,
+    "short_term_allowable_bending_stress_n_mm2": 170,
+    "wind_case": {
+     "code": "STRAIGHT",
+     "direction_deg": 90.0
+    }
+   },
+   "overhead_wires": [],
+   "arms": [],
+   "evaluated_positions": [
+    {
+     "evaluated_position_m": 0.0,
+     "evaluated_pole_name": "Pole",
+     "material": "SGP",
+     "diameter_mm": 114.3,
+     "thickness_mm": 4.5,
+     "section_modulus_cm3": 41.0,
+     "load_rows": [
+      {
+       "source_type": "POLE",
+       "name": "Pole",
+       "quantity": 1,
+       "fix_load_n": 717.0,
+       "projected_area_m2": 0.686,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 1063.2,
+       "load_center_height_m": 3.0,
+       "wind_moment_nm": 3189.6
+      }
+     ],
+     "totals": {
+      "vertical_fix_load_n": 717.0,
+      "ordinary_wind_load_n": 1063.2,
+      "wire_wind_tension_n": 0.0,
+      "resultant_horizontal_load_n": 1063.2,
+      "moment_due_to_arm_fix_load_nm": 0.0,
+      "ordinary_wind_moment_nm": 3189.6,
+      "wire_tension_moment_nm": 0.0,
+      "combined_moment_nm": 3189.6,
+      "bending_stress_n_mm2": 77.8,
+      "allowable_stress_n_mm2": 170,
+      "utilization_ratio": 0.458,
+      "limit_ratio": 1.0,
+      "status_code": "OK",
+      "status_display": "O.K"
+     }
+    },
+    {
+     "evaluated_position_m": 2.0,
+     "evaluated_pole_name": "Pole",
+     "material": "SGP",
+     "diameter_mm": 114.3,
+     "thickness_mm": 4.5,
+     "section_modulus_cm3": 41.0,
+     "load_rows": [
+      {
+       "source_type": "POLE",
+       "name": "Pole",
+       "quantity": 1,
+       "fix_load_n": 478.0,
+       "projected_area_m2": 0.457,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 708.3,
+       "load_center_height_m": 2.0,
+       "wind_moment_nm": 1416.6
+      }
+     ],
+     "totals": {
+      "vertical_fix_load_n": 478.0,
+      "ordinary_wind_load_n": 708.3,
+      "wire_wind_tension_n": 0.0,
+      "resultant_horizontal_load_n": 708.3,
+      "moment_due_to_arm_fix_load_nm": 0.0,
+      "ordinary_wind_moment_nm": 1416.6,
+      "wire_tension_moment_nm": 0.0,
+      "combined_moment_nm": 1416.6,
+      "bending_stress_n_mm2": 34.6,
+      "allowable_stress_n_mm2": 170,
+      "utilization_ratio": 0.204,
+      "limit_ratio": 1.0,
+      "status_code": "OK",
+      "status_display": "O.K"
+     }
+    }
+   ]
+  },
+  "direct_object": {
+   "design_standard": 3,
+   "design_standard_name": "Old Lighting Pole",
+   "schema_version": "1.0",
+   "status": "READY",
+   "conditions": {
+    "standard_label": "JIL",
+    "wind_speed_m_s": 60.0,
+    "air_density_kg_m3": 1.23,
+    "wind_pressure_n_m2": 2214.0,
+    "pole_shape_factor": 0.7,
+    "arm_object_shape_factor": 1.0,
+    "overhead_wire_shape_factor": 1.0,
+    "short_term_allowable_bending_stress_n_mm2": 235,
+    "wind_case": {
+     "code": "STRAIGHT",
+     "direction_deg": 90.0
+    }
+   },
+   "overhead_wires": [],
+   "arms": [],
+   "evaluated_positions": [
+    {
+     "evaluated_position_m": 6.65,
+     "evaluated_pole_name": "Pole-1",
+     "material": "STK400",
+     "diameter_mm": 75.0,
+     "thickness_mm": 4.5,
+     "section_modulus_cm3": 16.58,
+     "load_rows": [
+      {
+       "source_type": "DIRECT_OBJECT",
+       "name": "DO1",
+       "quantity": 1,
+       "fix_load_n": 56.9,
+       "projected_area_m2": 0.049,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 108.5
+      },
+      {
+       "source_type": "POLE",
+       "name": "Pole-1",
+       "quantity": 1,
+       "fix_load_n": 115.1,
+       "projected_area_m2": 0.113,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 175.1,
+       "load_center_height_m": 0.75,
+       "wind_moment_nm": 131.3
+      }
+     ],
+     "totals": {
+      "vertical_fix_load_n": 172.0,
+      "ordinary_wind_load_n": 283.6,
+      "wire_wind_tension_n": 0.0,
+      "resultant_horizontal_load_n": 283.6,
+      "moment_due_to_arm_fix_load_nm": 0.0,
+      "ordinary_wind_moment_nm": 294.1,
+      "wire_tension_moment_nm": 0.0,
+      "combined_moment_nm": 294.1,
+      "bending_stress_n_mm2": 17.7,
+      "allowable_stress_n_mm2": 235,
+      "utilization_ratio": 0.075,
+      "limit_ratio": 1.0,
+      "status_code": "OK",
+      "status_display": "O.K"
+     }
+    },
+    {
+     "evaluated_position_m": 1.65,
+     "evaluated_pole_name": "Pole-2",
+     "material": "STK400",
+     "diameter_mm": 165.2,
+     "thickness_mm": 4.5,
+     "section_modulus_cm3": 88.85,
+     "load_rows": [
+      {
+       "source_type": "DIRECT_OBJECT",
+       "name": "DO1",
+       "quantity": 1,
+       "fix_load_n": 56.9,
+       "projected_area_m2": 0.049,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 108.5
+      },
+      {
+       "source_type": "POLE",
+       "name": "Pole-1",
+       "quantity": 1,
+       "fix_load_n": 115.1,
+       "projected_area_m2": 0.113,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 175.1,
+       "load_center_height_m": 5.75,
+       "wind_moment_nm": 1006.8
+      },
+      {
+       "source_type": "POLE",
+       "name": "Pole-2",
+       "quantity": 1,
+       "fix_load_n": 628.6,
+       "projected_area_m2": 0.601,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 931.4,
+       "load_center_height_m": 2.187,
+       "wind_moment_nm": 2037.0
+      }
+     ],
+     "totals": {
+      "vertical_fix_load_n": 800.6,
+      "ordinary_wind_load_n": 1215.0,
+      "wire_wind_tension_n": 0.0,
+      "resultant_horizontal_load_n": 1215.0,
+      "moment_due_to_arm_fix_load_nm": 0.0,
+      "ordinary_wind_moment_nm": 3749.1,
+      "wire_tension_moment_nm": 0.0,
+      "combined_moment_nm": 3749.1,
+      "bending_stress_n_mm2": 42.2,
+      "allowable_stress_n_mm2": 235,
+      "utilization_ratio": 0.18,
+      "limit_ratio": 1.0,
+      "status_code": "OK",
+      "status_display": "O.K"
+     }
+    },
+    {
+     "evaluated_position_m": 0.0,
+     "evaluated_pole_name": "Pole-3",
+     "material": "STK400",
+     "diameter_mm": 165.2,
+     "thickness_mm": 4.5,
+     "section_modulus_cm3": 88.85,
+     "load_rows": [
+      {
+       "source_type": "DIRECT_OBJECT",
+       "name": "DO1",
+       "quantity": 1,
+       "fix_load_n": 56.9,
+       "projected_area_m2": 0.049,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 108.5
+      },
+      {
+       "source_type": "POLE",
+       "name": "Pole-1",
+       "quantity": 1,
+       "fix_load_n": 115.1,
+       "projected_area_m2": 0.113,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 175.1,
+       "load_center_height_m": 7.4,
+       "wind_moment_nm": 1295.7
+      },
+      {
+       "source_type": "POLE",
+       "name": "Pole-2",
+       "quantity": 1,
+       "fix_load_n": 628.6,
+       "projected_area_m2": 0.601,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 931.4,
+       "load_center_height_m": 3.837,
+       "wind_moment_nm": 3573.8
+      },
+      {
+       "source_type": "POLE",
+       "name": "Pole-3",
+       "quantity": 1,
+       "fix_load_n": 288.6,
+       "projected_area_m2": 0.273,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 423.1,
+       "load_center_height_m": 0.825,
+       "wind_moment_nm": 349.1
+      }
+     ],
+     "totals": {
+      "vertical_fix_load_n": 1089.2,
+      "ordinary_wind_load_n": 1638.1,
+      "wire_wind_tension_n": 0.0,
+      "resultant_horizontal_load_n": 1638.1,
+      "moment_due_to_arm_fix_load_nm": 0.0,
+      "ordinary_wind_moment_nm": 6102.9,
+      "wire_tension_moment_nm": 0.0,
+      "combined_moment_nm": 6102.9,
+      "bending_stress_n_mm2": 68.7,
+      "allowable_stress_n_mm2": 235,
+      "utilization_ratio": 0.292,
+      "limit_ratio": 1.0,
+      "status_code": "OK",
+      "status_display": "O.K"
+     }
+    }
+   ]
+  },
+  "wires_direct_object_three_positions": {
+   "design_standard": 3,
+   "design_standard_name": "Old Lighting Pole",
+   "schema_version": "1.0",
+   "status": "READY",
+   "conditions": {
+    "standard_label": "JIL",
+    "wind_speed_m_s": 60.0,
+    "air_density_kg_m3": 1.23,
+    "wind_pressure_n_m2": 2214.0,
+    "pole_shape_factor": 0.7,
+    "arm_object_shape_factor": 1.0,
+    "overhead_wire_shape_factor": 1.0,
+    "short_term_allowable_bending_stress_n_mm2": 235,
+    "wind_case": {
+     "code": "STRAIGHT",
+     "direction_deg": 90.0
+    }
+   },
+   "overhead_wires": [
+    {
+     "name": "OHW-1",
+     "diameter_mm": 11.5,
+     "mass_per_length_kg_m": 0.19,
+     "elevation_m": 6.0,
+     "span_length_m": 10.0,
+     "sag_ratio_percent": 3.0,
+     "wind_coefficient": 1.0,
+     "fix_load_per_length_n_m": 1.86,
+     "fixed_tension_n": 77.5,
+     "combined_wind_line_load_n_m": 22.13,
+     "wind_tension_n": 922.1
+    },
+    {
+     "name": "OHW-2",
+     "diameter_mm": 11.5,
+     "mass_per_length_kg_m": 0.19,
+     "elevation_m": 8.0,
+     "span_length_m": 10.0,
+     "sag_ratio_percent": 3.0,
+     "wind_coefficient": 1.0,
+     "fix_load_per_length_n_m": 1.86,
+     "fixed_tension_n": 77.5,
+     "combined_wind_line_load_n_m": 1.86,
+     "wind_tension_n": 77.5
+    }
+   ],
+   "arms": [
+    {
+     "name": "Arm-1",
+     "arm_type": "SingleRoundStraight",
+     "material": "STK400",
+     "diameter_mm": 60.5,
+     "thickness_mm": 3.8,
+     "total_length_m": 0.18,
+     "exposed_length_m": 0.18,
+     "installation_height_m": 10.1,
+     "fixed_angle_deg": 0.0,
+     "quantity": 1,
+     "specification": {
+      "section_area_cm2": 6.77,
+      "section_modulus_cm3": 9.03,
+      "moment_of_inertia_cm4": 27.32,
+      "radius_of_gyration_cm": 2.01,
+      "fix_load_n": 9.4,
+      "projected_area_m2": 0.011,
+      "wind_coefficient": 0.7
+     },
+     "objects": [
+      {
+       "index": 0,
+       "name": "Arm-1",
+       "object_type": "ArmBody",
+       "quantity": 1,
+       "fix_load_n": 9.4,
+       "projected_area_m2": 0.011,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 17.0,
+       "horizontal_load_distance_m": 0.09,
+       "moment_due_to_fix_load_nm": 0.8,
+       "moment_due_to_wind_load_nm": 1.5
+      },
+      {
+       "index": 1,
+       "name": "AO-11",
+       "object_type": "Omni",
+       "quantity": 1,
+       "fix_load_n": 137.3,
+       "projected_area_m2": 0.13,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 287.8,
+       "horizontal_load_distance_m": 0.18,
+       "moment_due_to_fix_load_nm": 24.7,
+       "moment_due_to_wind_load_nm": 51.8
+      }
+     ],
+     "totals": {
+      "fix_load_n": 146.7,
+      "wind_load_n": 304.8,
+      "moment_due_to_fix_load_nm": 25.5,
+      "moment_due_to_wind_load_nm": 53.3,
+      "combined_moment_nm": 59.1,
+      "bending_stress_n_mm2": 6.5,
+      "allowable_stress_n_mm2": 235,
+      "utilization_ratio": 0.028,
+      "limit_ratio": 1.0,
+      "status_code": "OK",
+      "status_display": "O.K"
+     }
+    }
+   ],
+   "evaluated_positions": [
+    {
+     "evaluated_position_m": 0.0,
+     "evaluated_pole_name": "Pole-2",
+     "material": "STK400",
+     "diameter_mm": 175.0,
+     "thickness_mm": 4.0,
+     "section_modulus_cm3": 89.81,
+     "load_rows": [
+      {
+       "source_type": "ARM",
+       "name": "Arm-1",
+       "quantity": 1,
+       "fix_load_n": 146.7,
+       "wind_load_n": 304.8
+      },
+      {
+       "source_type": "DIRECT_OBJECT",
+       "name": "DO1",
+       "quantity": 2,
+       "fix_load_n": 113.8,
+       "projected_area_m2": 0.12,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 265.7
+      },
+      {
+       "source_type": "OVERHEAD_WIRE",
+       "name": "OHW-1",
+       "quantity": 1,
+       "fix_load_n": 9.3,
+       "projected_area_m2": 0.05,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 110.7
+      },
+      {
+       "source_type": "OVERHEAD_WIRE",
+       "name": "OHW-2",
+       "quantity": 1,
+       "fix_load_n": 9.3,
+       "projected_area_m2": 0.0,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 0.0
+      },
+      {
+       "source_type": "POLE",
+       "name": "Pole-1",
+       "quantity": 1,
+       "fix_load_n": 1170.9,
+       "projected_area_m2": 1.25,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 1937.3,
+       "load_center_height_m": 4.433,
+       "wind_moment_nm": 8588.1
+      },
+      {
+       "source_type": "POLE",
+       "name": "Pole-2",
+       "quantity": 1,
+       "fix_load_n": 16.5,
+       "projected_area_m2": 0.018,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 27.9,
+       "load_center_height_m": 0.05,
+       "wind_moment_nm": 1.4
+      }
+     ],
+     "totals": {
+      "vertical_fix_load_n": 1466.5,
+      "ordinary_wind_load_n": 2646.4,
+      "wire_wind_tension_n": 999.6,
+      "resultant_horizontal_load_n": 2254.0,
+      "moment_due_to_arm_fix_load_nm": 25.5,
+      "ordinary_wind_moment_nm": 11336.9,
+      "wire_tension_moment_nm": 4791.0,
+      "combined_moment_nm": 12317.6,
+      "bending_stress_n_mm2": 137.2,
+      "allowable_stress_n_mm2": 235,
+      "utilization_ratio": 0.584,
+      "limit_ratio": 1.0,
+      "status_code": "OK",
+      "status_display": "O.K"
+     }
+    },
+    {
+     "evaluated_position_m": 0.1,
+     "evaluated_pole_name": "Pole-1",
+     "material": "STK400",
+     "diameter_mm": 175.0,
+     "thickness_mm": 4.0,
+     "section_modulus_cm3": 89.81,
+     "load_rows": [
+      {
+       "source_type": "ARM",
+       "name": "Arm-1",
+       "quantity": 1,
+       "fix_load_n": 146.7,
+       "wind_load_n": 304.8
+      },
+      {
+       "source_type": "DIRECT_OBJECT",
+       "name": "DO1",
+       "quantity": 2,
+       "fix_load_n": 113.8,
+       "projected_area_m2": 0.12,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 265.7
+      },
+      {
+       "source_type": "OVERHEAD_WIRE",
+       "name": "OHW-1",
+       "quantity": 1,
+       "fix_load_n": 9.3,
+       "projected_area_m2": 0.05,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 110.7
+      },
+      {
+       "source_type": "OVERHEAD_WIRE",
+       "name": "OHW-2",
+       "quantity": 1,
+       "fix_load_n": 9.3,
+       "projected_area_m2": 0.0,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 0.0
+      },
+      {
+       "source_type": "POLE",
+       "name": "Pole-1",
+       "quantity": 1,
+       "fix_load_n": 1170.9,
+       "projected_area_m2": 1.25,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 1937.3,
+       "load_center_height_m": 4.333,
+       "wind_moment_nm": 8394.3
+      }
+     ],
+     "totals": {
+      "vertical_fix_load_n": 1450.0,
+      "ordinary_wind_load_n": 2618.5,
+      "wire_wind_tension_n": 999.6,
+      "resultant_horizontal_load_n": 2227.9,
+      "moment_due_to_arm_fix_load_nm": 25.5,
+      "ordinary_wind_moment_nm": 11127.3,
+      "wire_tension_moment_nm": 4711.2,
+      "combined_moment_nm": 12093.5,
+      "bending_stress_n_mm2": 134.7,
+      "allowable_stress_n_mm2": 235,
+      "utilization_ratio": 0.573,
+      "limit_ratio": 1.0,
+      "status_code": "OK",
+      "status_display": "O.K"
+     }
+    },
+    {
+     "evaluated_position_m": 5.0,
+     "evaluated_pole_name": "Pole-1",
+     "material": "STK400",
+     "diameter_mm": 126.0,
+     "thickness_mm": 4.0,
+     "section_modulus_cm3": 45.32,
+     "load_rows": [
+      {
+       "source_type": "ARM",
+       "name": "Arm-1",
+       "quantity": 1,
+       "fix_load_n": 146.7,
+       "wind_load_n": 304.8
+      },
+      {
+       "source_type": "DIRECT_OBJECT",
+       "name": "DO1",
+       "quantity": 2,
+       "fix_load_n": 113.8,
+       "projected_area_m2": 0.12,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 265.7
+      },
+      {
+       "source_type": "OVERHEAD_WIRE",
+       "name": "OHW-1",
+       "quantity": 1,
+       "fix_load_n": 9.3,
+       "projected_area_m2": 0.05,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 110.7
+      },
+      {
+       "source_type": "OVERHEAD_WIRE",
+       "name": "OHW-2",
+       "quantity": 1,
+       "fix_load_n": 9.3,
+       "projected_area_m2": 0.0,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 0.0
+      },
+      {
+       "source_type": "POLE",
+       "name": "Pole-1",
+       "quantity": 1,
+       "fix_load_n": 475.6,
+       "projected_area_m2": 0.513,
+       "wind_coefficient": 0.7,
+       "wind_load_n": 795.0,
+       "load_center_height_m": 2.334,
+       "wind_moment_nm": 1855.5
+      }
+     ],
+     "totals": {
+      "vertical_fix_load_n": 754.7,
+      "ordinary_wind_load_n": 1476.2,
+      "wire_wind_tension_n": 999.6,
+      "resultant_horizontal_load_n": 1231.5,
+      "moment_due_to_arm_fix_load_nm": 25.5,
+      "ordinary_wind_moment_nm": 3889.9,
+      "wire_tension_moment_nm": 798.5,
+      "combined_moment_nm": 3976.2,
+      "bending_stress_n_mm2": 87.7,
+      "allowable_stress_n_mm2": 235,
+      "utilization_ratio": 0.373,
+      "limit_ratio": 1.0,
+      "status_code": "OK",
+      "status_display": "O.K"
+     }
+    }
+   ]
+  }
+ }
+}

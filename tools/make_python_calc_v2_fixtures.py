@@ -1,0 +1,129 @@
+"""Write the python_calc_V2 d_st 3 output for the parity test.
+
+Usage, from the repo root, with python_calc_V2 next to this repo:
+
+    PYTHONPATH=../python_calc_V2 python3 tools/make_python_calc_v2_fixtures.py
+
+Reads tests/fixtures/python_calc_v2/dst3_requests.json (request bodies of
+POST /api/pole/calculate, design_standard 3), runs each one with python_calc_V2
+alone (manual_check.build_workflow, CalculationService and the V2 output layer
+application/output/standard_3.py) and writes dst3_expected.json next to it.
+numbered_output is left out: it only copies the structured values into the
+legacy report slots. Run it again after porting a new python_calc commit.
+"""
+
+import json
+import subprocess
+from pathlib import Path
+
+from application.calculation_service import CalculationService
+from application.output import Standard3OutputSource, StandardOutputMapperFactory
+from domain.arm import Arm, ArmAssembly, ArmLoadObject, ArmPart
+from domain.direct_object import DirectObject
+from domain.overhead_wire import OverheadWire
+from domain.pole import PoleObject
+from manual_check import ManualScenario, build_workflow
+
+FIXTURES = Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "python_calc_v2"
+
+
+def pole(p: dict) -> PoleObject:
+    straight = p["pole_type"] == "Straight"
+    return PoleObject(
+        name=p["name"], pole_type=p["pole_type"], material=p["material"],
+        diameter_lower_mm=p["diameter_lower_mm"],
+        diameter_upper_mm=p["diameter_lower_mm"] if straight else p["diameter_upper_mm"],
+        thickness_lower_mm=p["thickness_lower_mm"],
+        thickness_upper_mm=p["thickness_lower_mm"] if straight else p["thickness_upper_mm"],
+        top_elevation_m=p["top_elevation_m"],
+    )
+
+
+def direct_object(item: dict) -> DirectObject:
+    omni = item["object_type"] == "Omni"
+    return DirectObject(
+        name=item["name"], object_type=item["object_type"], front_area_m2=item["front_area_m2"],
+        side_area_m2=0.0 if omni else item["side_area_m2"], mass_per_unit_kg=item["mass_per_unit_kg"],
+        elevation_m=item["elevation_m"], base_wind_coefficient=item.get("base_wind_coefficient", 1.0),
+        quantity=item.get("quantity", 1), fixed_angle_deg=0.0 if omni else item.get("fixed_angle_deg", 0),
+    )
+
+
+def wire(w: dict) -> OverheadWire:
+    return OverheadWire(
+        name=w["name"], mass_per_length_kg_m=w["mass_per_length_kg_m"], diameter_mm=w["diameter_mm"],
+        elevation_m=w["elevation_m"], span_length_m=w["span_length_m"],
+        sag_ratio_percent=w["sag_ratio_percent"], base_wind_coefficient=w.get("base_wind_coefficient", 1.0),
+        fixed_angle_deg=w.get("fixed_angle_deg", 0), vertical_angle_deg=w.get("vertical_angle_deg", 0),
+    )
+
+
+def arm(a: dict) -> ArmPart:
+    return ArmPart(
+        arm=Arm(
+            name=a["name"], arm_type="SingleRoundStraight", material=a["material"],
+            diameter_mm=a["diameter_mm"], thickness_mm=a["thickness_mm"],
+            total_length_m=a["total_length_m"], exposed_length_m=a["exposed_length_m"],
+            installation_height_m=a["installation_height_m"], fixed_angle_deg=a.get("fixed_angle_deg", 0),
+        ),
+        mounted_objects=tuple(
+            ArmLoadObject(
+                name=o["name"], object_type=o["object_type"], front_area_m2=o["front_area_m2"],
+                side_area_m2=o.get("side_area_m2") or 0.0, mass_per_unit_kg=o["mass_per_unit_kg"],
+                horizontal_load_distance_m=o["horizontal_load_distance_m"],
+                base_wind_coefficient=o.get("base_wind_coefficient", 1.0), quantity=o.get("quantity", 1),
+            )
+            for o in a["objects"]
+        ),
+    )
+
+
+def v2_output(body: dict) -> dict:
+    poles = tuple(pole(p) for p in body["poles"])
+    scenario = ManualScenario(
+        design_standard=3, title="parity",
+        evaluated_positions_m=tuple(body["evaluated_positions_m"]),
+        structure_height_m=max(p.top_elevation_m for p in poles), poles=poles,
+        direct_objects=tuple(direct_object(i) for i in body.get("direct_objects", [])),
+        overhead_wires=tuple(wire(w) for w in body.get("overhead_wires", [])),
+        arm_assembly=ArmAssembly(tuple(arm(a) for a in body["arms"])) if body.get("arms") else None,
+        basic_wind_speed_m_s=body["wind_speed_m_s"],
+        include_oblique_wind=body.get("include_oblique_wind", False),
+    )
+    results = CalculationService(build_workflow(scenario)).calculate(scenario.evaluated_positions_m)
+    output = StandardOutputMapperFactory.create(3).map(Standard3OutputSource(
+        calculation_results=results, poles=scenario.poles, direct_objects=scenario.direct_objects,
+        overhead_wires=scenario.overhead_wires, arm_assembly=scenario.arm_assembly,
+    )).to_dict()
+    output.pop("numbered_output")
+    # Tuples -> lists, as JSON stores them.
+    return json.loads(json.dumps(output))
+
+
+def python_calc_commit() -> str:
+    import manual_check
+
+    root = Path(manual_check.__file__).resolve().parent
+
+    def git(*args: str) -> str:
+        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=True).stdout.strip()
+
+    commit = git("rev-parse", "--short", "HEAD")
+    # Only the code the output depends on; manual_check.py's own print helpers do not count.
+    dirty = git("status", "--porcelain", "--", "domain", "calculation", "application", "BasicFunction.py")
+    return f"{commit}-dirty" if dirty else commit
+
+
+def main() -> None:
+    requests = json.loads((FIXTURES / "dst3_requests.json").read_text())
+    expected = {
+        "python_calc_v2_commit": python_calc_commit(),
+        "generated_by": "tools/make_python_calc_v2_fixtures.py",
+        "scenarios": {name: v2_output(body) for name, body in requests.items()},
+    }
+    (FIXTURES / "dst3_expected.json").write_text(json.dumps(expected, indent=1, ensure_ascii=False) + "\n")
+    print(f"{len(requests)} scenarios, python_calc_V2 {expected['python_calc_v2_commit']}")
+
+
+if __name__ == "__main__":
+    main()

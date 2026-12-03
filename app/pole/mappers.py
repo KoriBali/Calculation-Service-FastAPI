@@ -9,6 +9,14 @@ standard). This module only selects and arranges values; the few values it
 derives (wire fixed tension, per-arm wind load, arm object front area) use the
 same domain methods and rounding profile the engine uses.
 
+d_st 3 also carries every numeric value of the python_calc_V2 output layer
+(``application/output/standard_3.py``, commit 270d23b) with V2's own formula.
+Every number leaves this service final (the gateway does not round): the few
+values V2 leaves unrounded are rounded here with the design standard's rounding
+profile. Suspected V2 output bugs (e.g. ordinary_wind_moment_nm /
+wire_tension_moment_nm when a wire or arm is angled) are reported to
+python_calc, not fixed here; the engine x/y components are reported next to them.
+
 Report layout (numbered slots of the legacy PDF, "・・・O.K" text) is not built
 here: that is the gateway report formatter's job.
 """
@@ -23,7 +31,11 @@ from app.engine.calculation.result import (
     Standard7CalculationResult,
     Standard34CalculationResult,
 )
-from app.engine.calculation.rounding import CalculationValueType, rounding_profile_for
+from app.engine.calculation.rounding import (
+    CalculationValueType,
+    DecimalRoundingPolicy,
+    rounding_profile_for,
+)
 from app.engine.domain.arm import ArmPart
 from app.engine.domain.direct_object import DirectObject, DirectObjectType
 from app.engine.domain.materials import get_pole_material
@@ -33,6 +45,20 @@ from app.engine.domain.standards import DesignStandard
 from app.pole.schemas import PoleStandard3Request, PoleStandard7Request
 
 SCHEMA_VERSION = "2.2"
+
+# Constants the python_calc_V2 d_st 3 output prints (application/output/standard_3.py).
+_V2_SHAPE_FACTORS_3 = {
+    "pole_shape_factor": 0.7,
+    "arm_object_shape_factor": 1.0,
+    "overhead_wire_shape_factor": 1.0,
+}
+_V2_LIMIT_RATIO = 1.0
+
+# Arm object front area x quantity, for d_st 3 and 7 alike: the gateway sends the
+# area with at most 5 decimals (Numeric(10,5)) and a whole quantity, so 5 decimal
+# places only drop float noise. d_st 7's significant-figure profile would cut digits.
+_AREA_INPUT_DECIMALS = 5
+_DECIMAL = DecimalRoundingPolicy()
 
 OK = "OK"
 NG = "NG"
@@ -68,8 +94,9 @@ def map_standard_3(
     arm_results,
 ) -> dict:
     rounding = rounding_profile_for(standard.code)
+    case_names = [case.name for case in standard.wind_case_policy.cases()]
     arms = [
-        _arm(standard, part, result)
+        _arm_3(standard, rounding, part, result, case_names)
         for part, result in zip(arm_parts, arm_results, strict=True)
     ]
     arm_objects = _arm_objects_by_name(arms)
@@ -80,9 +107,16 @@ def map_standard_3(
         "schema_version": SCHEMA_VERSION,
         "design_standard": {"code": int(standard.code), "name": standard.name},
         "summary": _summary(arms, evaluated_positions),
-        "conditions": _conditions(request, standard, rounding, seismic=None),
+        "conditions": {
+            **_conditions(request, standard, rounding, seismic=None),
+            **_V2_SHAPE_FACTORS_3,
+            # As V2: the first evaluated position, first wind case.
+            "short_term_allowable_bending_stress_n_mm2": (
+                positions[0].direction_results[0].bending_stress.short_term_allowable_bending_n_mm2
+            ),
+        },
         "overhead_wires": [
-            _overhead_wire(rounding, wire, result)
+            _overhead_wire_3(rounding, wire, result)
             for wire, result in zip(wires, wire_results, strict=True)
         ],
         "arms": arms,
@@ -168,7 +202,68 @@ def _overhead_wire(rounding, wire, result) -> dict:
     }
 
 
+def _overhead_wire_3(rounding, wire: OverheadWire, result) -> dict:
+    """The wire plus the input values V2 prints (slot 9-13)."""
+    mapped = _overhead_wire(rounding, wire, result)
+    return {
+        "name": mapped.pop("name"),
+        "diameter_mm": wire.diameter_mm,
+        "mass_per_length_kg_m": wire.mass_per_length_kg_m,
+        "elevation_m": wire.elevation_m,
+        "span_length_m": wire.span_length_m,
+        "sag_ratio_percent": wire.sag_ratio_percent,
+        **mapped,
+    }
+
+
 # ===== Arms (local check, independent of the evaluated position) =====
+def _arm_3(standard: DesignStandard, rounding, part: ArmPart, result, case_names: list[str]) -> dict:
+    """The arm plus the V2 d_st 3 values: input values, the wind load of each
+    object and of the arm per wind case, and limit_ratio."""
+    mapped = _arm(standard, part, result)
+    for item, engine_item in zip(mapped["objects"], result.object_results, strict=True):
+        item["wind_cases"] = [
+            {
+                "code": name,
+                "projected_area_m2": wind.directional_projected_area_m2,
+                "wind_load_n": wind.wind_load_n,
+            }
+            for name in case_names
+            for wind in (_in_case(engine_item.directional_results, name),)
+        ]
+    arm = part.arm
+    return {
+        "name": mapped["name"],
+        "diameter_mm": arm.diameter_mm,
+        "thickness_mm": arm.thickness_mm,
+        "total_length_m": arm.total_length_m,
+        "exposed_length_m": arm.exposed_length_m,
+        "installation_height_m": arm.installation_height_m,
+        "fixed_angle_deg": arm.fixed_angle_deg,
+        "quantity": 1,
+        "specification": mapped["specification"],
+        "objects": mapped["objects"],
+        "totals": mapped["totals"],
+        # V2 slot 40: the sum of the object wind loads (V2 leaves it unrounded).
+        "wind_cases": [
+            {
+                "code": name,
+                "wind_load_n": rounding.apply(
+                    fsum(
+                        case["wind_load_n"]
+                        for item in mapped["objects"]
+                        for case in item["wind_cases"]
+                        if case["code"] == name
+                    ),
+                    CalculationValueType.LOAD,
+                ),
+            }
+            for name in case_names
+        ],
+        "checks": [{**check, "limit_ratio": _V2_LIMIT_RATIO} for check in mapped["checks"]],
+    }
+
+
 def _arm(standard: DesignStandard, part: ArmPart, result) -> dict:
     spec = result.specification
     safety = result.wind_combination_safety
@@ -215,7 +310,7 @@ def _arm_object(standard: DesignStandard, part: ArmPart, spec, result) -> dict:
     else:
         mounted = part.mounted_objects[result.object_index - 1]
         quantity = mounted.quantity
-        front_area = mounted.front_area_m2 * mounted.quantity
+        front_area = _DECIMAL.apply(mounted.front_area_m2 * mounted.quantity, _AREA_INPUT_DECIMALS)
         coefficient = mounted.base_wind_coefficient
     return {
         "index": result.object_index,
@@ -258,6 +353,17 @@ def _arm_objects_by_name(arms: list[dict]) -> dict[str, list[dict]]:
 def _evaluated_position(rounding, result: Standard34CalculationResult, arm_objects) -> dict:
     section = result.section_properties
     arm_results = () if result.arm_aggregation is None else result.arm_aggregation.arm_results
+    arm_fix_load_moment = rounding.apply(
+        fsum(arm.total_fix_load_moment_at_arm_support_nm for arm in arm_results),
+        CalculationValueType.MOMENT,
+    )
+    wire_by_case = {
+        item.direction: item for item in result.overhead_wire_aggregation.directional_totals
+    }
+    arm_by_case = (
+        {} if result.arm_aggregation is None
+        else {item.direction: item for item in result.arm_aggregation.directional_totals}
+    )
     return {
         "evaluated_position_m": result.evaluated_position_m,
         "pole_name": result.evaluated_pole_name,
@@ -277,8 +383,24 @@ def _evaluated_position(rounding, result: Standard34CalculationResult, arm_objec
                     "wind_load_n": case.total_wind_load_n,
                     "wind_tension_n": case.total_wind_tension_n,
                     "resultant_horizontal_load_n": case.resultant_wind_load_n,
-                    "arm_fix_load_moment_nm": rounding.apply(
-                        fsum(arm.total_fix_load_moment_at_arm_support_nm for arm in arm_results),
+                    # Every arm together: V2 prints it on each ARM load row.
+                    "arm_wind_load_n": _arm_total(arm_by_case, case, "total_wind_load_n"),
+                    "arm_fix_load_moment_nm": arm_fix_load_moment,
+                    "arm_fix_load_moment_x_nm": _arm_total(arm_by_case, case, "total_fix_load_moment_x_nm"),
+                    "arm_fix_load_moment_y_nm": _arm_total(arm_by_case, case, "total_fix_load_moment_y_nm"),
+                    "wind_tension_moment_x_nm": (
+                        wire_by_case[case.wind_case_name].total_wind_tension_moment_x_nm
+                    ),
+                    "wind_tension_moment_y_nm": (
+                        wire_by_case[case.wind_case_name].total_wind_tension_moment_y_nm
+                    ),
+                    # V2 Case 3 report slots 89 and 90 (93 and 94 before
+                    # b6ca120), with V2's formula. They hold only the wind moment
+                    # and the wire tension moment when every wire and arm is at
+                    # 0 degrees; the x/y parts above show the rest.
+                    "ordinary_wind_moment_nm": case.combined_wind_moment_x_nm,
+                    "wire_tension_moment_nm": rounding.apply(
+                        abs(case.combined_wind_moment_y_nm) - arm_fix_load_moment,
                         CalculationValueType.MOMENT,
                     ),
                     "combined_moment_x_nm": case.combined_wind_moment_x_nm,
@@ -293,12 +415,19 @@ def _evaluated_position(rounding, result: Standard34CalculationResult, arm_objec
                         allowable_n_mm2=case.bending_stress.short_term_allowable_bending_n_mm2,
                         ratio=case.bending_stress.safety_factor,
                         status=case.bending_stress.status,
+                        limit_ratio=_V2_LIMIT_RATIO,
                     )
                 ],
             }
             for case in result.direction_results
         ],
     }
+
+
+def _arm_total(arm_by_case: dict, case, attribute: str) -> float:
+    """A total of every arm in this wind case; 0.0 without arms."""
+    item = arm_by_case.get(case.wind_case_name)
+    return 0.0 if item is None else getattr(item, attribute)
 
 
 def _row(kind, name, *, quantity, fix_load_n, projected_area_m2, wind_coefficient,
