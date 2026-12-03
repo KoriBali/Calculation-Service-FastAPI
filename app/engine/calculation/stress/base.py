@@ -1,6 +1,6 @@
 """Common interface for stress calculation policies.
 
-Ported from python_calc ``calculation/stress/base.py`` (commit 270d23b).
+Ported from python_calc ``calculation/stress/base.py`` (commit b6ca120).
 """
 
 from abc import ABC, abstractmethod

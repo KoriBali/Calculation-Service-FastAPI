@@ -1,6 +1,6 @@
 """DesignStandard-object workflow for d_st 1, 2, and 6.
 
-Ported from python_calc ``calculation/standard_126_workflow.py`` (commit 270d23b).
+Ported from python_calc ``calculation/standard_126_workflow.py`` (commit b6ca120).
 """
 
 from collections.abc import Iterable

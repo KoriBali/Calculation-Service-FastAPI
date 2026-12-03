@@ -61,7 +61,7 @@ Aturan:
 
 - `app/engine/` hanya boleh meng-import stdlib dan `app.engine.*` (dijaga `tests/test_engine_boundary.py`).
 - Folder fitur tidak boleh meng-import folder fitur lain. Yang dipakai bersama dipindah ke `app/shared/`.
-- Engine adalah salinan python_calc commit `270d23b` (rumus, rounding, policy per
+- Engine adalah salinan python_calc commit `b6ca120` (rumus, rounding, policy per
   design standard). `tools/port_engine.sh` menyalin file apa adanya dan hanya menulis
   ulang import (`domain.` → `app.engine.domain.`, dst.). Engine tidak diubah di repo
   ini: perubahan rumus dilakukan di python_calc dulu, lalu engine diport ulang.

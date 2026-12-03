@@ -1,6 +1,6 @@
 """Tests for Section_each-style EvaluatedPosition aggregation.
 
-Ported from python_calc ``tests/test_evaluated_position_calculator.py`` (commit 270d23b).
+Ported from python_calc ``tests/test_evaluated_position_calculator.py`` (commit b6ca120).
 """
 
 import unittest

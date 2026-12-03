@@ -1,6 +1,6 @@
 """Load calculation and aggregation for Direct Objects.
 
-Ported from python_calc ``calculation/direct_object_calculator.py`` (commit 270d23b).
+Ported from python_calc ``calculation/direct_object_calculator.py`` (commit b6ca120).
 """
 
 from collections.abc import Iterable

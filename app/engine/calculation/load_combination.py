@@ -1,6 +1,6 @@
 """Structural load-combination rules.
 
-Ported from python_calc ``calculation/load_combination.py`` (commit 270d23b).
+Ported from python_calc ``calculation/load_combination.py`` (commit b6ca120).
 """
 
 
