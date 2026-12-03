@@ -1,28 +1,21 @@
 from dataclasses import dataclass
 
-from app.engine.calculation.pole_assembly import PoleAssembly
 from app.engine.calculation.standard_34_workflow import Standard34CalculationWorkflow
 from app.engine.calculation.standard_arm_workflows import Standard7CalculationWorkflow
 from app.engine.calculation_service import CalculationService
 from app.engine.domain.arm import ArmAssembly, ArmPart
 from app.engine.domain.direct_object import DirectObject
-from app.engine.domain.loads import OverdesignFactor
 from app.engine.domain.overhead_wire import OverheadWire
 from app.engine.domain.pole import PoleObject
-from app.engine.domain.standards import DesignStandard, DesignStandardFactory
+from app.engine.domain.standards import DesignStandard
 from app.pole.mappers import map_standard_3, map_standard_7
-from app.pole.schemas import (
+from app.shared.schemas.pole_request import (
     PoleCalculationRequest,
     PoleStandard3Request,
     PoleStandard7Request,
 )
-from app.shared.adapters import (
-    to_arm_part,
-    to_direct_object,
-    to_overhead_wire,
-    to_pole_object,
-)
 from app.shared.errors import CalculationInputError
+from app.shared.pole_inputs import pole_engine_inputs
 
 
 @dataclass(frozen=True)
@@ -93,29 +86,10 @@ def calculate_pole(request: PoleCalculationRequest) -> dict:
 
 def _calculate(request, *, standard_options: dict, build_workflow) -> _Calculated:
     try:
-        standard = DesignStandardFactory.create(
-            request.design_standard,
-            # Confirmed rule: the structure height is the top of the highest pole.
-            structure_height_m=max(pole.top_elevation_m for pole in request.poles),
-            basic_wind_speed_m_s=request.wind_speed_m_s,
-            air_density_kg_m3=request.air_density_kg_m3,
-            **standard_options,
-        )
-        wires = tuple(to_overhead_wire(wire) for wire in request.overhead_wires)
-        arm_parts = tuple(to_arm_part(arm) for arm in request.arms)
-        poles: tuple[PoleObject, ...] = tuple(to_pole_object(pole) for pole in request.poles)
-        direct_objects = tuple(to_direct_object(item) for item in request.direct_objects)
-        assembly = PoleAssembly(list(poles), base_elevation_m=request.base_elevation_m)
-        workflow = build_workflow(
-            {
-                "design_standard": standard,
-                "pole_assembly": assembly,
-                "direct_objects": list(direct_objects),
-                "overhead_wires": wires,
-                "overdesign_factor": OverdesignFactor(request.overdesign_factor),
-            },
-            arm_parts,
-        )
+        inputs = pole_engine_inputs(request, **standard_options)
+        standard, poles, assembly = inputs.standard, inputs.poles, inputs.assembly
+        wires, arm_parts, direct_objects = inputs.wires, inputs.arm_parts, inputs.direct_objects
+        workflow = build_workflow(inputs.workflow_kwargs(), arm_parts)
         positions = CalculationService(workflow).calculate(request.evaluated_positions_m)
 
         # Section properties belong to the step pole, not to an evaluated

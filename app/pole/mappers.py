@@ -42,7 +42,7 @@ from app.engine.domain.materials import get_pole_material
 from app.engine.domain.overhead_wire import OverheadWire
 from app.engine.domain.pole import PoleObject, PoleSectionProperties
 from app.engine.domain.standards import DesignStandard
-from app.pole.schemas import PoleStandard3Request, PoleStandard7Request
+from app.shared.schemas.pole_request import PoleStandard3Request, PoleStandard7Request
 
 SCHEMA_VERSION = "2.2"
 

@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Body
 
 from app.pole.docs import DESCRIPTION, REQUEST_EXAMPLES, RESPONSES
-from app.pole.schemas import PoleCalculationRequest
+from app.shared.schemas.pole_request import PoleCalculationRequest
 from app.pole.services import calculate_pole
 from app.shared.response import success_response
 
