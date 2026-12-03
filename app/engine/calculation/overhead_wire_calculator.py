@@ -1,6 +1,6 @@
 """Load and tension calculation for overhead wires.
 
-Ported from python_calc ``calculation/overhead_wire_calculator.py`` (commit 270d23b).
+Ported from python_calc ``calculation/overhead_wire_calculator.py`` (commit b6ca120).
 """
 
 from collections.abc import Iterable

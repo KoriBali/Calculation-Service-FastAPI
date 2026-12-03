@@ -1,6 +1,6 @@
 """Tests for standard-specific wind-pressure policies.
 
-Ported from python_calc ``tests/test_wind_pressure_policies.py`` (commit 270d23b).
+Ported from python_calc ``tests/test_wind_pressure_policies.py`` (commit b6ca120).
 """
 
 import unittest

@@ -198,7 +198,7 @@ def _check(p: Parity, path: str, totals: dict, check: dict, at: str, *, moment: 
 
 
 def test_fixtures_come_from_a_clean_python_calc_commit():
-    assert EXPECTED["python_calc_v2_commit"] == "270d23b"
+    assert EXPECTED["python_calc_v2_commit"] == "b6ca120"
     assert set(EXPECTED["scenarios"]) == set(REQUESTS)
 
 

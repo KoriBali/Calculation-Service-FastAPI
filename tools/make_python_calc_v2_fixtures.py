@@ -1,4 +1,4 @@
-"""Write the python_calc_V2 d_st 3 output for the parity test.
+"""Write the python_calc_V2 d_st 3 output for the parity tests.
 
 Usage, from the repo root, with python_calc_V2 next to this repo:
 
@@ -9,17 +9,25 @@ POST /api/pole/calculate, design_standard 3), runs each one with python_calc_V2
 alone (manual_check.build_workflow, CalculationService and the V2 output layer
 application/output/standard_3.py) and writes dst3_expected.json next to it.
 numbered_output is left out: it only copies the structured values into the
-legacy report slots. Run it again after porting a new python_calc commit.
+legacy report slots.
+
+Also reads dst3_opening_requests.json (request bodies of
+POST /api/opening-part/calculate) and writes dst3_opening_expected.json: V2's
+calculate_with_opening_parts() opening results, as dataclass fields (V2 has no
+JSON output for the opening part yet). Run it again after porting a new
+python_calc commit.
 """
 
 import json
 import subprocess
+from dataclasses import asdict
 from pathlib import Path
 
 from application.calculation_service import CalculationService
 from application.output import Standard3OutputSource, StandardOutputMapperFactory
 from domain.arm import Arm, ArmAssembly, ArmLoadObject, ArmPart
 from domain.direct_object import DirectObject
+from domain.opening_part import BoxTypeOpeningPart, RTypeOpeningPart
 from domain.overhead_wire import OverheadWire
 from domain.pole import PoleObject
 from manual_check import ManualScenario, build_workflow
@@ -78,9 +86,19 @@ def arm(a: dict) -> ArmPart:
     )
 
 
-def v2_output(body: dict) -> dict:
+def opening_part(item: dict) -> BoxTypeOpeningPart | RTypeOpeningPart:
+    shared = {key: item[key] for key in ("name", "evaluation_height_m", "opening_width_mm", "moment_source")}
+    if item["opening_type"] == "BOX":
+        return BoxTypeOpeningPart(
+            **shared, box_width_mm=item["box_width_mm"], box_dehaba_mm=item["box_dehaba_mm"],
+            box_thickness_mm=item["box_thickness_mm"],
+        )
+    return RTypeOpeningPart(**shared)
+
+
+def scenario_for(body: dict, opening_parts: tuple = ()) -> ManualScenario:
     poles = tuple(pole(p) for p in body["poles"])
-    scenario = ManualScenario(
+    return ManualScenario(
         design_standard=3, title="parity",
         evaluated_positions_m=tuple(body["evaluated_positions_m"]),
         structure_height_m=max(p.top_elevation_m for p in poles), poles=poles,
@@ -89,7 +107,12 @@ def v2_output(body: dict) -> dict:
         arm_assembly=ArmAssembly(tuple(arm(a) for a in body["arms"])) if body.get("arms") else None,
         basic_wind_speed_m_s=body["wind_speed_m_s"],
         include_oblique_wind=body.get("include_oblique_wind", False),
+        opening_parts=opening_parts,
     )
+
+
+def v2_output(body: dict) -> dict:
+    scenario = scenario_for(body)
     results = CalculationService(build_workflow(scenario)).calculate(scenario.evaluated_positions_m)
     output = StandardOutputMapperFactory.create(3).map(Standard3OutputSource(
         calculation_results=results, poles=scenario.poles, direct_objects=scenario.direct_objects,
@@ -98,6 +121,16 @@ def v2_output(body: dict) -> dict:
     output.pop("numbered_output")
     # Tuples -> lists, as JSON stores them.
     return json.loads(json.dumps(output))
+
+
+def v2_opening_output(body: dict) -> list[dict]:
+    scenario = scenario_for(
+        body["pole_request"], tuple(opening_part(item) for item in body["opening_parts"])
+    )
+    bundle = CalculationService(build_workflow(scenario)).calculate_with_opening_parts(
+        scenario.evaluated_positions_m
+    )
+    return json.loads(json.dumps([asdict(item) for item in bundle.opening_part_results]))
 
 
 def python_calc_commit() -> str:
@@ -123,6 +156,17 @@ def main() -> None:
     }
     (FIXTURES / "dst3_expected.json").write_text(json.dumps(expected, indent=1, ensure_ascii=False) + "\n")
     print(f"{len(requests)} scenarios, python_calc_V2 {expected['python_calc_v2_commit']}")
+
+    opening_requests = json.loads((FIXTURES / "dst3_opening_requests.json").read_text())
+    opening_expected = {
+        "python_calc_v2_commit": expected["python_calc_v2_commit"],
+        "generated_by": "tools/make_python_calc_v2_fixtures.py",
+        "scenarios": {name: v2_opening_output(body) for name, body in opening_requests.items()},
+    }
+    (FIXTURES / "dst3_opening_expected.json").write_text(
+        json.dumps(opening_expected, indent=1, ensure_ascii=False) + "\n"
+    )
+    print(f"{len(opening_requests)} opening part scenarios")
 
 
 if __name__ == "__main__":

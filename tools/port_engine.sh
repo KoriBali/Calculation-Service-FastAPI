@@ -7,10 +7,11 @@
 # application/calculation_service.py and tests/ from commit $PYTHON_CALC_REF.
 # application/output/ (report mapping for the legacy PDF) is not ported: the
 # API builds its own response in app/<feature>/mappers.py. Its test is skipped
-# for the same reason.
+# for the same reason, and so is the test of python_calc's root example script
+# standard_3_backend_simulation.py, which is not ported either.
 set -euo pipefail
 
-ref="${PYTHON_CALC_REF:-270d23b}"
+ref="${PYTHON_CALC_REF:-b6ca120}"
 python_calc="${PYTHON_CALC:-../python_calc_V2}"
 here="$(cd "$(dirname "$0")" && pwd)"
 export PYTHON_CALC_REF="$ref" PYTHON_CALC="$python_calc"
@@ -21,6 +22,7 @@ export PYTHON_CALC_REF="$ref" PYTHON_CALC="$python_calc"
 git -C "$python_calc" ls-tree -r --name-only "$ref" -- domain calculation tests \
   | grep '\.py$' \
   | grep -v -e '^tests/__init__\.py$' -e '^tests/test_standard_output\.py$' \
+      -e '^tests/test_standard_3_backend_simulation\.py$' \
   | while read -r src; do
       case "$src" in
         tests/*) dst="tests/engine/${src#tests/}" ;;

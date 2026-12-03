@@ -1,6 +1,6 @@
 """DesignStandard-object workflow for d_st 3 and 4.
 
-Ported from python_calc ``calculation/standard_34_workflow.py`` (commit 270d23b).
+Ported from python_calc ``calculation/standard_34_workflow.py`` (commit b6ca120).
 """
 
 from collections.abc import Iterable
@@ -10,15 +10,29 @@ from app.engine.domain.conditions import SeismicCondition
 from app.engine.domain.arm import ArmAssembly
 from app.engine.domain.direct_object import DirectObject
 from app.engine.domain.loads import OverdesignFactor
+from app.engine.domain.opening_part import (
+    BoxTypeOpeningPart,
+    OpeningPartMomentSource,
+    RTypeOpeningPart,
+)
 from app.engine.domain.overhead_wire import OverheadWire
 from app.engine.domain.standards import DesignStandard, DesignStandardCode
 
 from .direct_object_calculator import DirectObjectCalculator
 from .arm_calculator import ArmAssemblyCalculator
 from .overhead_wire_calculator import OverheadWireCalculator
+from .opening_part.standard_3 import (
+    BoxTypeOpeningPartInput,
+    RTypeOpeningPartInput,
+)
 from .pole_assembly import PoleAssembly
 from .pole_calculator import PoleCalculator
-from .result import Standard34CalculationResult, Standard34DirectionResult
+from .result import (
+    Standard3CalculationBundle,
+    Standard3OpeningPartEvaluationResult,
+    Standard34CalculationResult,
+    Standard34DirectionResult,
+)
 from .rounding import CalculationValueType, rounding_profile_for
 from .seismic import NoSeismicPolicy
 from .standard_126_workflow import _StandardWindCondition
@@ -41,6 +55,7 @@ class Standard34CalculationWorkflow:
         direct_objects: Iterable[DirectObject] = (),
         overhead_wires: Iterable[OverheadWire] = (),
         arm_assembly: ArmAssembly | None = None,
+        opening_parts: Iterable[BoxTypeOpeningPart | RTypeOpeningPart] = (),
         overdesign_factor: OverdesignFactor | None = None,
     ) -> None:
         if not isinstance(design_standard, DesignStandard):
@@ -54,14 +69,26 @@ class Standard34CalculationWorkflow:
             )
         if not isinstance(design_standard.stress_policy, SimpleBendingStressPolicy):
             raise TypeError("d_st 3 and 4 require SimpleBendingStressPolicy")
+        opening_parts = tuple(opening_parts)
+        if any(
+            not isinstance(item, (BoxTypeOpeningPart, RTypeOpeningPart))
+            for item in opening_parts
+        ):
+            raise TypeError(
+                "opening_parts accepts only BoxTypeOpeningPart or "
+                "RTypeOpeningPart items"
+            )
         if (
             design_standard.code is DesignStandardCode.SMALL_SIGN_BOARD
-            and arm_assembly is not None
-            and arm_assembly.arm_parts
+            and (
+                (arm_assembly is not None and arm_assembly.arm_parts)
+                or opening_parts
+            )
         ):
-            raise ValueError("d_st = 4 does not use Arm calculation")
+            raise ValueError("d_st = 4 does not use Arm or Opening Part calculation")
 
         self.design_standard = design_standard
+        self.opening_parts = opening_parts
         self.wind_condition = _StandardWindCondition(design_standard)
         self.rounding = rounding_profile_for(design_standard.code)
         no_seismic = NoSeismicPolicy()
@@ -93,6 +120,138 @@ class Standard34CalculationWorkflow:
             ArmAssemblyCalculator(arm_assembly, design_standard)
             if arm_assembly is not None
             else None
+        )
+
+    def calculate_with_opening_parts(
+        self,
+        evaluated_positions_m: Iterable[float],
+    ) -> Standard3CalculationBundle:
+        """Calculate d_st=3 structure and Box Opening Parts in one workflow."""
+
+        if self.design_standard.code is not DesignStandardCode.OLD_LIGHTING_POLE:
+            raise ValueError("Opening Part calculation is currently limited to d_st = 3")
+        requested_positions = tuple(
+            float(position) for position in evaluated_positions_m
+        )
+        if not requested_positions:
+            raise ValueError("At least one EvaluatedPosition is required")
+
+        base = self.pole_calculator.assembly.base_elevation_m
+        structure_top = max(
+            pole.top_elevation_m for pole in self.pole_calculator.assembly.poles
+        )
+        for opening in self.opening_parts:
+            if not base <= opening.evaluation_height_m < structure_top:
+                raise ValueError(
+                    f"Opening Part {opening.name!r} height must be within "
+                    "the Pole assembly"
+                )
+
+        calculated_positions = list(dict.fromkeys(requested_positions))
+        for opening in self.opening_parts:
+            if (
+                opening.moment_source
+                is OpeningPartMomentSource.ACTUAL_OPENING_HEIGHT
+                and opening.evaluation_height_m not in calculated_positions
+            ):
+                calculated_positions.append(opening.evaluation_height_m)
+
+        evaluated_by_height = {
+            position: self.calculate_at(position)
+            for position in calculated_positions
+        }
+        lowest_height = min(requested_positions)
+        opening_results = tuple(
+            self._calculate_opening_part(
+                opening=opening,
+                lowest_height_m=lowest_height,
+                evaluated_by_height=evaluated_by_height,
+            )
+            for opening in self.opening_parts
+        )
+        return Standard3CalculationBundle(
+            requested_evaluated_positions_m=requested_positions,
+            calculated_evaluated_positions_m=tuple(calculated_positions),
+            evaluated_position_results=tuple(
+                evaluated_by_height[position]
+                for position in calculated_positions
+            ),
+            opening_part_results=opening_results,
+        )
+
+    def _calculate_opening_part(
+        self,
+        *,
+        opening: BoxTypeOpeningPart | RTypeOpeningPart,
+        lowest_height_m: float,
+        evaluated_by_height: dict[float, Standard34CalculationResult],
+    ) -> Standard3OpeningPartEvaluationResult:
+        geometry_result = evaluated_by_height.get(opening.evaluation_height_m)
+        if geometry_result is None:
+            geometry_result = self.calculate_at(opening.evaluation_height_m)
+
+        if (
+            opening.moment_source
+            is OpeningPartMomentSource.LOWEST_EVALUATED_HEIGHT
+        ):
+            moment_height = lowest_height_m
+            moment_result = evaluated_by_height[lowest_height_m]
+            note_prefix = (
+                "安全側として、地際部の応力を採用し最弱断面方向にて検討する。"
+            )
+        else:
+            moment_height = opening.evaluation_height_m
+            moment_result = geometry_result
+            note_prefix = (
+                "開口部下端での応力を採用し最弱断面方向にて検討する。"
+            )
+
+        straight = next(
+            item
+            for item in moment_result.direction_results
+            if item.wind_direction_deg == 90.0
+        )
+        evaluated_pole = next(
+            pole
+            for pole in self.pole_calculator.assembly.poles
+            if pole.name == geometry_result.evaluated_pole_name
+        )
+        shared_input = {
+            "pole_diameter_mm": geometry_result.section_properties.diameter_mm,
+            "pole_thickness_mm": geometry_result.section_properties.thickness_mm,
+            "opening_width_mm": opening.opening_width_mm,
+            "max_bending_moment_nm": straight.combined_wind_moment_nm,
+            "allowable_bending_n_mm2": (
+                evaluated_pole.material.short_term_allowable_bending
+            ),
+        }
+        if isinstance(opening, BoxTypeOpeningPart):
+            calculation_input = BoxTypeOpeningPartInput(
+                **shared_input,
+                box_width_mm=opening.box_width_mm,
+                box_dehaba_mm=opening.box_dehaba_mm,
+                box_thickness_mm=opening.box_thickness_mm,
+            )
+        else:
+            calculation_input = RTypeOpeningPartInput(**shared_input)
+        opening_calculation = self.design_standard.opening_part_policy.calculate(
+            calculation_input
+        )
+        governing_name = (
+            opening_calculation.section_properties.governing_section_modulus_name
+        )
+        return Standard3OpeningPartEvaluationResult(
+            opening_part_name=opening.name,
+            evaluation_height_m=opening.evaluation_height_m,
+            moment_source=opening.moment_source.value,
+            moment_evaluation_height_m=moment_height,
+            max_bending_moment_nm=straight.combined_wind_moment_nm,
+            evaluated_pole_name=geometry_result.evaluated_pole_name,
+            material_name=geometry_result.material_name,
+            pole_diameter_mm=geometry_result.section_properties.diameter_mm,
+            pole_thickness_mm=geometry_result.section_properties.thickness_mm,
+            engineering_note=f"{note_prefix}({governing_name})",
+            calculation=opening_calculation,
         )
 
     def calculate_at(self, evaluated_position_m: float) -> Standard34CalculationResult:

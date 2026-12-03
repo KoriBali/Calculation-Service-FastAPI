@@ -12,22 +12,36 @@ NOT_A_JSON_OBJECT = {"json_invalid", "missing", "model_type", "model_attributes_
 
 
 class CalculationInputError(Exception):
-    """Input passed schema validation but the engine rejected it."""
+    """Input passed schema validation but the engine rejected it.
+
+    ``field`` (dotted path, as in validation errors) points at the input when
+    the rejected input is known.
+    """
+
+    def __init__(self, message: str, *, field: str | None = None) -> None:
+        super().__init__(message)
+        self.field = field
 
 
-# A body that is a union discriminated by ``design_standard``: pydantic puts the
-# tag in the loc (("body", 3, "poles", 0)), or reports a bad or missing tag at
-# ("body",). Both are rewritten so the field path is the same as for a plain model.
-DESIGN_STANDARD_TAG_ERRORS = {"union_tag_invalid", "union_tag_not_found"}
+# A union discriminated by a field (the body on ``design_standard``, each opening
+# part on ``opening_type``): pydantic puts the tag in the loc (("body", 3,
+# "poles", 0), ("body", "opening_parts", 0, "BOX", "box_width_mm")) and reports a
+# bad or missing tag at the union itself. Both are rewritten so the field path is
+# the same as for a plain model, and a tag error points at the discriminator.
+UNION_TAG_ERRORS = {"union_tag_invalid", "union_tag_not_found"}
+
+
+def _is_union_tag(index: int, part) -> bool:
+    # The body is a JSON object, so its first key is never an int: an int there is
+    # the design standard tag. String tags are upper case (BOX, R_TYPE), field
+    # names are snake_case.
+    return (index == 0 and isinstance(part, int)) or (isinstance(part, str) and part.isupper())
 
 
 def _body_loc(item: dict) -> tuple:
-    loc = tuple(item["loc"][1:])
-    if item["type"] in DESIGN_STANDARD_TAG_ERRORS and not loc:
-        return ("design_standard",)
-    # The body is a JSON object, so its first key is never an int: an int is the tag.
-    if loc and isinstance(loc[0], int):
-        return loc[1:]
+    loc = tuple(part for index, part in enumerate(item["loc"][1:]) if not _is_union_tag(index, part))
+    if item["type"] in UNION_TAG_ERRORS:
+        return (*loc, item.get("ctx", {}).get("discriminator", "design_standard").strip("'"))
     return loc
 
 
@@ -67,4 +81,7 @@ def register_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(CalculationInputError)
     async def _calculation_input_error(request: Request, error: CalculationInputError):
-        return error_response(str(error), status_code=422)
+        errors = None
+        if error.field is not None:
+            errors = [{"field": error.field, "message": str(error), "type": "calculation_input"}]
+        return error_response(str(error), errors=errors, status_code=422)

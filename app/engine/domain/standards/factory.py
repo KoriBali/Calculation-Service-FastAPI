@@ -1,8 +1,9 @@
 """Factory for complete, explicit design-standard configurations.
 
-Ported from python_calc ``domain/standards/factory.py`` (commit 270d23b).
+Ported from python_calc ``domain/standards/factory.py`` (commit b6ca120).
 """
 
+from app.engine.calculation.opening_part import opening_part_policy_for
 from app.engine.calculation.rounding import rounding_policy_for
 from app.engine.calculation.seismic import seismic_policy_for
 from app.engine.calculation.stress import (
@@ -110,4 +111,5 @@ class DesignStandardFactory:
             ),
             stress_policy=_stress_policy_for(standard),
             rounding_policy=rounding_policy_for(standard),
+            opening_part_policy=opening_part_policy_for(standard),
         )

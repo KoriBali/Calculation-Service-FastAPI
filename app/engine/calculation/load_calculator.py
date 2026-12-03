@@ -1,6 +1,6 @@
 """Shared load-calculation coordination.
 
-Ported from python_calc ``calculation/load_calculator.py`` (commit 270d23b).
+Ported from python_calc ``calculation/load_calculator.py`` (commit b6ca120).
 """
 
 
