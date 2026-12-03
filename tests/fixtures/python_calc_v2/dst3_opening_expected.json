@@ -1,0 +1,314 @@
+{
+ "python_calc_v2_commit": "b6ca120",
+ "generated_by": "tools/make_python_calc_v2_fixtures.py",
+ "scenarios": {
+  "case3_box_manual_check": [
+   {
+    "opening_part_name": "Box Type Opening Part",
+    "evaluation_height_m": 0.45,
+    "moment_source": "LOWEST_EVALUATED_HEIGHT",
+    "moment_evaluation_height_m": 0.0,
+    "max_bending_moment_nm": 13992.1,
+    "evaluated_pole_name": "Pole-1",
+    "material_name": "STK400",
+    "pole_diameter_mm": 171.5,
+    "pole_thickness_mm": 4.0,
+    "engineering_note": "安全側として、地際部の応力を採用し最弱断面方向にて検討する。(Zy1)",
+    "calculation": {
+     "calculation_input": {
+      "pole_diameter_mm": 171.5,
+      "pole_thickness_mm": 4.0,
+      "box_width_mm": 150,
+      "opening_width_mm": 130,
+      "box_dehaba_mm": 15,
+      "box_thickness_mm": 4.5,
+      "max_bending_moment_nm": 13992.1,
+      "allowable_bending_n_mm2": 235
+     },
+     "geometry": {
+      "outer_radius_mm": 85.75,
+      "inner_radius_mm": 81.75,
+      "opening_half_angle_rad": 0.919,
+      "box_edge_half_angle_rad": 0.965,
+      "opening_angle_sin": 0.795,
+      "opening_angle_cos": 0.607,
+      "box_edge_angle_sin": 0.822,
+      "box_edge_angle_cos": 0.569,
+      "c_mm": 51.93593952558341,
+      "d_mm": 39.625045248600514,
+      "e_mm": 28.23917547080053,
+      "f_mm": 78.78958734325121,
+      "g_mm": 55.78790980054831,
+      "h_mm": 27.579266428481663
+     },
+     "section_properties": {
+      "box_groove_ix_cm4": 352.59,
+      "box_after_opening_ix_cm4": 270.2,
+      "pole_after_opening_ix_cm4": 635.92,
+      "combined_ix_cm4": 906.12,
+      "box_groove_iy_cm4": 25.75,
+      "box_after_opening_iy_cm4": 13.03,
+      "pole_after_opening_iy_cm4": 275.48,
+      "combined_iy_cm4": 728.07,
+      "section_modulus_zx_cm3": 105.67,
+      "section_modulus_zy1_cm3": 70.59,
+      "section_modulus_zy2_cm3": 87.3,
+      "governing_section_modulus_cm3": 70.59,
+      "governing_section_modulus_name": "Zy1"
+     },
+     "bending_stress_n_mm2": 198.2,
+     "allowable_bending_n_mm2": 235,
+     "safety_factor": 0.843,
+     "status": "O.K"
+    }
+   }
+  ],
+  "case3_r_type_actual_height": [
+   {
+    "opening_part_name": "R-Type Opening Part",
+    "evaluation_height_m": 1.2,
+    "moment_source": "ACTUAL_OPENING_HEIGHT",
+    "moment_evaluation_height_m": 1.2,
+    "max_bending_moment_nm": 11024.0,
+    "evaluated_pole_name": "Pole-1",
+    "material_name": "STK400",
+    "pole_diameter_mm": 164.0,
+    "pole_thickness_mm": 4.0,
+    "engineering_note": "開口部下端での応力を採用し最弱断面方向にて検討する。(Zy2)",
+    "calculation": {
+     "calculation_input": {
+      "pole_diameter_mm": 164.0,
+      "pole_thickness_mm": 4.0,
+      "opening_width_mm": 80,
+      "max_bending_moment_nm": 11024.0,
+      "allowable_bending_n_mm2": 235
+     },
+     "geometry": {
+      "outer_radius_mm": 82.0,
+      "inner_radius_mm": 78.0,
+      "opening_half_angle_rad": 0.538,
+      "centroid_offset_h_mm": 15.748279225723534,
+      "g_mm": 66.25172077427646
+     },
+     "section_properties": {
+      "moment_of_inertia_x_cm4": 623.72,
+      "moment_of_inertia_y_cm4": 402.0484043953725,
+      "section_modulus_x_cm3": 76.06,
+      "section_modulus_y1_cm3": 60.68,
+      "section_modulus_y2_cm3": 46.66,
+      "governing_section_modulus_cm3": 46.66,
+      "governing_section_modulus_name": "Zy2"
+     },
+     "bending_stress_n_mm2": 236.3,
+     "allowable_bending_n_mm2": 235,
+     "safety_factor": 1.006,
+     "status": "N.G"
+    }
+   }
+  ],
+  "case3_box_actual_r_type_lowest": [
+   {
+    "opening_part_name": "Box-2m",
+    "evaluation_height_m": 2.0,
+    "moment_source": "ACTUAL_OPENING_HEIGHT",
+    "moment_evaluation_height_m": 2.0,
+    "max_bending_moment_nm": 9224.7,
+    "evaluated_pole_name": "Pole-1",
+    "material_name": "STK400",
+    "pole_diameter_mm": 156.0,
+    "pole_thickness_mm": 4.0,
+    "engineering_note": "開口部下端での応力を採用し最弱断面方向にて検討する。(Zy1)",
+    "calculation": {
+     "calculation_input": {
+      "pole_diameter_mm": 156.0,
+      "pole_thickness_mm": 4.0,
+      "box_width_mm": 120,
+      "opening_width_mm": 100,
+      "box_dehaba_mm": 20,
+      "box_thickness_mm": 4,
+      "max_bending_moment_nm": 9224.7,
+      "allowable_bending_n_mm2": 235
+     },
+     "geometry": {
+      "outer_radius_mm": 78.0,
+      "inner_radius_mm": 74.0,
+      "opening_half_angle_rad": 0.742,
+      "box_edge_half_angle_rad": 0.801,
+      "opening_angle_sin": 0.676,
+      "opening_angle_cos": 0.737,
+      "box_edge_angle_sin": 0.718,
+      "box_edge_angle_cos": 0.696,
+      "c_mm": 43.70451215800709,
+      "d_mm": 33.00246700087623,
+      "e_mm": 24.248689145188113,
+      "f_mm": 75.69489314164194,
+      "g_mm": 56.59224925011303,
+      "h_mm": 21.405485106865434
+     },
+     "section_properties": {
+      "box_groove_ix_cm4": 164.5,
+      "box_after_opening_ix_cm4": 131.17,
+      "pole_after_opening_ix_cm4": 509.16,
+      "combined_ix_cm4": 640.33,
+      "box_groove_iy_cm4": 13.36,
+      "box_after_opening_iy_cm4": 7.23,
+      "pole_after_opening_iy_cm4": 267.25,
+      "combined_iy_cm4": 586.6,
+      "section_modulus_zx_cm3": 82.09,
+      "section_modulus_zy1_cm3": 59.86,
+      "section_modulus_zy2_cm3": 75.2,
+      "governing_section_modulus_cm3": 59.86,
+      "governing_section_modulus_name": "Zy1"
+     },
+     "bending_stress_n_mm2": 154.1,
+     "allowable_bending_n_mm2": 235,
+     "safety_factor": 0.656,
+     "status": "O.K"
+    }
+   },
+   {
+    "opening_part_name": "R-0.3m",
+    "evaluation_height_m": 0.3,
+    "moment_source": "LOWEST_EVALUATED_HEIGHT",
+    "moment_evaluation_height_m": 0.0,
+    "max_bending_moment_nm": 13992.1,
+    "evaluated_pole_name": "Pole-1",
+    "material_name": "STK400",
+    "pole_diameter_mm": 173.0,
+    "pole_thickness_mm": 4.0,
+    "engineering_note": "安全側として、地際部の応力を採用し最弱断面方向にて検討する。(Zy2)",
+    "calculation": {
+     "calculation_input": {
+      "pole_diameter_mm": 173.0,
+      "pole_thickness_mm": 4.0,
+      "opening_width_mm": 60,
+      "max_bending_moment_nm": 13992.1,
+      "allowable_bending_n_mm2": 235
+     },
+     "geometry": {
+      "outer_radius_mm": 86.5,
+      "inner_radius_mm": 82.5,
+      "opening_half_angle_rad": 0.372,
+      "centroid_offset_h_mm": 11.09179049819866,
+      "g_mm": 75.40820950180134
+     },
+     "section_properties": {
+      "moment_of_inertia_x_cm4": 750.56,
+      "moment_of_inertia_y_cm4": 563.9873213661251,
+      "section_modulus_x_cm3": 86.77,
+      "section_modulus_y1_cm3": 74.79,
+      "section_modulus_y2_cm3": 61.52,
+      "governing_section_modulus_cm3": 61.52,
+      "governing_section_modulus_name": "Zy2"
+     },
+     "bending_stress_n_mm2": 227.4,
+     "allowable_bending_n_mm2": 235,
+     "safety_factor": 0.968,
+     "status": "O.K"
+    }
+   }
+  ],
+  "case3_positions_descending_box_lowest": [
+   {
+    "opening_part_name": "Box Type Opening Part",
+    "evaluation_height_m": 0.45,
+    "moment_source": "LOWEST_EVALUATED_HEIGHT",
+    "moment_evaluation_height_m": 0.0,
+    "max_bending_moment_nm": 13992.1,
+    "evaluated_pole_name": "Pole-1",
+    "material_name": "STK400",
+    "pole_diameter_mm": 171.5,
+    "pole_thickness_mm": 4.0,
+    "engineering_note": "安全側として、地際部の応力を採用し最弱断面方向にて検討する。(Zy1)",
+    "calculation": {
+     "calculation_input": {
+      "pole_diameter_mm": 171.5,
+      "pole_thickness_mm": 4.0,
+      "box_width_mm": 150,
+      "opening_width_mm": 130,
+      "box_dehaba_mm": 15,
+      "box_thickness_mm": 4.5,
+      "max_bending_moment_nm": 13992.1,
+      "allowable_bending_n_mm2": 235
+     },
+     "geometry": {
+      "outer_radius_mm": 85.75,
+      "inner_radius_mm": 81.75,
+      "opening_half_angle_rad": 0.919,
+      "box_edge_half_angle_rad": 0.965,
+      "opening_angle_sin": 0.795,
+      "opening_angle_cos": 0.607,
+      "box_edge_angle_sin": 0.822,
+      "box_edge_angle_cos": 0.569,
+      "c_mm": 51.93593952558341,
+      "d_mm": 39.625045248600514,
+      "e_mm": 28.23917547080053,
+      "f_mm": 78.78958734325121,
+      "g_mm": 55.78790980054831,
+      "h_mm": 27.579266428481663
+     },
+     "section_properties": {
+      "box_groove_ix_cm4": 352.59,
+      "box_after_opening_ix_cm4": 270.2,
+      "pole_after_opening_ix_cm4": 635.92,
+      "combined_ix_cm4": 906.12,
+      "box_groove_iy_cm4": 25.75,
+      "box_after_opening_iy_cm4": 13.03,
+      "pole_after_opening_iy_cm4": 275.48,
+      "combined_iy_cm4": 728.07,
+      "section_modulus_zx_cm3": 105.67,
+      "section_modulus_zy1_cm3": 70.59,
+      "section_modulus_zy2_cm3": 87.3,
+      "governing_section_modulus_cm3": 70.59,
+      "governing_section_modulus_name": "Zy1"
+     },
+     "bending_stress_n_mm2": 198.2,
+     "allowable_bending_n_mm2": 235,
+     "safety_factor": 0.843,
+     "status": "O.K"
+    }
+   },
+   {
+    "opening_part_name": "R-Type Opening Part",
+    "evaluation_height_m": 1.2,
+    "moment_source": "ACTUAL_OPENING_HEIGHT",
+    "moment_evaluation_height_m": 1.2,
+    "max_bending_moment_nm": 11024.0,
+    "evaluated_pole_name": "Pole-1",
+    "material_name": "STK400",
+    "pole_diameter_mm": 164.0,
+    "pole_thickness_mm": 4.0,
+    "engineering_note": "開口部下端での応力を採用し最弱断面方向にて検討する。(Zy2)",
+    "calculation": {
+     "calculation_input": {
+      "pole_diameter_mm": 164.0,
+      "pole_thickness_mm": 4.0,
+      "opening_width_mm": 80,
+      "max_bending_moment_nm": 11024.0,
+      "allowable_bending_n_mm2": 235
+     },
+     "geometry": {
+      "outer_radius_mm": 82.0,
+      "inner_radius_mm": 78.0,
+      "opening_half_angle_rad": 0.538,
+      "centroid_offset_h_mm": 15.748279225723534,
+      "g_mm": 66.25172077427646
+     },
+     "section_properties": {
+      "moment_of_inertia_x_cm4": 623.72,
+      "moment_of_inertia_y_cm4": 402.0484043953725,
+      "section_modulus_x_cm3": 76.06,
+      "section_modulus_y1_cm3": 60.68,
+      "section_modulus_y2_cm3": 46.66,
+      "governing_section_modulus_cm3": 46.66,
+      "governing_section_modulus_name": "Zy2"
+     },
+     "bending_stress_n_mm2": 236.3,
+     "allowable_bending_n_mm2": 235,
+     "safety_factor": 1.006,
+     "status": "N.G"
+    }
+   }
+  ]
+ }
+}
