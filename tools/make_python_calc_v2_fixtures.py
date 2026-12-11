@@ -15,8 +15,12 @@ Also reads dst3_opening_requests.json (request bodies of
 POST /api/opening-part/calculate) and writes dst3_opening_expected.json:
 python_calc's own opening part output (``opening_parts`` of the same output
 layer, after calculate_with_opening_parts()), without the Smart Opening
-numbered_output (report slots holding the same values). Run it again after
-porting a new python_calc commit.
+numbered_output (report slots holding the same values).
+
+Also reads dst3_baseplate_requests.json (request bodies of
+POST /api/baseplate/calculate) and writes dst3_baseplate_expected.json:
+python_calc's own ``baseplates`` output after calculate_with_baseplates(),
+without its numbered_output. Run it again after porting a new python_calc commit.
 """
 
 import json
@@ -26,6 +30,12 @@ from pathlib import Path
 from application.calculation_service import CalculationService
 from application.output import Standard3OutputSource, StandardOutputMapperFactory
 from domain.arm import Arm, ArmAssembly, ArmLoadObject, ArmPart
+from domain.baseplate import (
+    Round4Rib4BoltBaseplate,
+    Square4Rib4BoltBaseplate,
+    Square8Rib4BoltBaseplate,
+    Square8Rib8BoltBaseplate,
+)
 from domain.direct_object import DirectObject
 from domain.opening_part import BoxTypeOpeningPart, RTypeOpeningPart, SmartOpeningPart
 from domain.overhead_wire import OverheadWire
@@ -101,7 +111,20 @@ def opening_part(item: dict) -> BoxTypeOpeningPart | RTypeOpeningPart | SmartOpe
     return RTypeOpeningPart(**shared)
 
 
-def scenario_for(body: dict, opening_parts: tuple = ()) -> ManualScenario:
+BASEPLATES = {
+    "SQUARE_4_RIB_4_BOLT": Square4Rib4BoltBaseplate,
+    "SQUARE_8_RIB_4_BOLT": Square8Rib4BoltBaseplate,
+    "SQUARE_8_RIB_8_BOLT": Square8Rib8BoltBaseplate,
+    "ROUND_4_RIB_4_BOLT": Round4Rib4BoltBaseplate,
+}
+
+
+def baseplate(item: dict):
+    fields = {key: value for key, value in item.items() if key != "baseplate_type"}
+    return BASEPLATES[item["baseplate_type"]](**fields)
+
+
+def scenario_for(body: dict, opening_parts: tuple = (), baseplates: tuple = ()) -> ManualScenario:
     poles = tuple(pole(p) for p in body["poles"])
     return ManualScenario(
         design_standard=3, title="parity",
@@ -113,6 +136,7 @@ def scenario_for(body: dict, opening_parts: tuple = ()) -> ManualScenario:
         basic_wind_speed_m_s=body["wind_speed_m_s"],
         include_oblique_wind=body.get("include_oblique_wind", False),
         opening_parts=opening_parts,
+        baseplates=baseplates,
     )
 
 
@@ -144,6 +168,20 @@ def v2_opening_output(body: dict) -> list[dict]:
     for item in openings:
         item.pop("numbered_output", None)
     return json.loads(json.dumps(openings))
+
+
+def v3_baseplate_output(body: dict) -> list[dict]:
+    scenario = scenario_for(body["pole_request"], baseplates=tuple(baseplate(item) for item in body["baseplates"]))
+    bundle = CalculationService(build_workflow(scenario)).calculate_with_baseplates(scenario.evaluated_positions_m)
+    output = StandardOutputMapperFactory.create(3).map(Standard3OutputSource(
+        calculation_results=bundle.evaluated_position_results, poles=scenario.poles,
+        direct_objects=scenario.direct_objects, overhead_wires=scenario.overhead_wires,
+        arm_assembly=scenario.arm_assembly, baseplate_results=bundle.baseplate_results,
+    )).to_dict()
+    baseplates = output["baseplates"]
+    for item in baseplates:
+        item.pop("numbered_output")
+    return json.loads(json.dumps(baseplates))
 
 
 def python_calc_commit() -> str:
@@ -180,6 +218,17 @@ def main() -> None:
         json.dumps(opening_expected, indent=1, ensure_ascii=False) + "\n"
     )
     print(f"{len(opening_requests)} opening part scenarios")
+
+    baseplate_requests = json.loads((FIXTURES / "dst3_baseplate_requests.json").read_text())
+    baseplate_expected = {
+        "python_calc_v2_commit": expected["python_calc_v2_commit"],
+        "generated_by": "tools/make_python_calc_v2_fixtures.py",
+        "scenarios": {name: v3_baseplate_output(body) for name, body in baseplate_requests.items()},
+    }
+    (FIXTURES / "dst3_baseplate_expected.json").write_text(
+        json.dumps(baseplate_expected, indent=1, ensure_ascii=False) + "\n"
+    )
+    print(f"{len(baseplate_requests)} baseplate scenarios")
 
 
 if __name__ == "__main__":

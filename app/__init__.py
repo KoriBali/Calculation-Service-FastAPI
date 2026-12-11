@@ -82,12 +82,14 @@ def create_app():
     # Register Routers
 
     # add the import here
+    from app.baseplate.routes import baseplate_router
     from app.opening_part.routes import opening_part_router
     from app.pole.routes import pole_router
 
     # add the router here
     app.include_router(pole_router)
     app.include_router(opening_part_router)
+    app.include_router(baseplate_router)
 
 
     return app
