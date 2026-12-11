@@ -24,12 +24,23 @@ EXPECTED = json.loads((FIXTURES / "dst3_opening_expected.json").read_text())
 URL = "/api/opening-part/calculate"
 
 _TWO_DECIMALS = lambda value: DecimalRoundingPolicy().apply(value, 2)  # noqa: E731
+_THREE_DECIMALS = lambda value: DecimalRoundingPolicy().apply(value, 3)  # noqa: E731
+_SMART_GEOMETRY = (
+    "flat_bar_crossing_x_mm", "upper_flat_bar_crossing_y_mm", "lower_flat_bar_crossing_y_mm",
+    "pole_after_cut_centroid_x_mm", "flat_bar_centroid_x_mm", "upper_flat_bar_centroid_y_mm",
+    "lower_flat_bar_centroid_y_mm", "pole_after_cut_area_mm2", "flat_bar_area_mm2",
+    "combined_centroid_x_mm", "distance_to_flat_bar_edge_mm", "distance_to_pole_edge_mm",
+)
 # Values python_calc keeps at full precision on purpose (report formatting is
-# the mapper's job); the API sends them rounded to 2 decimals.
+# the mapper's job); the API sends them rounded: lengths and areas to 2
+# decimals, the Smart angle to 3 (the Box and R-Type angle already are).
 ROUNDED_BY_CALC = {
     f"geometry.{key}": _TWO_DECIMALS
-    for key in ("c_mm", "d_mm", "e_mm", "f_mm", "g_mm", "h_mm", "centroid_offset_h_mm")
-} | {"section_properties.moment_of_inertia_y_cm4": _TWO_DECIMALS}
+    for key in ("c_mm", "d_mm", "e_mm", "f_mm", "g_mm", "h_mm", "centroid_offset_h_mm", *_SMART_GEOMETRY)
+} | {
+    "geometry.opening_half_angle_rad": _THREE_DECIMALS,
+    "section_properties.moment_of_inertia_y_cm4": _TWO_DECIMALS,
+}
 
 _STATUS = {"O.K": "OK", "N.G": "NG"}
 # python_calc key -> the API key that carries the same value.

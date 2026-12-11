@@ -27,7 +27,7 @@ from application.calculation_service import CalculationService
 from application.output import Standard3OutputSource, StandardOutputMapperFactory
 from domain.arm import Arm, ArmAssembly, ArmLoadObject, ArmPart
 from domain.direct_object import DirectObject
-from domain.opening_part import BoxTypeOpeningPart, RTypeOpeningPart
+from domain.opening_part import BoxTypeOpeningPart, RTypeOpeningPart, SmartOpeningPart
 from domain.overhead_wire import OverheadWire
 from domain.pole import PoleObject
 from manual_check import ManualScenario, build_workflow
@@ -86,12 +86,17 @@ def arm(a: dict) -> ArmPart:
     )
 
 
-def opening_part(item: dict) -> BoxTypeOpeningPart | RTypeOpeningPart:
+def opening_part(item: dict) -> BoxTypeOpeningPart | RTypeOpeningPart | SmartOpeningPart:
     shared = {key: item[key] for key in ("name", "evaluation_height_m", "opening_width_mm", "moment_source")}
     if item["opening_type"] == "BOX":
         return BoxTypeOpeningPart(
             **shared, box_width_mm=item["box_width_mm"], box_dehaba_mm=item["box_dehaba_mm"],
             box_thickness_mm=item["box_thickness_mm"],
+        )
+    if item["opening_type"] == "SMART":
+        return SmartOpeningPart(
+            **shared, flat_bar_thickness_mm=item["flat_bar_thickness_mm"],
+            flat_bar_length_mm=item["flat_bar_length_mm"], flat_bar_distance_mm=item["flat_bar_distance_mm"],
         )
     return RTypeOpeningPart(**shared)
 
