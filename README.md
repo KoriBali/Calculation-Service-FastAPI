@@ -65,6 +65,9 @@ Aturan:
 
 - `app/engine/` hanya boleh meng-import stdlib dan `app.engine.*` (dijaga `tests/test_engine_boundary.py`).
 - Folder fitur tidak boleh meng-import folder fitur lain. Yang dipakai bersama dipindah ke `app/shared/`.
+  Pengecualian: `app/structure/` meng-import `schemas`, `services`, dan `docs` dari `pole`,
+  `opening_part`, dan `baseplate`, supaya hasilnya sama persis dengan ketiga endpoint itu.
+  Arahnya satu: tidak ada fitur yang meng-import `structure`.
 - Engine adalah salinan python_calc commit `b6ca120` (rumus, rounding, policy per
   design standard). `tools/port_engine.sh` menyalin file apa adanya dan hanya menulis
   ulang import (`domain.` → `app.engine.domain.`, dst.). Engine tidak diubah di repo
