@@ -1,11 +1,12 @@
 """Application service coordinating a complete structural calculation.
 
-Ported from python_calc ``application/calculation_service.py`` (commit b6ca120).
+Ported from python_calc ``application/calculation_service.py`` (commit dc0913e).
 """
 
 from collections.abc import Iterable
 
 from app.engine.calculation.result import (
+    Standard3BaseplateCalculationBundle,
     Standard3CalculationBundle,
     Standard126CalculationResult,
     Standard34CalculationResult,
@@ -82,4 +83,16 @@ class CalculationService:
         return self.workflow.calculate_with_opening_parts(
             evaluated_positions_m
         )
+
+    def calculate_with_baseplates(
+        self,
+        evaluated_positions_m: Iterable[float],
+    ) -> Standard3BaseplateCalculationBundle:
+        """Run the integrated d_st=3 Baseplate workflow."""
+
+        if not isinstance(self.workflow, Standard34CalculationWorkflow):
+            raise TypeError(
+                "Baseplate calculation requires Standard34CalculationWorkflow"
+            )
+        return self.workflow.calculate_with_baseplates(evaluated_positions_m)
 

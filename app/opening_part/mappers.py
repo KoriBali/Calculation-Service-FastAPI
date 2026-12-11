@@ -42,6 +42,11 @@ _FULL_PRECISION = {
     "section_properties": {"moment_of_inertia_y_cm4"},
 }
 _GOVERNING = ("governing_section_modulus_cm3", "governing_section_modulus_name")
+# python_calc's report note per moment source; the governing section ends it.
+_ENGINEERING_NOTE = {
+    "LOWEST_EVALUATED_HEIGHT": "安全側として、地際部の応力を採用し最弱断面方向にて検討する。",
+    "ACTUAL_OPENING_HEIGHT": "開口部下端での応力を採用し最弱断面方向にて検討する。",
+}
 
 
 def map_opening_parts(*, standard: DesignStandard, request, bundle: Standard3CalculationBundle) -> dict:
@@ -96,7 +101,7 @@ def _opening_part(item, result: Standard3OpeningPartEvaluationResult) -> dict:
         "utilization_ratio": calculation.safety_factor,
         "limit_ratio": _LIMIT_RATIO,
         "status": _STATUS[calculation.status],
-        "engineering_note": result.engineering_note,
+        "engineering_note": f"{_ENGINEERING_NOTE[result.moment_source]}({result.critical_section_axis})",
     }
 
 

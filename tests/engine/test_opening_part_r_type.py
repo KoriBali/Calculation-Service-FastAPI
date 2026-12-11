@@ -1,6 +1,6 @@
 """Regression tests for the VBA d_st=3 R-Type Opening Part method.
 
-Ported from python_calc ``tests/test_opening_part_r_type.py`` (commit b6ca120).
+Ported from python_calc ``tests/test_opening_part_r_type.py`` (commit dc0913e).
 """
 
 import unittest

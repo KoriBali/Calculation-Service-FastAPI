@@ -1,6 +1,6 @@
 """Tests for the formula-free Opening Part architecture skeleton.
 
-Ported from python_calc ``tests/test_opening_part_policies.py`` (commit b6ca120).
+Ported from python_calc ``tests/test_opening_part_policies.py`` (commit dc0913e).
 """
 
 import unittest
@@ -58,6 +58,7 @@ class OpeningPartPolicyTests(unittest.TestCase):
                 if opening_type in {
                     OpeningPartType.BOX,
                     OpeningPartType.R_TYPE,
+                    OpeningPartType.SMART,
                 }:
                     continue
                 with self.assertRaisesRegex(

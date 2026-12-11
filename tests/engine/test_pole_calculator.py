@@ -1,6 +1,6 @@
 """Integration tests for the Pole calculation flow.
 
-Ported from python_calc ``tests/test_pole_calculator.py`` (commit b6ca120).
+Ported from python_calc ``tests/test_pole_calculator.py`` (commit dc0913e).
 """
 
 import unittest

@@ -18,6 +18,7 @@ from pathlib import Path
 
 import pytest
 
+from app.engine import PYTHON_CALC_COMMIT
 from app.engine.calculation.rounding import CalculationValueType, rounding_profile_for
 from app.engine.domain.standards import DesignStandardCode
 
@@ -198,7 +199,7 @@ def _check(p: Parity, path: str, totals: dict, check: dict, at: str, *, moment: 
 
 
 def test_fixtures_come_from_a_clean_python_calc_commit():
-    assert EXPECTED["python_calc_v2_commit"] == "b6ca120"
+    assert EXPECTED["python_calc_v2_commit"] == PYTHON_CALC_COMMIT
     assert set(EXPECTED["scenarios"]) == set(REQUESTS)
 
 

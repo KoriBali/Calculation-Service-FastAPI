@@ -1,6 +1,6 @@
 """Stress policy confirmed for design standards 1, 2, and 6.
 
-Ported from python_calc ``calculation/stress/stress_policies.py`` (commit b6ca120).
+Ported from python_calc ``calculation/stress/stress_policies.py`` (commit dc0913e).
 """
 
 from dataclasses import dataclass

@@ -1,6 +1,6 @@
 """Stage 9 tests for old lighting pole and small sign board workflows.
 
-Ported from python_calc ``tests/test_standard_34_workflow.py`` (commit b6ca120).
+Ported from python_calc ``tests/test_standard_34_workflow.py`` (commit dc0913e).
 """
 
 import unittest
@@ -168,7 +168,7 @@ class Standard34WorkflowTests(unittest.TestCase):
             opening_result.calculation.allowable_bending_n_mm2,
             235.0,
         )
-        self.assertIn("安全側として、地際部の応力を採用", opening_result.engineering_note)
+        self.assertEqual(opening_result.critical_section_axis, "Zy1")
 
     def test_opening_height_mode_adds_height_and_uses_actual_taper_geometry(self):
         standard = DesignStandardFactory.create(3, structure_height_m=8.15)
@@ -210,10 +210,7 @@ class Standard34WorkflowTests(unittest.TestCase):
         self.assertNotEqual(opening_result.pole_diameter_mm, 75.0)
         self.assertNotEqual(opening_result.pole_diameter_mm, 165.2)
         self.assertEqual(opening_result.pole_thickness_mm, 4.5)
-        self.assertIn(
-            "開口部下端での応力を採用",
-            opening_result.engineering_note,
-        )
+        self.assertEqual(opening_result.critical_section_axis, "Zy1")
 
     def test_application_service_exposes_integrated_opening_part_result(self):
         standard = DesignStandardFactory.create(3, structure_height_m=8.15)

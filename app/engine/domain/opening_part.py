@@ -89,3 +89,42 @@ class RTypeOpeningPart:
         if self.opening_width_mm <= 0:
             raise ValueError("opening_width_mm must be greater than zero")
 
+
+@dataclass(frozen=True)
+class SmartOpeningPart:
+    """Frontend/domain input for one d_st=3 Smart Opening."""
+
+    name: str
+    evaluation_height_m: float
+    opening_width_mm: float
+    flat_bar_thickness_mm: float
+    flat_bar_length_mm: float
+    flat_bar_distance_mm: float
+    moment_source: OpeningPartMomentSource | str
+
+    def __post_init__(self) -> None:
+        normalized_name = self.name.strip()
+        if not normalized_name:
+            raise ValueError("Opening Part name cannot be empty")
+        object.__setattr__(self, "name", normalized_name)
+        object.__setattr__(
+            self,
+            "moment_source",
+            OpeningPartMomentSource(self.moment_source),
+        )
+        if self.evaluation_height_m < 0:
+            raise ValueError("evaluation_height_m cannot be negative")
+        positive = {
+            "opening_width_mm": self.opening_width_mm,
+            "flat_bar_thickness_mm": self.flat_bar_thickness_mm,
+            "flat_bar_length_mm": self.flat_bar_length_mm,
+            "flat_bar_distance_mm": self.flat_bar_distance_mm,
+        }
+        for field_name, value in positive.items():
+            if value <= 0:
+                raise ValueError(f"{field_name} must be greater than zero")
+        if self.flat_bar_distance_mm <= 2.0 * self.flat_bar_thickness_mm:
+            raise ValueError(
+                "flat_bar_distance_mm must exceed twice flat_bar_thickness_mm"
+            )
+

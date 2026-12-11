@@ -1,6 +1,6 @@
 """Significant-figure rounding compatible with the VBA ``Fkb_SF`` rule.
 
-Ported from python_calc ``calculation/significant_figure.py`` (commit b6ca120).
+Ported from python_calc ``calculation/significant_figure.py`` (commit dc0913e).
 """
 
 from dataclasses import dataclass

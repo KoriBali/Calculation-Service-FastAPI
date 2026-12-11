@@ -1,6 +1,6 @@
 """d_st=3 R-Type Opening Part calculation.
 
-Ported from python_calc ``calculation/opening_part/standard_3/r_type.py`` (commit b6ca120).
+Ported from python_calc ``calculation/opening_part/standard_3/r_type.py`` (commit dc0913e).
 """
 
 from dataclasses import dataclass

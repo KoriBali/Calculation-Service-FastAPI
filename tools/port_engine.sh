@@ -11,8 +11,8 @@
 # standard_3_backend_simulation.py, which is not ported either.
 set -euo pipefail
 
-ref="${PYTHON_CALC_REF:-b6ca120}"
-python_calc="${PYTHON_CALC:-../python_calc_V2}"
+ref="${PYTHON_CALC_REF:-dc0913e}"
+python_calc="${PYTHON_CALC:-../python_calc_v3}"
 here="$(cd "$(dirname "$0")" && pwd)"
 export PYTHON_CALC_REF="$ref" PYTHON_CALC="$python_calc"
 

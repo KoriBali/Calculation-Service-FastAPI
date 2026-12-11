@@ -1,6 +1,6 @@
 """Wind-case policies without load or stress calculations.
 
-Ported from python_calc ``calculation/wind/wind_case_policies.py`` (commit b6ca120).
+Ported from python_calc ``calculation/wind/wind_case_policies.py`` (commit dc0913e).
 """
 
 from abc import ABC, abstractmethod

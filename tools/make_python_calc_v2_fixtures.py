@@ -1,26 +1,26 @@
-"""Write the python_calc_V2 d_st 3 output for the parity tests.
+"""Write python_calc's d_st 3 output for the parity tests.
 
-Usage, from the repo root, with python_calc_V2 next to this repo:
+Usage, from the repo root, with python_calc_v3 next to this repo:
 
-    PYTHONPATH=../python_calc_V2 python3 tools/make_python_calc_v2_fixtures.py
+    PYTHONPATH=../python_calc_v3 python3 tools/make_python_calc_v2_fixtures.py
 
 Reads tests/fixtures/python_calc_v2/dst3_requests.json (request bodies of
-POST /api/pole/calculate, design_standard 3), runs each one with python_calc_V2
-alone (manual_check.build_workflow, CalculationService and the V2 output layer
-application/output/standard_3.py) and writes dst3_expected.json next to it.
+POST /api/pole/calculate, design_standard 3), runs each one with python_calc
+alone (manual_check.build_workflow, CalculationService and python_calc's output
+layer application/output/standard_3.py) and writes dst3_expected.json next to it.
 numbered_output is left out: it only copies the structured values into the
 legacy report slots.
 
 Also reads dst3_opening_requests.json (request bodies of
-POST /api/opening-part/calculate) and writes dst3_opening_expected.json: V2's
-calculate_with_opening_parts() opening results, as dataclass fields (V2 has no
-JSON output for the opening part yet). Run it again after porting a new
-python_calc commit.
+POST /api/opening-part/calculate) and writes dst3_opening_expected.json:
+python_calc's own opening part output (``opening_parts`` of the same output
+layer, after calculate_with_opening_parts()), without the Smart Opening
+numbered_output (report slots holding the same values). Run it again after
+porting a new python_calc commit.
 """
 
 import json
 import subprocess
-from dataclasses import asdict
 from pathlib import Path
 
 from application.calculation_service import CalculationService
@@ -130,7 +130,15 @@ def v2_opening_output(body: dict) -> list[dict]:
     bundle = CalculationService(build_workflow(scenario)).calculate_with_opening_parts(
         scenario.evaluated_positions_m
     )
-    return json.loads(json.dumps([asdict(item) for item in bundle.opening_part_results]))
+    output = StandardOutputMapperFactory.create(3).map(Standard3OutputSource(
+        calculation_results=bundle.evaluated_position_results, poles=scenario.poles,
+        direct_objects=scenario.direct_objects, overhead_wires=scenario.overhead_wires,
+        arm_assembly=scenario.arm_assembly, opening_part_results=bundle.opening_part_results,
+    )).to_dict()
+    openings = output["opening_parts"]
+    for item in openings:
+        item.pop("numbered_output", None)
+    return json.loads(json.dumps(openings))
 
 
 def python_calc_commit() -> str:

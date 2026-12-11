@@ -1,6 +1,6 @@
 """Tests for stable DesignStandard identities.
 
-Ported from python_calc ``tests/test_design_standard_codes.py`` (commit b6ca120).
+Ported from python_calc ``tests/test_design_standard_codes.py`` (commit dc0913e).
 """
 
 import json

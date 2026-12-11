@@ -1,6 +1,6 @@
 """Domain model for one overhead wire (OHW).
 
-Ported from python_calc ``domain/overhead_wire.py`` (commit b6ca120).
+Ported from python_calc ``domain/overhead_wire.py`` (commit dc0913e).
 """
 
 from math import cos, pi, radians, sin, sqrt
