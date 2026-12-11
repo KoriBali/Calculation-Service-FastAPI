@@ -1,6 +1,6 @@
 """Immutable description of one direct-wind case.
 
-Ported from python_calc ``calculation/wind/wind_case.py`` (commit b6ca120).
+Ported from python_calc ``calculation/wind/wind_case.py`` (commit dc0913e).
 """
 
 from dataclasses import dataclass

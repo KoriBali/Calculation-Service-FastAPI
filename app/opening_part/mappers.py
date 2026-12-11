@@ -1,17 +1,18 @@
 """Opening part engine results -> response ``data`` (opening part schema 1.0).
 
-python_calc_V2 (b6ca120) has no JSON mapping for the opening part yet, so the
-layout is this service's own. Every value of ``Standard3OpeningPartEvaluationResult``
-is carried with python_calc's formula. Every number leaves this service final
+The layout is this service's own (schema 1.0, fixed before python_calc had a
+JSON mapping for the opening part). Every value of python_calc's own opening
+part output is carried with python_calc's formula. Every number leaves this service final
 (the gateway does not round):
 
 - the calculators already round R, R0, the angles and their sin/cos, Ix/Iy, Zx,
   Zy1, Zy2, the stress and the ratio at the VBA boundaries; those values are
   sent as they are;
 - the values python_calc keeps at full precision on purpose (Box c..h, R-Type h
-  and g, R-Type Iy) are rounded here to 2 decimals, the precision of R/R0 (mm)
-  and Ix/Iy (cm4), for display only. They are never fed back into a
-  calculation; Z, stress and ratio come from the engine.
+  and g, R-Type Iy, the Smart Opening geometry) are rounded here for display
+  only: lengths and areas to 2 decimals, the precision of R/R0 (mm) and Ix/Iy
+  (cm4), and the Smart angle to 3, like the Box and R-Type angles. They are
+  never fed back into a calculation; Z, stress and ratio come from the engine.
 
 Status is OK/NG as in the pole response; python_calc's ``safety_factor`` is
 stress / allowable, so it is sent as ``utilization_ratio``.
@@ -34,14 +35,30 @@ _STATUS = {"O.K": OK, "N.G": NG}
 # python_calc: the opening is O.K when stress / allowable <= 1.0.
 _LIMIT_RATIO = 1.0
 
-_DISPLAY_DECIMALS = 2
 _DECIMAL = DecimalRoundingPolicy()
-# Values python_calc leaves at full precision, per result section.
-_FULL_PRECISION = {
-    "geometry": {"c_mm", "d_mm", "e_mm", "f_mm", "g_mm", "h_mm", "centroid_offset_h_mm"},
-    "section_properties": {"moment_of_inertia_y_cm4"},
+# Values python_calc leaves at full precision, per result section, and the
+# decimals they are shown with.
+_SMART_GEOMETRY = (
+    "flat_bar_crossing_x_mm", "upper_flat_bar_crossing_y_mm", "lower_flat_bar_crossing_y_mm",
+    "pole_after_cut_centroid_x_mm", "flat_bar_centroid_x_mm", "upper_flat_bar_centroid_y_mm",
+    "lower_flat_bar_centroid_y_mm", "pole_after_cut_area_mm2", "flat_bar_area_mm2",
+    "combined_centroid_x_mm", "distance_to_flat_bar_edge_mm", "distance_to_pole_edge_mm",
+)
+_DISPLAY_DECIMALS = {
+    "geometry": {
+        **dict.fromkeys(("c_mm", "d_mm", "e_mm", "f_mm", "g_mm", "h_mm", "centroid_offset_h_mm"), 2),
+        **dict.fromkeys(_SMART_GEOMETRY, 2),
+        # Smart only; python_calc already rounds the Box and R-Type angle to 3.
+        "opening_half_angle_rad": 3,
+    },
+    "section_properties": {"moment_of_inertia_y_cm4": 2},
 }
 _GOVERNING = ("governing_section_modulus_cm3", "governing_section_modulus_name")
+# python_calc's report note per moment source; the governing section ends it.
+_ENGINEERING_NOTE = {
+    "LOWEST_EVALUATED_HEIGHT": "安全側として、地際部の応力を採用し最弱断面方向にて検討する。",
+    "ACTUAL_OPENING_HEIGHT": "開口部下端での応力を採用し最弱断面方向にて検討する。",
+}
 
 
 def map_opening_parts(*, standard: DesignStandard, request, bundle: Standard3CalculationBundle) -> dict:
@@ -96,7 +113,7 @@ def _opening_part(item, result: Standard3OpeningPartEvaluationResult) -> dict:
         "utilization_ratio": calculation.safety_factor,
         "limit_ratio": _LIMIT_RATIO,
         "status": _STATUS[calculation.status],
-        "engineering_note": result.engineering_note,
+        "engineering_note": f"{_ENGINEERING_NOTE[result.moment_source]}({result.critical_section_axis})",
     }
 
 
@@ -109,6 +126,12 @@ def _opening_input(item) -> dict:
             box_dehaba_mm=item.box_dehaba_mm,
             box_thickness_mm=item.box_thickness_mm,
         )
+    if item.opening_type == "SMART":
+        values.update(
+            flat_bar_thickness_mm=item.flat_bar_thickness_mm,
+            flat_bar_length_mm=item.flat_bar_length_mm,
+            flat_bar_distance_mm=item.flat_bar_distance_mm,
+        )
     return values
 
 
@@ -120,7 +143,8 @@ def _section(section_properties) -> dict:
 
 
 def _rounded_for_display(part: str, values: dict) -> dict:
+    decimals = _DISPLAY_DECIMALS[part]
     return {
-        key: _DECIMAL.apply(value, _DISPLAY_DECIMALS) if key in _FULL_PRECISION[part] else value
+        key: _DECIMAL.apply(value, decimals[key]) if key in decimals else value
         for key, value in values.items()
     }

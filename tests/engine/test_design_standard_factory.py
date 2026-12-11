@@ -1,6 +1,6 @@
 """Tests for complete design-standard policy configuration.
 
-Ported from python_calc ``tests/test_design_standard_factory.py`` (commit b6ca120).
+Ported from python_calc ``tests/test_design_standard_factory.py`` (commit dc0913e).
 """
 
 import unittest

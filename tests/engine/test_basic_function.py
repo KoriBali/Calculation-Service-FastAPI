@@ -1,6 +1,6 @@
 """Regression tests comparing Python helpers with M_Func_Basic.bas.
 
-Ported from python_calc ``tests/test_basic_function.py`` (commit b6ca120).
+Ported from python_calc ``tests/test_basic_function.py`` (commit dc0913e).
 """
 
 import unittest

@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.config import Config
+from app.engine import PYTHON_CALC_COMMIT
 import os
 from datetime import datetime, timezone
 from app.shared.errors import register_error_handlers
@@ -46,8 +47,13 @@ def create_app():
     def root():
         return {
             "name": "Kori Bali Calculation Service",
+            "description": (
+                "Stateless pole calculations for the Kori Bali gateway: pole, opening part, "
+                "baseplate, and all three in one call (structure)."
+            ),
             "status": "online",
             "version": "1.0.0",
+            "engine_version": f"python_calc {PYTHON_CALC_COMMIT}",
             "server_time": datetime.now(timezone.utc).isoformat()
         }
 
@@ -82,12 +88,16 @@ def create_app():
     # Register Routers
 
     # add the import here
+    from app.baseplate.routes import baseplate_router
     from app.opening_part.routes import opening_part_router
     from app.pole.routes import pole_router
+    from app.structure.routes import structure_router
 
     # add the router here
     app.include_router(pole_router)
     app.include_router(opening_part_router)
+    app.include_router(baseplate_router)
+    app.include_router(structure_router)
 
 
     return app

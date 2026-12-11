@@ -1,6 +1,6 @@
 """d_st=3 Stress Relief Opening calculation.
 
-Ported from python_calc ``calculation/opening_part/standard_3/stress_relief.py`` (commit b6ca120).
+Ported from python_calc ``calculation/opening_part/standard_3/stress_relief.py`` (commit dc0913e).
 """
 
 from typing import Any

@@ -2,6 +2,16 @@
 
 import pytest
 
+from app.engine import PYTHON_CALC_COMMIT
+
+
+def test_root_describes_the_service_and_its_engine(client):
+    data = client.get("/").json()
+
+    assert data["status"] == "online"
+    assert "structure" in data["description"]
+    assert data["engine_version"] == f"python_calc {PYTHON_CALC_COMMIT}"
+
 
 def test_health(client):
     response = client.get("/health")

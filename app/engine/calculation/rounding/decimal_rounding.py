@@ -1,6 +1,6 @@
 """Excel-compatible decimal-place rounding for non-New-JIL standards.
 
-Ported from python_calc ``calculation/rounding/decimal_rounding.py`` (commit b6ca120).
+Ported from python_calc ``calculation/rounding/decimal_rounding.py`` (commit dc0913e).
 """
 
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP

@@ -1,6 +1,6 @@
 """Public Opening Part calculation contracts.
 
-Ported from python_calc ``calculation/opening_part/__init__.py`` (commit b6ca120).
+Ported from python_calc ``calculation/opening_part/__init__.py`` (commit dc0913e).
 """
 
 from .base import OpeningPartMethodStatus, OpeningPartPolicy

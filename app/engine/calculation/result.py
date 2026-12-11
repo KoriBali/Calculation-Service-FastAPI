@@ -1,6 +1,6 @@
 """Immutable result objects returned by the calculation engine.
 
-Ported from python_calc ``calculation/result.py`` (commit b6ca120).
+Ported from python_calc ``calculation/result.py`` (commit dc0913e).
 """
 
 from dataclasses import dataclass
@@ -9,9 +9,11 @@ from typing import TYPE_CHECKING
 from app.engine.domain.pole import PoleSectionProperties
 
 if TYPE_CHECKING:
+    from app.engine.calculation.baseplate.standard_3 import Standard3BaseplateCalculationResult
     from app.engine.calculation.opening_part.standard_3 import (
         BoxTypeOpeningPartResult,
         RTypeOpeningPartResult,
+        SmartOpeningPartResult,
     )
     from app.engine.calculation.stress import CompressionBendingStressResult
     from app.engine.calculation.stress import LargeSignPoleStressResult
@@ -504,8 +506,8 @@ class Standard3OpeningPartEvaluationResult:
     material_name: str
     pole_diameter_mm: float
     pole_thickness_mm: float
-    engineering_note: str
-    calculation: "BoxTypeOpeningPartResult | RTypeOpeningPartResult"
+    critical_section_axis: str
+    calculation: "BoxTypeOpeningPartResult | RTypeOpeningPartResult | SmartOpeningPartResult"
 
 
 @dataclass(frozen=True)
@@ -516,6 +518,28 @@ class Standard3CalculationBundle:
     calculated_evaluated_positions_m: tuple[float, ...]
     evaluated_position_results: tuple[Standard34CalculationResult, ...]
     opening_part_results: tuple[Standard3OpeningPartEvaluationResult, ...]
+
+
+@dataclass(frozen=True)
+class Standard3BaseplateEvaluationResult:
+    """One Baseplate check using the maximum combined moment at 0 m."""
+
+    evaluated_position_m: float
+    source_wind_case_name: str
+    source_wind_direction_deg: float
+    evaluated_pole_name: str
+    pole_diameter_at_base_mm: float
+    calculation: "Standard3BaseplateCalculationResult"
+
+
+@dataclass(frozen=True)
+class Standard3BaseplateCalculationBundle:
+    """d_st=3 structural results plus Baseplate checks."""
+
+    requested_evaluated_positions_m: tuple[float, ...]
+    calculated_evaluated_positions_m: tuple[float, ...]
+    evaluated_position_results: tuple[Standard34CalculationResult, ...]
+    baseplate_results: tuple[Standard3BaseplateEvaluationResult, ...]
 
 
 @dataclass(frozen=True)

@@ -1,6 +1,6 @@
 """Shared contract for one d_st=3 Opening Part type.
 
-Ported from python_calc ``calculation/opening_part/standard_3/base.py`` (commit b6ca120).
+Ported from python_calc ``calculation/opening_part/standard_3/base.py`` (commit dc0913e).
 """
 
 from abc import ABC, abstractmethod

@@ -1,6 +1,6 @@
 """Domain model for one straight or tapered pole segment.
 
-Ported from python_calc ``domain/pole.py`` (commit b6ca120).
+Ported from python_calc ``domain/pole.py`` (commit dc0913e).
 """
 
 from dataclasses import dataclass

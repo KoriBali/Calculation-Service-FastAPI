@@ -2,8 +2,8 @@
 
 DESCRIPTION = """
 Hitung kekuatan **bukaan (opening part)** pada tiang design standard 3 (Old Lighting
-Pole). Rumus dari python_calc_V2 `b6ca120` (port VBA `Opening_Part_Box_Type.bas` dan
-`Opening_Part_R_Type.bas`). Stateless: tidak ada yang disimpan.
+Pole). Rumus dari python_calc (port VBA `Opening_Part_Box_Type.bas`,
+`Opening_Part_R_Type.bas`, dan Smart Opening). Stateless: tidak ada yang disimpan.
 
 ### Request
 - `pole_request`: body `POST /api/pole/calculate` design standard 3, **persis** seperti
@@ -13,8 +13,9 @@ Pole). Rumus dari python_calc_V2 `b6ca120` (port VBA `Opening_Part_Box_Type.bas`
   - `BOX`: `opening_width_mm`, `box_width_mm`, `box_dehaba_mm`, `box_thickness_mm`
     (2 × tebal < lebar box).
   - `R_TYPE`: `opening_width_mm`.
-  - `SMART`, `TOTSURESU`, `STRESS_RELIEF`: belum punya rumus, ditolak 422 pada
-    `opening_type`.
+  - `SMART`: `opening_width_mm`, `flat_bar_thickness_mm`, `flat_bar_length_mm`,
+    `flat_bar_distance_mm` (jarak > 2 × tebal flat bar).
+  - `TOTSURESU`, `STRESS_RELIEF`: belum punya rumus, ditolak 422 pada `opening_type`.
   - Semua tipe: `name`, `evaluation_height_m` (base ≤ tinggi < puncak tiang),
     `moment_source`.
 - Diameter, tebal, material, dan allowable **tidak dikirim**: diambil dari tiang di
@@ -31,18 +32,21 @@ Envelope `{"success": true, "data": {...}}`. Semua angka sudah final.
   - input bukaan (`opening_type`, `evaluation_height_m`, `moment_source`, ukuran bukaan);
   - `moment_evaluation_height_m`, `max_bending_moment_nm`: dari mana momen diambil;
   - `pole_name`, `material`, `pole_diameter_mm`, `pole_thickness_mm`: tiang di tinggi bukaan;
-  - `geometry`: R, R0, sudut (rad) dan sin/cos-nya, serta c..h (Box) atau h/g (R-Type);
-  - `section_properties`: Ix/Iy dan Zx/Zy1/Zy2 (Box: per bagian dan gabungan);
+  - `geometry`: R, R0, sudut (rad), serta c..h dan sin/cos sudut (Box), h/g (R-Type), atau
+    titik potong, titik berat, dan luas tiang terpotong serta flat bar (Smart);
+  - `section_properties`: Ix/Iy dan Zx/Zy1/Zy2 (Box: per bagian dan gabungan; Smart: juga
+    jarak serat terluar x, y1, y2);
   - `governing_section_modulus_name` / `_cm3` = min(Zx, Zy1, Zy2);
   - `bending_stress_n_mm2` = momen / Z penentu, `allowable_stress_n_mm2`,
     `utilization_ratio` = stress / allowable (python_calc: `safety_factor`),
     `limit_ratio` 1.0, `status` OK bila ratio ≤ 1.0;
   - `engineering_note`: catatan report (bahasa Jepang) dari python_calc.
 
-Pembulatan: nilai yang dibulatkan python_calc (R/R0, sudut, Ix/Iy, Z, stress, ratio)
-dikirim apa adanya. Nilai yang python_calc biarkan presisi penuh (Box c..h, R-Type h dan
-g, R-Type Iy) dibulatkan 2 desimal di sini **untuk tampilan saja**; Z, stress, dan ratio
-tetap dari engine, jadi tidak bisa dihitung ulang persis dari c..h yang ditampilkan.
+Pembulatan: nilai yang dibulatkan python_calc (R/R0, sudut Box dan R-Type, Ix/Iy, Z,
+stress, ratio) dikirim apa adanya. Nilai yang python_calc biarkan presisi penuh (Box c..h,
+R-Type h dan g, R-Type Iy, geometri Smart) dibulatkan di sini **untuk tampilan saja**:
+panjang dan luas 2 desimal, sudut Smart 3 desimal. Z, stress, dan ratio tetap dari engine,
+jadi tidak bisa dihitung ulang persis dari geometri yang ditampilkan.
 """
 
 _CASE_3_POLE = {
@@ -84,6 +88,20 @@ REQUEST_EXAMPLES = {
             ],
         },
     },
+    "case3_box_and_smart": {
+        "summary": "Case 3 + Box + Smart (python_calc manual_check)",
+        "value": {
+            "pole_request": _CASE_3_POLE,
+            "opening_parts": [
+                {"name": "Box Type Opening Part", "opening_type": "BOX", "evaluation_height_m": 0.45,
+                 "moment_source": "LOWEST_EVALUATED_HEIGHT", "opening_width_mm": 130,
+                 "box_width_mm": 150, "box_dehaba_mm": 15, "box_thickness_mm": 4.5},
+                {"name": "Smart Opening Type", "opening_type": "SMART", "evaluation_height_m": 0.45,
+                 "moment_source": "LOWEST_EVALUATED_HEIGHT", "opening_width_mm": 130,
+                 "flat_bar_thickness_mm": 6, "flat_bar_length_mm": 60, "flat_bar_distance_mm": 155},
+            ],
+        },
+    },
 }
 
 RESPONSES = {
@@ -111,7 +129,10 @@ RESPONSES = {
                     "errors": [
                         {
                             "field": "opening_parts.1.opening_type",
-                            "message": "Value error, opening_type SMART has no formula yet; use BOX or R_TYPE",
+                            "message": (
+                                "Value error, opening_type TOTSURESU has no formula yet; "
+                                "use BOX, R_TYPE or SMART"
+                            ),
                             "type": "value_error",
                         }
                     ],

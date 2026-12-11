@@ -1,6 +1,6 @@
 """Significant-figure rounding policy for New JIL calculations.
 
-Ported from python_calc ``calculation/rounding/significant_figure_rounding.py`` (commit b6ca120).
+Ported from python_calc ``calculation/rounding/significant_figure_rounding.py`` (commit dc0913e).
 """
 
 from decimal import Decimal

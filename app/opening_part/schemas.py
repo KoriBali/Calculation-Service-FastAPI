@@ -1,8 +1,8 @@
 """Opening part request: a design standard 3 pole request and the openings in it.
 
 Each opening part is a union discriminated by ``opening_type``. The types
-without a formula in python_calc yet (SMART, TOTSURESU, STRESS_RELIEF) have
-their own model so they are refused on ``opening_type`` with a clear message.
+without a formula in python_calc yet (TOTSURESU, STRESS_RELIEF) have their own
+model so they are refused on ``opening_type`` with a clear message.
 """
 
 from typing import Annotated, Literal
@@ -57,21 +57,36 @@ class RTypeOpeningPartInput(_OpeningPartBase):
     opening_type: Literal["R_TYPE"] = Field(description="R-Type.")
 
 
+class SmartOpeningPartInput(_OpeningPartBase):
+    opening_type: Literal["SMART"] = Field(description="Smart Opening (bukaan dengan dua flat bar).")
+    flat_bar_thickness_mm: PositiveFloat = Field(description="Tebal flat bar (mm).")
+    flat_bar_length_mm: PositiveFloat = Field(description="Panjang flat bar (mm).")
+    flat_bar_distance_mm: PositiveFloat = Field(
+        description="Jarak antar flat bar (mm), harus lebih dari 2 × tebal flat bar."
+    )
+
+    @model_validator(mode="after")
+    def _flat_bars_apart(self):
+        if self.flat_bar_distance_mm <= self.flat_bar_thickness_mm * 2:
+            raise ValueError("flat_bar_distance_mm must be greater than flat_bar_thickness_mm × 2")
+        return self
+
+
 class UnsupportedOpeningPartInput(ApiModel):
     """Opening types python_calc has no formula for yet: always refused."""
 
     model_config = {**ApiModel.model_config, "extra": "allow"}
 
-    opening_type: Literal["SMART", "TOTSURESU", "STRESS_RELIEF"]
+    opening_type: Literal["TOTSURESU", "STRESS_RELIEF"]
 
     @field_validator("opening_type")
     @classmethod
     def _not_supported(cls, value: str) -> str:
-        raise ValueError(f"opening_type {value} has no formula yet; use BOX or R_TYPE")
+        raise ValueError(f"opening_type {value} has no formula yet; use BOX, R_TYPE or SMART")
 
 
 OpeningPartInput = Annotated[
-    BoxOpeningPartInput | RTypeOpeningPartInput | UnsupportedOpeningPartInput,
+    BoxOpeningPartInput | RTypeOpeningPartInput | SmartOpeningPartInput | UnsupportedOpeningPartInput,
     Field(discriminator="opening_type"),
 ]
 
@@ -85,7 +100,7 @@ class OpeningPartRequest(ApiModel):
         )
     )
     opening_parts: Annotated[list[OpeningPartInput], Field(min_length=1)] = Field(
-        description="Bukaan, minimal satu. Hanya BOX dan R_TYPE yang sudah punya rumus."
+        description="Bukaan, minimal satu. Hanya BOX, R_TYPE, dan SMART yang sudah punya rumus."
     )
 
     @model_validator(mode="after")

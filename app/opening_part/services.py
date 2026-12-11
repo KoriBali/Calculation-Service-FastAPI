@@ -1,6 +1,6 @@
 from app.engine.calculation.standard_34_workflow import Standard34CalculationWorkflow
 from app.engine.domain.arm import ArmAssembly
-from app.engine.domain.opening_part import BoxTypeOpeningPart, RTypeOpeningPart
+from app.engine.domain.opening_part import BoxTypeOpeningPart, RTypeOpeningPart, SmartOpeningPart
 from app.opening_part.mappers import map_opening_parts
 from app.opening_part.schemas import OpeningPartRequest
 from app.shared.errors import CalculationInputError
@@ -58,7 +58,7 @@ def _located(inputs, openings: tuple, positions, error: ValueError) -> Calculati
     return CalculationInputError(str(error))
 
 
-def _to_opening_part(item) -> BoxTypeOpeningPart | RTypeOpeningPart:
+def _to_opening_part(item) -> BoxTypeOpeningPart | RTypeOpeningPart | SmartOpeningPart:
     shared = {
         "name": item.name,
         "evaluation_height_m": item.evaluation_height_m,
@@ -71,5 +71,12 @@ def _to_opening_part(item) -> BoxTypeOpeningPart | RTypeOpeningPart:
             box_width_mm=item.box_width_mm,
             box_dehaba_mm=item.box_dehaba_mm,
             box_thickness_mm=item.box_thickness_mm,
+        )
+    if item.opening_type == "SMART":
+        return SmartOpeningPart(
+            **shared,
+            flat_bar_thickness_mm=item.flat_bar_thickness_mm,
+            flat_bar_length_mm=item.flat_bar_length_mm,
+            flat_bar_distance_mm=item.flat_bar_distance_mm,
         )
     return RTypeOpeningPart(**shared)

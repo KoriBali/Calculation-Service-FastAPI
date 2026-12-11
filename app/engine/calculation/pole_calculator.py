@@ -1,6 +1,6 @@
 """Complete load calculation for assembled pole segments.
 
-Ported from python_calc ``calculation/pole_calculator.py`` (commit b6ca120).
+Ported from python_calc ``calculation/pole_calculator.py`` (commit dc0913e).
 """
 
 from dataclasses import replace

@@ -1,6 +1,6 @@
 """Common interface for calculation rounding policies.
 
-Ported from python_calc ``calculation/rounding/base.py`` (commit b6ca120).
+Ported from python_calc ``calculation/rounding/base.py`` (commit dc0913e).
 """
 
 from abc import ABC, abstractmethod
