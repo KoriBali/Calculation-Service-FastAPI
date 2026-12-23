@@ -1,6 +1,6 @@
 """d_st=3 N Base calculation extension point.
 
-Ported from python_calc ``calculation/baseplate/standard_3/n_base.py`` (commit dc0913e).
+Ported from python_calc ``calculation/baseplate/standard_3/n_base.py`` (commit 1023882).
 """
 
 from typing import Any

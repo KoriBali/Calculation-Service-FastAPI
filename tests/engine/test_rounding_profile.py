@@ -1,6 +1,6 @@
 """Tests for calculated-result precision mapping.
 
-Ported from python_calc ``tests/test_rounding_profile.py`` (commit dc0913e).
+Ported from python_calc ``tests/test_rounding_profile.py`` (commit 1023882).
 """
 
 import unittest

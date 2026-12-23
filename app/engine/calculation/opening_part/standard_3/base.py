@@ -1,6 +1,6 @@
 """Shared contract for one d_st=3 Opening Part type.
 
-Ported from python_calc ``calculation/opening_part/standard_3/base.py`` (commit dc0913e).
+Ported from python_calc ``calculation/opening_part/standard_3/base.py`` (commit 1023882).
 """
 
 from abc import ABC, abstractmethod
@@ -26,4 +26,24 @@ class Standard3OpeningTypeCalculator(ABC):
             f"{self.opening_type.value} Opening Part formula for d_st = 3 "
             "has not been supplied yet"
         )
+
+    @staticmethod
+    def _governing_section_modulus(
+        **section_moduli_cm3: float,
+    ) -> tuple[str, float]:
+        """Return the name and value of the weakest supplied section modulus."""
+
+        if not section_moduli_cm3:
+            raise ValueError("At least one section modulus is required")
+        governing_name = min(
+            section_moduli_cm3,
+            key=section_moduli_cm3.get,
+        )
+        return governing_name, section_moduli_cm3[governing_name]
+
+    @staticmethod
+    def _status_from_safety_factor(safety_factor: float) -> str:
+        """Apply the confirmed Opening Part acceptance boundary."""
+
+        return "O.K" if safety_factor <= 1.0 else "N.G"
 

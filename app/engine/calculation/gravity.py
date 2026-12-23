@@ -1,6 +1,6 @@
 """Gravity selection confirmed for each design-standard calculation.
 
-Ported from python_calc ``calculation/gravity.py`` (commit dc0913e).
+Ported from python_calc ``calculation/gravity.py`` (commit 1023882).
 """
 
 from app.engine.domain.standards import DesignStandardCode

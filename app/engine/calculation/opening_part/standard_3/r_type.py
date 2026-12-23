@@ -1,6 +1,6 @@
 """d_st=3 R-Type Opening Part calculation.
 
-Ported from python_calc ``calculation/opening_part/standard_3/r_type.py`` (commit dc0913e).
+Ported from python_calc ``calculation/opening_part/standard_3/r_type.py`` (commit 1023882).
 """
 
 from dataclasses import dataclass
@@ -61,7 +61,11 @@ class RTypeOpeningPartResult:
 
 
 class RTypeOpeningPartCalculator(Standard3OpeningTypeCalculator):
-    """Calculate R-Type properties using Opening_Part_R_Type.bas."""
+    """Calculate R-Type properties using Opening_Part_R_Type.bas.
+
+    Geometry, section properties, and strength are kept as separate steps so
+    each formula can be traced back to the reference calculation.
+    """
 
     def __init__(self) -> None:
         self._decimal = DecimalRoundingPolicy()
@@ -77,71 +81,124 @@ class RTypeOpeningPartCalculator(Standard3OpeningTypeCalculator):
         if not isinstance(calculation_input, RTypeOpeningPartInput):
             raise TypeError("calculation_input must be RTypeOpeningPartInput")
         self._validate(calculation_input)
-        value = calculation_input
+        geometry = self._calculate_geometry(calculation_input)
+        section_properties = self._calculate_section_properties(geometry)
+        return self._calculate_strength(
+            calculation_input,
+            geometry,
+            section_properties,
+        )
 
-        radius = self._round(value.pole_diameter_mm / 2.0, 2)
-        inner_radius = self._round(radius - value.pole_thickness_mm, 2)
+    def _calculate_geometry(
+        self,
+        value: RTypeOpeningPartInput,
+    ) -> RTypeOpeningPartGeometry:
+        outer_radius_mm = self._round(value.pole_diameter_mm / 2.0, 2)
+        inner_radius_mm = self._round(
+            outer_radius_mm - value.pole_thickness_mm,
+            2,
+        )
         radicand = (
-            4.0 * (radius - value.pole_thickness_mm) ** 2
+            4.0 * (outer_radius_mm - value.pole_thickness_mm) ** 2
             - value.opening_width_mm**2
         )
         if radicand <= 0:
             raise ValueError(
                 "Opening width must be smaller than the inner pole diameter"
             )
-        angle = self._round(
+        opening_half_angle_rad = self._round(
             atan(value.opening_width_mm / sqrt(radicand)),
             3,
         )
 
         # h and g remain full-precision calculation values. Formatting them
         # for a drawing/report is an output-mapper responsibility.
-        h_value = (
+        centroid_offset_h_mm = (
             2.0
-            * (radius**3 - inner_radius**3)
-            * sin(angle)
+            * (outer_radius_mm**3 - inner_radius_mm**3)
+            * sin(opening_half_angle_rad)
             / (
                 3.0
-                * (pi - angle)
-                * (radius**2 - inner_radius**2)
+                * (pi - opening_half_angle_rad)
+                * (outer_radius_mm**2 - inner_radius_mm**2)
             )
         )
-        g_value = radius - h_value
+        return RTypeOpeningPartGeometry(
+            outer_radius_mm=outer_radius_mm,
+            inner_radius_mm=inner_radius_mm,
+            opening_half_angle_rad=opening_half_angle_rad,
+            centroid_offset_h_mm=centroid_offset_h_mm,
+            g_mm=outer_radius_mm - centroid_offset_h_mm,
+        )
 
-        radius_cm = radius / 10.0
-        inner_radius_cm = inner_radius / 10.0
+    def _calculate_section_properties(
+        self,
+        geometry: RTypeOpeningPartGeometry,
+    ) -> RTypeOpeningPartSectionProperties:
+        outer_radius_cm = geometry.outer_radius_mm / 10.0
+        inner_radius_cm = geometry.inner_radius_mm / 10.0
+        opening_angle = geometry.opening_half_angle_rad
         inertia_x = self._round(
-            (radius_cm**4 - inner_radius_cm**4)
-            * (pi - angle + sin(angle) * cos(angle))
+            (outer_radius_cm**4 - inner_radius_cm**4)
+            * (pi - opening_angle + sin(opening_angle) * cos(opening_angle))
             / 4.0,
             2,
         )
         # VBA keeps Iy at full precision. Section-modulus values establish the
         # confirmed rounded calculation boundary used by the stress check.
         inertia_y = (
-            (radius_cm**4 - inner_radius_cm**4)
-            * (pi - angle - sin(angle) * cos(angle))
+            (outer_radius_cm**4 - inner_radius_cm**4)
+            * (pi - opening_angle - sin(opening_angle) * cos(opening_angle))
             / 4.0
             - 4.0
-            * (radius_cm**3 - inner_radius_cm**3) ** 2
-            * sin(angle) ** 2
+            * (outer_radius_cm**3 - inner_radius_cm**3) ** 2
+            * sin(opening_angle) ** 2
             / (
                 9.0
-                * (pi - angle)
-                * (radius_cm**2 - inner_radius_cm**2)
+                * (pi - opening_angle)
+                * (outer_radius_cm**2 - inner_radius_cm**2)
             )
         )
 
-        zx = self._round(inertia_x / radius_cm, 2)
-        zy1 = self._round(inertia_y / (g_value / 10.0), 2)
-        zy2_denominator = (h_value + radius * cos(angle)) / 10.0
-        if zy2_denominator <= 0:
+        section_modulus_x = self._round(inertia_x / outer_radius_cm, 2)
+        section_modulus_y1 = self._round(
+            inertia_y / (geometry.g_mm / 10.0),
+            2,
+        )
+        section_modulus_y2_denominator = (
+            geometry.centroid_offset_h_mm
+            + geometry.outer_radius_mm * cos(opening_angle)
+        ) / 10.0
+        if section_modulus_y2_denominator <= 0:
             raise ValueError("Section modulus denominator must be positive")
-        zy2 = self._round(inertia_y / zy2_denominator, 2)
-        governing = min(zx, zy1, zy2)
+        section_modulus_y2 = self._round(
+            inertia_y / section_modulus_y2_denominator,
+            2,
+        )
+        governing_name, governing_value = self._governing_section_modulus(
+            Zx=section_modulus_x,
+            Zy1=section_modulus_y1,
+            Zy2=section_modulus_y2,
+        )
+        return RTypeOpeningPartSectionProperties(
+            moment_of_inertia_x_cm4=inertia_x,
+            moment_of_inertia_y_cm4=inertia_y,
+            section_modulus_x_cm3=section_modulus_x,
+            section_modulus_y1_cm3=section_modulus_y1,
+            section_modulus_y2_cm3=section_modulus_y2,
+            governing_section_modulus_cm3=governing_value,
+            governing_section_modulus_name=governing_name,
+        )
 
+    def _calculate_strength(
+        self,
+        value: RTypeOpeningPartInput,
+        geometry: RTypeOpeningPartGeometry,
+        section: RTypeOpeningPartSectionProperties,
+    ) -> RTypeOpeningPartResult:
         bending_stress = self._round(
-            value.max_bending_moment_nm / governing,
+            value.max_bending_moment_nm
+            / section.governing_section_modulus_cm3,
             1,
         )
         safety_factor = self._round(
@@ -151,28 +208,12 @@ class RTypeOpeningPartCalculator(Standard3OpeningTypeCalculator):
 
         return RTypeOpeningPartResult(
             calculation_input=value,
-            geometry=RTypeOpeningPartGeometry(
-                outer_radius_mm=radius,
-                inner_radius_mm=inner_radius,
-                opening_half_angle_rad=angle,
-                centroid_offset_h_mm=h_value,
-                g_mm=g_value,
-            ),
-            section_properties=RTypeOpeningPartSectionProperties(
-                moment_of_inertia_x_cm4=inertia_x,
-                moment_of_inertia_y_cm4=inertia_y,
-                section_modulus_x_cm3=zx,
-                section_modulus_y1_cm3=zy1,
-                section_modulus_y2_cm3=zy2,
-                governing_section_modulus_cm3=governing,
-                governing_section_modulus_name=(
-                    "Zx" if governing == zx else "Zy1" if governing == zy1 else "Zy2"
-                ),
-            ),
+            geometry=geometry,
+            section_properties=section,
             bending_stress_n_mm2=bending_stress,
             allowable_bending_n_mm2=value.allowable_bending_n_mm2,
             safety_factor=safety_factor,
-            status="O.K" if safety_factor <= 1.0 else "N.G",
+            status=self._status_from_safety_factor(safety_factor),
         )
 
     def _round(self, value: float, decimal_places: int) -> float:

@@ -1,6 +1,6 @@
 """Stress policy confirmed for design standards 1, 2, and 6.
 
-Ported from python_calc ``calculation/stress/stress_policies.py`` (commit dc0913e).
+Ported from python_calc ``calculation/stress/stress_policies.py`` (commit 1023882).
 """
 
 from dataclasses import dataclass
@@ -799,6 +799,24 @@ class NewJILPoleStressResult:
 
 
 @dataclass(frozen=True)
+class _NewJILShortTermCaseResult:
+    """Named intermediate values shared by New JIL wind and seismic checks."""
+
+    absolute_combined_moment_nm: float
+    absolute_torsional_moment_nm: float
+    bending_stress_n_mm2: float
+    bending_utilization_ratio: float
+    bending_status: str
+    torsional_shear_stress_n_mm2: float
+    torsional_utilization_ratio: float
+    torsional_status: str
+    maximum_shear_stress_n_mm2: float
+    maximum_combined_stress_n_mm2: float
+    combined_utilization_ratio: float
+    combined_status: str
+
+
+@dataclass(frozen=True)
 class NewJILPoleStressPolicy(StressPolicy):
     """Confirmed d_st 7 stress method for a round pole."""
 
@@ -822,7 +840,7 @@ class NewJILPoleStressPolicy(StressPolicy):
         def short_term_case(
             combined_moment_nm: float,
             torsional_moment_nm: float,
-        ) -> tuple[float | str, ...]:
+        ) -> _NewJILShortTermCaseResult:
             absolute_combined_moment = abs(float(combined_moment_nm))
             absolute_torsional_moment = abs(float(torsional_moment_nm))
             bending_stress = sf(
@@ -857,19 +875,19 @@ class NewJILPoleStressPolicy(StressPolicy):
                 maximum_combined_stress
                 / calculation_input.short_term_allowable_bending_n_mm2
             )
-            return (
-                absolute_combined_moment,
-                absolute_torsional_moment,
-                bending_stress,
-                bending_utilization,
-                status(bending_utilization),
-                torsional_stress,
-                torsional_utilization,
-                status(torsional_utilization),
-                maximum_shear_stress,
-                maximum_combined_stress,
-                combined_utilization,
-                status(combined_utilization),
+            return _NewJILShortTermCaseResult(
+                absolute_combined_moment_nm=absolute_combined_moment,
+                absolute_torsional_moment_nm=absolute_torsional_moment,
+                bending_stress_n_mm2=bending_stress,
+                bending_utilization_ratio=bending_utilization,
+                bending_status=status(bending_utilization),
+                torsional_shear_stress_n_mm2=torsional_stress,
+                torsional_utilization_ratio=torsional_utilization,
+                torsional_status=status(torsional_utilization),
+                maximum_shear_stress_n_mm2=maximum_shear_stress,
+                maximum_combined_stress_n_mm2=maximum_combined_stress,
+                combined_utilization_ratio=combined_utilization,
+                combined_status=status(combined_utilization),
             )
 
         for index, wind_case in enumerate(wind_cases):
@@ -901,30 +919,64 @@ class NewJILPoleStressPolicy(StressPolicy):
                     fixload_bending_stress_n_mm2=fixload_bending_stress,
                     fixload_bending_utilization_ratio=fixload_utilization,
                     fixload_bending_status=status(fixload_utilization),
-                    absolute_combined_wind_moment_nm=wind[0],
-                    absolute_wind_torsional_moment_nm=wind[1],
-                    wind_bending_stress_n_mm2=wind[2],
-                    wind_bending_utilization_ratio=wind[3],
-                    wind_bending_status=wind[4],
-                    wind_torsional_shear_stress_n_mm2=wind[5],
-                    wind_torsional_utilization_ratio=wind[6],
-                    wind_torsional_status=wind[7],
-                    wind_maximum_shear_stress_n_mm2=wind[8],
-                    wind_maximum_combined_stress_n_mm2=wind[9],
-                    wind_combined_utilization_ratio=wind[10],
-                    wind_combined_status=wind[11],
-                    absolute_combined_seismic_moment_nm=seismic[0],
-                    absolute_seismic_torsional_moment_nm=seismic[1],
-                    seismic_bending_stress_n_mm2=seismic[2],
-                    seismic_bending_utilization_ratio=seismic[3],
-                    seismic_bending_status=seismic[4],
-                    seismic_torsional_shear_stress_n_mm2=seismic[5],
-                    seismic_torsional_utilization_ratio=seismic[6],
-                    seismic_torsional_status=seismic[7],
-                    seismic_maximum_shear_stress_n_mm2=seismic[8],
-                    seismic_maximum_combined_stress_n_mm2=seismic[9],
-                    seismic_combined_utilization_ratio=seismic[10],
-                    seismic_combined_status=seismic[11],
+                    absolute_combined_wind_moment_nm=(
+                        wind.absolute_combined_moment_nm
+                    ),
+                    absolute_wind_torsional_moment_nm=(
+                        wind.absolute_torsional_moment_nm
+                    ),
+                    wind_bending_stress_n_mm2=wind.bending_stress_n_mm2,
+                    wind_bending_utilization_ratio=(
+                        wind.bending_utilization_ratio
+                    ),
+                    wind_bending_status=wind.bending_status,
+                    wind_torsional_shear_stress_n_mm2=(
+                        wind.torsional_shear_stress_n_mm2
+                    ),
+                    wind_torsional_utilization_ratio=(
+                        wind.torsional_utilization_ratio
+                    ),
+                    wind_torsional_status=wind.torsional_status,
+                    wind_maximum_shear_stress_n_mm2=(
+                        wind.maximum_shear_stress_n_mm2
+                    ),
+                    wind_maximum_combined_stress_n_mm2=(
+                        wind.maximum_combined_stress_n_mm2
+                    ),
+                    wind_combined_utilization_ratio=(
+                        wind.combined_utilization_ratio
+                    ),
+                    wind_combined_status=wind.combined_status,
+                    absolute_combined_seismic_moment_nm=(
+                        seismic.absolute_combined_moment_nm
+                    ),
+                    absolute_seismic_torsional_moment_nm=(
+                        seismic.absolute_torsional_moment_nm
+                    ),
+                    seismic_bending_stress_n_mm2=(
+                        seismic.bending_stress_n_mm2
+                    ),
+                    seismic_bending_utilization_ratio=(
+                        seismic.bending_utilization_ratio
+                    ),
+                    seismic_bending_status=seismic.bending_status,
+                    seismic_torsional_shear_stress_n_mm2=(
+                        seismic.torsional_shear_stress_n_mm2
+                    ),
+                    seismic_torsional_utilization_ratio=(
+                        seismic.torsional_utilization_ratio
+                    ),
+                    seismic_torsional_status=seismic.torsional_status,
+                    seismic_maximum_shear_stress_n_mm2=(
+                        seismic.maximum_shear_stress_n_mm2
+                    ),
+                    seismic_maximum_combined_stress_n_mm2=(
+                        seismic.maximum_combined_stress_n_mm2
+                    ),
+                    seismic_combined_utilization_ratio=(
+                        seismic.combined_utilization_ratio
+                    ),
+                    seismic_combined_status=seismic.combined_status,
                 )
             )
 

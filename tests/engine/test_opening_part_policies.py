@@ -1,6 +1,6 @@
 """Tests for the formula-free Opening Part architecture skeleton.
 
-Ported from python_calc ``tests/test_opening_part_policies.py`` (commit dc0913e).
+Ported from python_calc ``tests/test_opening_part_policies.py`` (commit 1023882).
 """
 
 import unittest

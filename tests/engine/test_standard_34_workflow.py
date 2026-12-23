@@ -1,6 +1,6 @@
 """Stage 9 tests for old lighting pole and small sign board workflows.
 
-Ported from python_calc ``tests/test_standard_34_workflow.py`` (commit dc0913e).
+Ported from python_calc ``tests/test_standard_34_workflow.py`` (commit 1023882).
 """
 
 import unittest

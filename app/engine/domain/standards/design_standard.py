@@ -1,11 +1,12 @@
 """Immutable aggregate of policies for one design standard.
 
-Ported from python_calc ``domain/standards/design_standard.py`` (commit dc0913e).
+Ported from python_calc ``domain/standards/design_standard.py`` (commit 1023882).
 """
 
 from dataclasses import dataclass
 
 from app.engine.calculation.baseplate import BaseplatePolicy
+from app.engine.calculation.foundation_caisson import FoundationCaissonPolicy
 from app.engine.calculation.opening_part import OpeningPartPolicy
 from app.engine.calculation.rounding import RoundingPolicy
 from app.engine.calculation.seismic import SeismicPolicy
@@ -30,3 +31,4 @@ class DesignStandard:
     rounding_policy: RoundingPolicy
     opening_part_policy: OpeningPartPolicy
     baseplate_policy: BaseplatePolicy
+    foundation_caisson_policy: FoundationCaissonPolicy

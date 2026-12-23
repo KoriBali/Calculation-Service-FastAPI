@@ -1,6 +1,6 @@
 """Standard-specific seismic load policies.
 
-Ported from python_calc ``calculation/seismic/__init__.py`` (commit dc0913e).
+Ported from python_calc ``calculation/seismic/__init__.py`` (commit 1023882).
 """
 
 from .base import SeismicPolicy

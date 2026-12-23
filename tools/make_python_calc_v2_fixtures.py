@@ -14,8 +14,9 @@ legacy report slots.
 Also reads dst3_opening_requests.json (request bodies of
 POST /api/opening-part/calculate) and writes dst3_opening_expected.json:
 python_calc's own opening part output (``opening_parts`` of the same output
-layer, after calculate_with_opening_parts()), without the Smart Opening
-numbered_output (report slots holding the same values).
+layer, after calculate_with_opening_parts()), without the fields that only
+describe the legacy report: numbered_output (report slots holding the same
+values), mapping_status and report_profile.
 
 Also reads dst3_baseplate_requests.json (request bodies of
 POST /api/baseplate/calculate) and writes dst3_baseplate_expected.json:
@@ -166,7 +167,8 @@ def v2_opening_output(body: dict) -> list[dict]:
     )).to_dict()
     openings = output["opening_parts"]
     for item in openings:
-        item.pop("numbered_output", None)
+        for report_field in ("numbered_output", "mapping_status", "report_profile"):
+            item.pop(report_field, None)
     return json.loads(json.dumps(openings))
 
 

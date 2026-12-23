@@ -1,6 +1,6 @@
 """Tests for individual pole behaviour.
 
-Ported from python_calc ``tests/test_pole.py`` (commit dc0913e).
+Ported from python_calc ``tests/test_pole.py`` (commit 1023882).
 """
 
 import unittest

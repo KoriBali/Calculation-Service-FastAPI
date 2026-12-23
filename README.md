@@ -72,15 +72,16 @@ Aturan:
   Pengecualian: `app/structure/` meng-import `schemas`, `services`, dan `docs` dari `pole`,
   `opening_part`, dan `baseplate`, supaya hasilnya sama persis dengan ketiga endpoint itu.
   Arahnya satu: tidak ada fitur yang meng-import `structure`.
-- Engine adalah salinan python_calc commit `dc0913e` (python_calc_v3: rumus, rounding,
-  policy per design standard, baseplate d_st 3, Smart opening). Commit-nya tercatat di
+- Engine adalah salinan python_calc commit `1023882` (python_calc_v3: rumus, rounding,
+  policy per design standard, baseplate d_st 3, Smart opening, Foundation Caisson d_st 3). Commit-nya tercatat di
   `PYTHON_CALC_COMMIT` (`app/engine/__init__.py`) dan tampil di `GET /`. `tools/port_engine.sh` menyalin file, menulis
   ulang import (`domain.` → `app.engine.domain.`, dst.), lalu menerapkan
   `tools/engine_additions.patch`. Perubahan rumus dilakukan di python_calc dulu, lalu
   engine diport ulang.
 - `tools/engine_additions.patch` berisi tambahan yang dibutuhkan service ini dan belum ada
   di python_calc: input `air_density_kg_m3`, `mass_per_meter_kg_m` pada properti
-  penampang, dan method `PoleCalculator.section_properties()`, beserta test-nya. Engine
+  penampang, dan method `PoleCalculator.section_properties()`, beserta test-nya. Patch juga membuang
+  bagian test caisson yang memakai `application/output/` (tidak diport). Engine
   jangan diubah langsung tanpa memperbarui patch, karena port berikutnya menimpanya.
 - Yang tidak diport: `application/output/` python_calc (penyusun nomor report PDF
   lama). Response API disusun `app/<fitur>/mappers.py`; layout report adalah tugas gateway.

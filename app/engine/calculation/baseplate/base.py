@@ -1,6 +1,6 @@
 """Contracts for design-standard-specific Baseplate calculations.
 
-Ported from python_calc ``calculation/baseplate/base.py`` (commit dc0913e).
+Ported from python_calc ``calculation/baseplate/base.py`` (commit 1023882).
 """
 
 from abc import ABC, abstractmethod

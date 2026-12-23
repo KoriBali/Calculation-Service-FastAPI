@@ -1,5 +1,5 @@
 {
- "python_calc_v2_commit": "dc0913e",
+ "python_calc_v2_commit": "1023882",
  "generated_by": "tools/make_python_calc_v2_fixtures.py",
  "scenarios": {
   "case3": {
@@ -167,7 +167,8 @@
       "status_display": "O.K"
      }
     }
-   ]
+   ],
+   "foundation_caissons": []
   },
   "case3_wire_45": {
    "design_standard": 3,
@@ -334,7 +335,8 @@
       "status_display": "O.K"
      }
     }
-   ]
+   ],
+   "foundation_caissons": []
   },
   "two_arms": {
    "design_standard": 3,
@@ -570,7 +572,8 @@
       "status_display": "N.G"
      }
     }
-   ]
+   ],
+   "foundation_caissons": []
   },
   "two_arms_arm2_90": {
    "design_standard": 3,
@@ -806,7 +809,8 @@
       "status_display": "O.K"
      }
     }
-   ]
+   ],
+   "foundation_caissons": []
   },
   "two_arms_arm2_90_two_objects": {
    "design_standard": 3,
@@ -1055,7 +1059,8 @@
       "status_display": "O.K"
      }
     }
-   ]
+   ],
+   "foundation_caissons": []
   },
   "case3_positions_ascending": {
    "design_standard": 3,
@@ -1275,7 +1280,8 @@
       "status_display": "O.K"
      }
     }
-   ]
+   ],
+   "foundation_caissons": []
   },
   "pole_only": {
    "design_standard": 3,
@@ -1375,7 +1381,8 @@
       "status_display": "O.K"
      }
     }
-   ]
+   ],
+   "foundation_caissons": []
   },
   "direct_object": {
    "design_standard": 3,
@@ -1572,7 +1579,8 @@
       "status_display": "O.K"
      }
     }
-   ]
+   ],
+   "foundation_caissons": []
   },
   "wires_direct_object_three_positions": {
    "design_standard": 3,
@@ -1912,7 +1920,8 @@
       "status_display": "O.K"
      }
     }
-   ]
+   ],
+   "foundation_caissons": []
   }
  }
 }

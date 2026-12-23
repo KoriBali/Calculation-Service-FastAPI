@@ -1,6 +1,6 @@
 """Application service coordinating a complete structural calculation.
 
-Ported from python_calc ``application/calculation_service.py`` (commit dc0913e).
+Ported from python_calc ``application/calculation_service.py`` (commit 1023882).
 """
 
 from collections.abc import Iterable
@@ -8,6 +8,7 @@ from collections.abc import Iterable
 from app.engine.calculation.result import (
     Standard3BaseplateCalculationBundle,
     Standard3CalculationBundle,
+    Standard3FoundationCaissonCalculationBundle,
     Standard126CalculationResult,
     Standard34CalculationResult,
     Standard5CalculationResult,
@@ -95,4 +96,19 @@ class CalculationService:
                 "Baseplate calculation requires Standard34CalculationWorkflow"
             )
         return self.workflow.calculate_with_baseplates(evaluated_positions_m)
+
+    def calculate_with_foundation_caissons(
+        self,
+        evaluated_positions_m: Iterable[float],
+    ) -> Standard3FoundationCaissonCalculationBundle:
+        """Run the integrated d_st=3 Foundation Caisson workflow."""
+
+        if not isinstance(self.workflow, Standard34CalculationWorkflow):
+            raise TypeError(
+                "Foundation Caisson calculation requires "
+                "Standard34CalculationWorkflow"
+            )
+        return self.workflow.calculate_with_foundation_caissons(
+            evaluated_positions_m
+        )
 

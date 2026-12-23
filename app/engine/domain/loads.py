@@ -1,6 +1,6 @@
 """Common abstractions and factors for structural loads.
 
-Ported from python_calc ``domain/loads.py`` (commit dc0913e).
+Ported from python_calc ``domain/loads.py`` (commit 1023882).
 """
 
 from abc import ABC, abstractmethod

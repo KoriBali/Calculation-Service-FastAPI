@@ -1,6 +1,6 @@
 """d_st=3 Square Baseplate, 4 ribs and 4 bolts.
 
-Ported from python_calc ``calculation/baseplate/standard_3/square_4_rib_4_bolt.py`` (commit dc0913e).
+Ported from python_calc ``calculation/baseplate/standard_3/square_4_rib_4_bolt.py`` (commit 1023882).
 """
 
 from dataclasses import dataclass

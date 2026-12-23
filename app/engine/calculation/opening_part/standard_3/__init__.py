@@ -1,6 +1,6 @@
 """Type-specific d_st=3 Opening Part calculators.
 
-Ported from python_calc ``calculation/opening_part/standard_3/__init__.py`` (commit dc0913e).
+Ported from python_calc ``calculation/opening_part/standard_3/__init__.py`` (commit 1023882).
 """
 
 from .base import Standard3OpeningTypeCalculator
