@@ -1,6 +1,6 @@
 """OOP calculations corresponding to Arm_Spec, AO_Each, Arm_Part and Arm_Kmpl.
 
-Ported from python_calc ``calculation/arm_calculator.py`` (commit dc0913e).
+Ported from python_calc ``calculation/arm_calculator.py`` (commit 1023882).
 """
 
 from collections.abc import Iterable

@@ -1,7 +1,7 @@
-diff --git b/app/engine/calculation/pole_calculator.py a/app/engine/calculation/pole_calculator.py
-index 7ab10e4..6985f7b 100644
---- b/app/engine/calculation/pole_calculator.py
-+++ a/app/engine/calculation/pole_calculator.py
+diff --git a/app/engine/calculation/pole_calculator.py b/app/engine/calculation/pole_calculator.py
+index bf9a0ab..ecf74be 100644
+--- a/app/engine/calculation/pole_calculator.py
++++ b/app/engine/calculation/pole_calculator.py
 @@ -17,7 +17,7 @@ from .result import (
  )
  from app.engine.domain.conditions import SeismicCondition, WindCondition
@@ -77,10 +77,10 @@ index 7ab10e4..6985f7b 100644
          )
  
      def _mass_and_fix_load(
-diff --git b/app/engine/calculation/wind/wind_pressure_policies.py a/app/engine/calculation/wind/wind_pressure_policies.py
+diff --git a/app/engine/calculation/wind/wind_pressure_policies.py b/app/engine/calculation/wind/wind_pressure_policies.py
 index 50c80dc..6d5c5db 100644
---- b/app/engine/calculation/wind/wind_pressure_policies.py
-+++ a/app/engine/calculation/wind/wind_pressure_policies.py
+--- a/app/engine/calculation/wind/wind_pressure_policies.py
++++ b/app/engine/calculation/wind/wind_pressure_policies.py
 @@ -223,8 +223,14 @@ def wind_pressure_policy_for(
      structure_height_m: float,
      area_density_code: int | None = None,
@@ -119,10 +119,10 @@ index 50c80dc..6d5c5db 100644
 +        air_density_kg_m3=air_density,
          calculation_decimal_places=decimal_places_by_standard[standard],
      )
-diff --git b/app/engine/domain/pole.py a/app/engine/domain/pole.py
-index 645852e..d6c9374 100644
---- b/app/engine/domain/pole.py
-+++ a/app/engine/domain/pole.py
+diff --git a/app/engine/domain/pole.py b/app/engine/domain/pole.py
+index ed6ff0b..7ed52ce 100644
+--- a/app/engine/domain/pole.py
++++ b/app/engine/domain/pole.py
 @@ -17,7 +17,8 @@ class PoleSectionProperties:
      """Cross-sectional properties at an evaluated position.
  
@@ -152,11 +152,11 @@ index 645852e..d6c9374 100644
          )
  
      def mass_kg(
-diff --git b/app/engine/domain/standards/factory.py a/app/engine/domain/standards/factory.py
-index bc7c1fc..c8c4068 100644
---- b/app/engine/domain/standards/factory.py
-+++ a/app/engine/domain/standards/factory.py
-@@ -69,6 +69,7 @@ class DesignStandardFactory:
+diff --git a/app/engine/domain/standards/factory.py b/app/engine/domain/standards/factory.py
+index 8cb68b6..d2720cd 100644
+--- a/app/engine/domain/standards/factory.py
++++ b/app/engine/domain/standards/factory.py
+@@ -70,6 +70,7 @@ class DesignStandardFactory:
          structure_height_m: float | None = None,
          area_density_code: int | None = None,
          basic_wind_speed_m_s: float | None = None,
@@ -164,7 +164,7 @@ index bc7c1fc..c8c4068 100644
          k_value: float | None = None,
          eqa_m_s2: float = 4.71,
          eqr: float = 1.0,
-@@ -97,6 +98,7 @@ class DesignStandardFactory:
+@@ -98,6 +99,7 @@ class DesignStandardFactory:
                  structure_height_m=structure_height_m,
                  area_density_code=area_density_code,
                  basic_wind_speed_m_s=basic_wind_speed_m_s,
@@ -172,10 +172,10 @@ index bc7c1fc..c8c4068 100644
              ),
              wind_case_policy=wind_case_policy_for(
                  standard,
-diff --git b/tests/engine/test_design_standard_factory.py a/tests/engine/test_design_standard_factory.py
-index 09fbef1..e1759c9 100644
---- b/tests/engine/test_design_standard_factory.py
-+++ a/tests/engine/test_design_standard_factory.py
+diff --git a/tests/engine/test_design_standard_factory.py b/tests/engine/test_design_standard_factory.py
+index 3cd4cc1..a8e0e8a 100644
+--- a/tests/engine/test_design_standard_factory.py
++++ b/tests/engine/test_design_standard_factory.py
 @@ -178,6 +178,11 @@ class DesignStandardFactoryTests(unittest.TestCase):
  
          self.assertEqual(standard.wind_pressure_policy.wind_speed_m_s, 55.0)
@@ -188,10 +188,118 @@ index 09fbef1..e1759c9 100644
  
  if __name__ == "__main__":
      unittest.main()
-diff --git b/tests/engine/test_pole.py a/tests/engine/test_pole.py
-index e3172e2..d559cfb 100644
---- b/tests/engine/test_pole.py
-+++ a/tests/engine/test_pole.py
+diff --git a/tests/engine/test_foundation_caisson_policies.py b/tests/engine/test_foundation_caisson_policies.py
+index 627cbf7..fb29c9d 100644
+--- a/tests/engine/test_foundation_caisson_policies.py
++++ b/tests/engine/test_foundation_caisson_policies.py
+@@ -21,8 +21,6 @@ from app.engine.calculation.rounding import (
+ )
+ from app.engine.domain.foundation_caisson import FoundationCaissonType
+ from app.engine.domain.standards import DesignStandardFactory
+-from app.engine.calculation.result import Standard3FoundationCaissonEvaluationResult
+-from application.output.standard_3 import Standard3OutputMapper
+ 
+ 
+ class FoundationCaissonPolicyTests(unittest.TestCase):
+@@ -204,71 +202,14 @@ class FoundationCaissonPolicyTests(unittest.TestCase):
+         self.assertAlmostEqual(result.safety_factor, 0.787260787, places=8)
+         self.assertEqual(result.status, "OK")
+ 
+-    def test_foundation_report_mapper_contains_semantic_skeleton_and_kanji(self):
++    def test_light_load_selects_trapezoidal_method(self):
+         policy = foundation_caisson_policy_for(
+             3,
+             rounding_policy=rounding_policy_for(3),
+         )
+         calculation = policy.calculate(
+             FoundationCaissonInput(
+-                name="Mapped Square Caisson",
+-                caisson_type=FoundationCaissonType.SQUARE,
+-                horizontal_load_n=2187.8,
+-                combined_moment_nm=6503.2,
+-                width_a_mm=500.0,
+-                width_b_mm=500.0,
+-                depth_mm=1500.0,
+-            )
+-        )
+-        mapped = Standard3OutputMapper.map_foundation_caisson_result(
+-            Standard3FoundationCaissonEvaluationResult(
+-                evaluated_position_m=0.0,
+-                source_wind_case_name="N",
+-                source_wind_direction_deg=90.0,
+-                calculation=calculation,
+-            )
+-        )
+-
+-        self.assertEqual(
+-            mapped["mapping_status"],
+-            "NUMBERED_MAPPING_READY",
+-        )
+-        self.assertEqual(mapped["report_profile"], "SQUARE_TRIANGULAR")
+-        self.assertEqual(mapped["input"]["horizontal_load_n"], 2187.8)
+-        self.assertEqual(mapped["input"]["combined_moment_nm"], 6503.2)
+-        self.assertEqual(
+-            mapped["soil_coefficients"][
+-                "horizontal_ground_reaction_coefficient_n_cm3"
+-            ],
+-            101.1,
+-        )
+-        self.assertEqual(mapped["safety"]["status"], "OK")
+-        self.assertEqual(
+-            mapped["safety"]["engineering_note"],
+-            "h・θ ≦　2.4・L・γ・(Kp/KH)が成立し"
+-            "この基礎で安全である。",
+-        )
+-        numbered = mapped["numbered_output"]
+-        self.assertEqual(numbered[1], 500.0)
+-        self.assertEqual(numbered[3], 2187.8)
+-        self.assertEqual(numbered[4], 6503.2)
+-        self.assertEqual(numbered[15], 101.1)
+-        self.assertAlmostEqual(numbered[24], 57.67600736, places=7)
+-        self.assertEqual(numbered[35], "O.K!")
+-        self.assertEqual(
+-            numbered[38],
+-            "h・θ ≦　2.4・L・γ・(Kp/KH)が成立し"
+-            "この基礎で安全である。",
+-        )
+-
+-    def test_trapezoidal_foundation_uses_report_slots_23_through_29(self):
+-        policy = foundation_caisson_policy_for(
+-            3,
+-            rounding_policy=rounding_policy_for(3),
+-        )
+-        calculation = policy.calculate(
+-            FoundationCaissonInput(
+-                name="Mapped Round Trapezoidal Caisson",
++                name="Round Trapezoidal Caisson",
+                 caisson_type=FoundationCaissonType.ROUND,
+                 horizontal_load_n=100.0,
+                 combined_moment_nm=100.0,
+@@ -281,20 +222,6 @@ class FoundationCaissonPolicyTests(unittest.TestCase):
+             calculation.calculation_method,
+             FoundationCaissonCalculationMethod.TRAPEZOIDAL,
+         )
+-        mapped = Standard3OutputMapper.map_foundation_caisson_result(
+-            Standard3FoundationCaissonEvaluationResult(
+-                evaluated_position_m=0.0,
+-                source_wind_case_name="N",
+-                source_wind_direction_deg=90.0,
+-                calculation=calculation,
+-            )
+-        )
+-        numbered = mapped["numbered_output"]
+-        self.assertEqual(mapped["report_profile"], "ROUND_TRAPEZOIDAL")
+-        self.assertEqual(tuple(numbered), tuple(range(1, 30)))
+-        self.assertEqual(numbered[23], calculation.k1)
+-        self.assertEqual(numbered[26], calculation.rotation_angle_rad)
+-        self.assertEqual(numbered[29], mapped["safety"]["engineering_note"])
+ 
+     def test_recommendation_uses_target_below_point_nine(self):
+         policy = foundation_caisson_policy_for(
+diff --git a/tests/engine/test_pole.py b/tests/engine/test_pole.py
+index 7ca7847..01e68f3 100644
+--- a/tests/engine/test_pole.py
++++ b/tests/engine/test_pole.py
 @@ -148,6 +148,10 @@ class PoleObjectTests(unittest.TestCase):
              properties.moment_of_inertia_cm4,
              BasicFunction.Moment_Inertia(200, 5),
@@ -203,10 +311,10 @@ index e3172e2..d559cfb 100644
  
      def test_wind_coefficient_uses_actual_active_bottom_diameter(self):
          pole = PoleObject(
-diff --git b/tests/engine/test_wind_pressure_policies.py a/tests/engine/test_wind_pressure_policies.py
-index d69d136..fc97568 100644
---- b/tests/engine/test_wind_pressure_policies.py
-+++ a/tests/engine/test_wind_pressure_policies.py
+diff --git a/tests/engine/test_wind_pressure_policies.py b/tests/engine/test_wind_pressure_policies.py
+index 52b5266..ae1ddaa 100644
+--- a/tests/engine/test_wind_pressure_policies.py
++++ b/tests/engine/test_wind_pressure_policies.py
 @@ -123,6 +123,28 @@ class WindPressurePolicyTests(unittest.TestCase):
          self.assertEqual(policy.wind_speed_m_s, 60.0)
          self.assertEqual(policy.wind_pressure_at(10), 2214.0)

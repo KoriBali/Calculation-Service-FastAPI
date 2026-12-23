@@ -1,6 +1,6 @@
 """Interface for seismic load policies.
 
-Ported from python_calc ``calculation/seismic/base.py`` (commit dc0913e).
+Ported from python_calc ``calculation/seismic/base.py`` (commit 1023882).
 """
 
 from abc import ABC, abstractmethod

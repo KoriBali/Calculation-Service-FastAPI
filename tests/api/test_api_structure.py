@@ -23,7 +23,7 @@ def error_fields(response) -> set[str]:
 
 
 def test_each_block_is_the_data_of_its_own_endpoint(client):
-    body = example()
+    body = example("case3_all_parts")
 
     data = calculate(client, URL, body)
 
@@ -38,6 +38,11 @@ def test_each_block_is_the_data_of_its_own_endpoint(client):
         "/api/baseplate/calculate",
         {"pole_request": body["pole_request"], "baseplates": body["baseplates"]},
     )
+    assert data["foundation_caisson"] == calculate(
+        client,
+        "/api/foundation-caisson/calculate",
+        {"pole_request": body["pole_request"], "foundation_caissons": body["foundation_caissons"]},
+    )
 
 
 def test_summary_takes_the_highest_ratio_of_the_blocks(client):
@@ -50,6 +55,23 @@ def test_summary_takes_the_highest_ratio_of_the_blocks(client):
         "status": "OK",
         "governing": {"component": "opening_part", "name": "Box Type Opening Part", "utilization_ratio": 0.843},
     }
+
+
+def test_a_foundation_caisson_counts_in_the_summary(client):
+    body = example("case3_all_parts")
+    body["foundation_caissons"][0].update(width_a_mm=500, width_b_mm=500, depth_mm=1000)
+
+    data = calculate(client, URL, body)
+
+    assert [data[part]["summary"]["status"] for part in ("pole", "opening_part", "baseplate")] == ["OK"] * 3
+    assert data["summary"] == {
+        "status": "NG",
+        "governing": {"component": "foundation_caisson", **data["foundation_caisson"]["summary"]["governing"]},
+    }
+
+
+def test_a_request_without_caissons_gives_a_null_block(client):
+    assert calculate(client, URL, example())["foundation_caisson"] is None
 
 
 def test_no_opening_parts_or_baseplates_gives_null_blocks(client):
@@ -108,10 +130,11 @@ def test_a_tie_goes_to_the_pole_then_the_opening_part():
         (lambda b: b["opening_parts"][1].pop("flat_bar_thickness_mm"), "opening_parts.1.flat_bar_thickness_mm"),
         (lambda b: b["baseplates"][0].update(concrete_strength_n_mm2=20), "baseplates.0.concrete_strength_n_mm2"),
         (lambda b: b["baseplates"][1].update(pitch_circle_diameter_mm=450), "baseplates.1"),
+        (lambda b: b["foundation_caissons"][0].pop("depth_mm"), "foundation_caissons.0.depth_mm"),
     ],
 )
 def test_schema_errors_return_422_on_the_field(client, change, field):
-    body = example()
+    body = example("case3_all_parts")
     change(body)
 
     response = client.post(URL, json=body)
@@ -120,9 +143,9 @@ def test_schema_errors_return_422_on_the_field(client, change, field):
     assert field in error_fields(response)
 
 
-@pytest.mark.parametrize("items", ["opening_parts", "baseplates"])
+@pytest.mark.parametrize("items", ["opening_parts", "baseplates", "foundation_caissons"])
 def test_duplicate_names_return_422(client, items):
-    body = example()
+    body = example("case3_all_parts")
     body[items][1]["name"] = body[items][0]["name"]
 
     response = client.post(URL, json=body)
@@ -138,10 +161,12 @@ def test_duplicate_names_return_422(client, items):
          "Flat-bar position must intersect the outer Pole"),
         (lambda b: b["baseplates"][1].update(diameter_mm=170, pitch_circle_diameter_mm=150), "baseplates.1",
          "Pole diameter must be smaller than Baseplate diameter"),
+        (lambda b: b["foundation_caissons"][1].update(depth_mm=100), "foundation_caissons.1",
+         "Caisson depth_mm must be at least one-half of the shortest plan size"),
     ],
 )
 def test_an_engine_error_rejects_the_whole_request(client, change, field, message):
-    body = example()
+    body = example("case3_all_parts")
     change(body)
 
     response = client.post(URL, json=body)

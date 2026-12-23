@@ -1,6 +1,6 @@
 """Baseplate policies selected by design standard.
 
-Ported from python_calc ``calculation/baseplate/policies.py`` (commit dc0913e).
+Ported from python_calc ``calculation/baseplate/policies.py`` (commit 1023882).
 """
 
 from typing import Any

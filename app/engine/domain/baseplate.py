@@ -1,6 +1,6 @@
 """Baseplate identities and user inputs shared by standard workflows.
 
-Ported from python_calc ``domain/baseplate.py`` (commit dc0913e).
+Ported from python_calc ``domain/baseplate.py`` (commit 1023882).
 """
 
 from dataclasses import dataclass

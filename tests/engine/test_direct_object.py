@@ -1,6 +1,6 @@
 """Tests for Direct Object behaviour and aggregation.
 
-Ported from python_calc ``tests/test_direct_object.py`` (commit dc0913e).
+Ported from python_calc ``tests/test_direct_object.py`` (commit 1023882).
 """
 
 import unittest

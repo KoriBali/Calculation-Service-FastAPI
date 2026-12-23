@@ -1,6 +1,6 @@
 """VBA-compatible d_st=3 Smart Opening calculation.
 
-Ported from python_calc ``calculation/opening_part/standard_3/smart.py`` (commit dc0913e).
+Ported from python_calc ``calculation/opening_part/standard_3/smart.py`` (commit 1023882).
 """
 
 from dataclasses import dataclass
@@ -69,7 +69,12 @@ class SmartOpeningPartResult:
 
 
 class SmartOpeningPartCalculator(Standard3OpeningTypeCalculator):
-    """Translate the confirmed Smart Opening VBA calculation."""
+    """Calculate a d_st=3 Smart Opening using the confirmed VBA sequence.
+
+    The public input and result objects intentionally mirror the existing API.
+    Private helpers separate geometry, section properties, and strength so the
+    engineering sequence can be reviewed one stage at a time.
+    """
 
     def __init__(self) -> None:
         self._decimal = DecimalRoundingPolicy()
@@ -85,142 +90,246 @@ class SmartOpeningPartCalculator(Standard3OpeningTypeCalculator):
         if not isinstance(calculation_input, SmartOpeningPartInput):
             raise TypeError("calculation_input must be SmartOpeningPartInput")
         self._validate(calculation_input)
-        value = calculation_input
-        radius = self._round(value.pole_diameter_mm / 2.0, 2)
-        inner_radius = self._round(radius - value.pole_thickness_mm, 2)
-        upper_y = (
-            value.flat_bar_distance_mm
-            - 2.0 * value.flat_bar_thickness_mm
+        geometry = self._calculate_geometry(calculation_input)
+        section_properties = self._calculate_section_properties(
+            calculation_input,
+            geometry,
+        )
+        return self._calculate_strength(
+            calculation_input,
+            geometry,
+            section_properties,
+        )
+
+    def _calculate_geometry(
+        self,
+        value: SmartOpeningPartInput,
+    ) -> SmartOpeningPartGeometry:
+        """Locate the cut Pole and both flat bars about the new centroid."""
+
+        outer_radius_mm = self._round(value.pole_diameter_mm / 2.0, 2)
+        inner_radius_mm = self._round(
+            outer_radius_mm - value.pole_thickness_mm,
+            2,
+        )
+        upper_flat_bar_crossing_y_mm = (
+            value.flat_bar_distance_mm - 2.0 * value.flat_bar_thickness_mm
         ) / 2.0
-        lower_y = -upper_y
-        crossing_radicand = radius**2 - upper_y**2
-        opening_radicand = 4.0 * inner_radius**2 - value.opening_width_mm**2
+        lower_flat_bar_crossing_y_mm = -upper_flat_bar_crossing_y_mm
+
+        crossing_radicand = (
+            outer_radius_mm**2 - upper_flat_bar_crossing_y_mm**2
+        )
+        opening_radicand = (
+            4.0 * inner_radius_mm**2 - value.opening_width_mm**2
+        )
         if crossing_radicand <= 0:
             raise ValueError("Flat-bar position must intersect the outer Pole")
         if opening_radicand <= 0:
             raise ValueError("Opening width must be smaller than inner Pole diameter")
-        crossing_x = -sqrt(crossing_radicand)
-        angle = atan(value.opening_width_mm / sqrt(opening_radicand))
-        pole_centroid_x = (
-            2.0 * (radius**3 - inner_radius**3) * sin(angle)
-            / (3.0 * (pi - angle) * (radius**2 - inner_radius**2))
-        )
-        flat_bar_centroid_x = crossing_x - value.flat_bar_length_mm / 2.0
-        upper_centroid_y = upper_y + value.flat_bar_thickness_mm / 2.0
-        lower_centroid_y = lower_y - value.flat_bar_thickness_mm / 2.0
-        pole_area = (pi - angle) * (radius**2 - inner_radius**2)
-        flat_bar_area = value.flat_bar_thickness_mm * value.flat_bar_length_mm
-        combined_centroid_x = (
-            2.0 * flat_bar_area * flat_bar_centroid_x
-            + pole_area * pole_centroid_x
-        ) / (2.0 * flat_bar_area + pole_area)
-        distance_to_flat_bar_edge = (
-            crossing_x - value.flat_bar_length_mm - combined_centroid_x
-        )
-        distance_to_pole_edge = radius - combined_centroid_x
 
-        pole_ix = self._round(
-            ((radius / 10.0) ** 4 - (inner_radius / 10.0) ** 4)
-            * (pi - angle + sin(angle) * cos(angle))
+        flat_bar_crossing_x_mm = -sqrt(crossing_radicand)
+        opening_half_angle_rad = atan(
+            value.opening_width_mm / sqrt(opening_radicand)
+        )
+        pole_after_cut_centroid_x_mm = (
+            2.0
+            * (outer_radius_mm**3 - inner_radius_mm**3)
+            * sin(opening_half_angle_rad)
+            / (
+                3.0
+                * (pi - opening_half_angle_rad)
+                * (outer_radius_mm**2 - inner_radius_mm**2)
+            )
+        )
+        flat_bar_centroid_x_mm = (
+            flat_bar_crossing_x_mm - value.flat_bar_length_mm / 2.0
+        )
+        upper_flat_bar_centroid_y_mm = (
+            upper_flat_bar_crossing_y_mm
+            + value.flat_bar_thickness_mm / 2.0
+        )
+        lower_flat_bar_centroid_y_mm = (
+            lower_flat_bar_crossing_y_mm
+            - value.flat_bar_thickness_mm / 2.0
+        )
+        pole_after_cut_area_mm2 = (
+            (pi - opening_half_angle_rad)
+            * (outer_radius_mm**2 - inner_radius_mm**2)
+        )
+        flat_bar_area_mm2 = (
+            value.flat_bar_thickness_mm * value.flat_bar_length_mm
+        )
+        combined_centroid_x_mm = (
+            2.0 * flat_bar_area_mm2 * flat_bar_centroid_x_mm
+            + pole_after_cut_area_mm2 * pole_after_cut_centroid_x_mm
+        ) / (2.0 * flat_bar_area_mm2 + pole_after_cut_area_mm2)
+
+        return SmartOpeningPartGeometry(
+            outer_radius_mm=outer_radius_mm,
+            inner_radius_mm=inner_radius_mm,
+            flat_bar_crossing_x_mm=flat_bar_crossing_x_mm,
+            upper_flat_bar_crossing_y_mm=upper_flat_bar_crossing_y_mm,
+            lower_flat_bar_crossing_y_mm=lower_flat_bar_crossing_y_mm,
+            opening_half_angle_rad=opening_half_angle_rad,
+            pole_after_cut_centroid_x_mm=pole_after_cut_centroid_x_mm,
+            flat_bar_centroid_x_mm=flat_bar_centroid_x_mm,
+            upper_flat_bar_centroid_y_mm=upper_flat_bar_centroid_y_mm,
+            lower_flat_bar_centroid_y_mm=lower_flat_bar_centroid_y_mm,
+            pole_after_cut_area_mm2=pole_after_cut_area_mm2,
+            flat_bar_area_mm2=flat_bar_area_mm2,
+            combined_centroid_x_mm=combined_centroid_x_mm,
+            distance_to_flat_bar_edge_mm=(
+                flat_bar_crossing_x_mm
+                - value.flat_bar_length_mm
+                - combined_centroid_x_mm
+            ),
+            distance_to_pole_edge_mm=(
+                outer_radius_mm - combined_centroid_x_mm
+            ),
+        )
+
+    def _calculate_section_properties(
+        self,
+        value: SmartOpeningPartInput,
+        geometry: SmartOpeningPartGeometry,
+    ) -> SmartOpeningPartSectionProperties:
+        """Calculate Ix, Iy and the three candidate section moduli."""
+
+        outer_radius_cm = geometry.outer_radius_mm / 10.0
+        inner_radius_cm = geometry.inner_radius_mm / 10.0
+        opening_angle = geometry.opening_half_angle_rad
+
+        pole_inertia_x_cm4 = self._round(
+            (outer_radius_cm**4 - inner_radius_cm**4)
+            * (pi - opening_angle + sin(opening_angle) * cos(opening_angle))
             / 4.0,
             2,
         )
-        pole_iy = (
-            ((radius / 10.0) ** 4 - (inner_radius / 10.0) ** 4)
-            * (pi - angle - sin(angle) * cos(angle))
+        pole_inertia_y_cm4 = (
+            (outer_radius_cm**4 - inner_radius_cm**4)
+            * (pi - opening_angle - sin(opening_angle) * cos(opening_angle))
             / 4.0
             - 4.0
-            * ((radius / 10.0) ** 3 - (inner_radius / 10.0) ** 3) ** 2
-            * sin(angle) ** 2
+            * (outer_radius_cm**3 - inner_radius_cm**3) ** 2
+            * sin(opening_angle) ** 2
             / (
                 9.0
-                * (pi - angle)
-                * ((radius / 10.0) ** 2 - (inner_radius / 10.0) ** 2)
+                * (pi - opening_angle)
+                * (outer_radius_cm**2 - inner_radius_cm**2)
             )
         )
-        flat_bar_ix = (
+        flat_bar_inertia_x_cm4 = (
             (value.flat_bar_length_mm / 10.0)
             * (value.flat_bar_thickness_mm / 10.0) ** 3
             / 12.0
         )
-        flat_bar_iy = (
+        flat_bar_inertia_y_cm4 = (
             (value.flat_bar_thickness_mm / 10.0)
             * (value.flat_bar_length_mm / 10.0) ** 3
             / 12.0
         )
-        combined_ix_raw = pole_ix + 2.0 * (
-            flat_bar_ix / 10.0
-            + (flat_bar_area / 100.0) * (upper_centroid_y / 10.0) ** 2
+        combined_inertia_x_raw_cm4 = pole_inertia_x_cm4 + 2.0 * (
+            # `/ 10` is retained from the confirmed VBA formula.
+            flat_bar_inertia_x_cm4 / 10.0
+            + (geometry.flat_bar_area_mm2 / 100.0)
+            * (geometry.upper_flat_bar_centroid_y_mm / 10.0) ** 2
         )
-        combined_iy_raw = (
-            pole_iy
-            + (pole_area / 100.0)
-            * (pole_centroid_x / 10.0 - combined_centroid_x / 10.0) ** 2
+        combined_inertia_y_raw_cm4 = (
+            pole_inertia_y_cm4
+            + (geometry.pole_after_cut_area_mm2 / 100.0)
+            * (
+                geometry.pole_after_cut_centroid_x_mm / 10.0
+                - geometry.combined_centroid_x_mm / 10.0
+            ) ** 2
             + 2.0
             * (
-                flat_bar_iy
-                + (flat_bar_area / 100.0)
-                * (flat_bar_centroid_x / 10.0 - combined_centroid_x / 10.0) ** 2
+                flat_bar_inertia_y_cm4
+                + (geometry.flat_bar_area_mm2 / 100.0)
+                * (
+                    geometry.flat_bar_centroid_x_mm / 10.0
+                    - geometry.combined_centroid_x_mm / 10.0
+                ) ** 2
             )
         )
 
         # Updated VBA convention: Y1 is the far flat-bar edge and Y2 is the
         # outer Pole edge. This ordering must not be reversed.
-        ex_cm = abs(radius / 10.0)
-        ey1_cm = abs(distance_to_flat_bar_edge / 10.0)
-        ey2_cm = abs(distance_to_pole_edge / 10.0)
-        combined_ix = self._round(combined_ix_raw, 2)
-        combined_iy = self._round(combined_iy_raw, 2)
+        outer_distance_x_cm = abs(geometry.outer_radius_mm / 10.0)
+        outer_distance_y1_cm = abs(
+            geometry.distance_to_flat_bar_edge_mm / 10.0
+        )
+        outer_distance_y2_cm = abs(
+            geometry.distance_to_pole_edge_mm / 10.0
+        )
+        combined_inertia_x_cm4 = self._round(
+            combined_inertia_x_raw_cm4,
+            2,
+        )
+        combined_inertia_y_cm4 = self._round(
+            combined_inertia_y_raw_cm4,
+            2,
+        )
         # VBA keeps the combined inertia at full precision for the next
         # calculation; two decimals are the stored/report values only.
-        zx = self._round(combined_ix_raw / ex_cm, 2)
-        zy1 = self._round(combined_iy_raw / ey1_cm, 2)
-        zy2 = self._round(combined_iy_raw / ey2_cm, 2)
-        candidates = {"Zx": zx, "Zy1": zy1, "Zy2": zy2}
-        governing_name = min(candidates, key=candidates.get)
-        governing = candidates[governing_name]
-        stress = self._round(value.max_bending_moment_nm / governing, 1)
-        safety_factor = self._round(
-            stress / value.allowable_bending_n_mm2,
-            3,
+        section_modulus_zx_cm3 = self._round(
+            combined_inertia_x_raw_cm4 / outer_distance_x_cm,
+            2,
         )
-        geometry = SmartOpeningPartGeometry(
-            radius,
-            inner_radius,
-            crossing_x,
-            upper_y,
-            lower_y,
-            angle,
-            pole_centroid_x,
-            flat_bar_centroid_x,
-            upper_centroid_y,
-            lower_centroid_y,
-            pole_area,
-            flat_bar_area,
-            combined_centroid_x,
-            distance_to_flat_bar_edge,
-            distance_to_pole_edge,
+        section_modulus_zy1_cm3 = self._round(
+            combined_inertia_y_raw_cm4 / outer_distance_y1_cm,
+            2,
         )
-        section = SmartOpeningPartSectionProperties(
-            outer_distance_x_mm=self._round(ex_cm * 10.0, 2),
-            outer_distance_y1_mm=self._round(ey1_cm * 10.0, 2),
-            outer_distance_y2_mm=self._round(ey2_cm * 10.0, 2),
-            moment_of_inertia_x_cm4=combined_ix,
-            moment_of_inertia_y_cm4=combined_iy,
-            section_modulus_zx_cm3=zx,
-            section_modulus_zy1_cm3=zy1,
-            section_modulus_zy2_cm3=zy2,
-            governing_section_modulus_cm3=governing,
+        section_modulus_zy2_cm3 = self._round(
+            combined_inertia_y_raw_cm4 / outer_distance_y2_cm,
+            2,
+        )
+        governing_name, governing_section_modulus_cm3 = (
+            self._governing_section_modulus(
+                Zx=section_modulus_zx_cm3,
+                Zy1=section_modulus_zy1_cm3,
+                Zy2=section_modulus_zy2_cm3,
+            )
+        )
+
+        return SmartOpeningPartSectionProperties(
+            outer_distance_x_mm=self._round(outer_distance_x_cm * 10.0, 2),
+            outer_distance_y1_mm=self._round(outer_distance_y1_cm * 10.0, 2),
+            outer_distance_y2_mm=self._round(outer_distance_y2_cm * 10.0, 2),
+            moment_of_inertia_x_cm4=combined_inertia_x_cm4,
+            moment_of_inertia_y_cm4=combined_inertia_y_cm4,
+            section_modulus_zx_cm3=section_modulus_zx_cm3,
+            section_modulus_zy1_cm3=section_modulus_zy1_cm3,
+            section_modulus_zy2_cm3=section_modulus_zy2_cm3,
+            governing_section_modulus_cm3=governing_section_modulus_cm3,
             governing_section_modulus_name=governing_name,
+        )
+
+    def _calculate_strength(
+        self,
+        value: SmartOpeningPartInput,
+        geometry: SmartOpeningPartGeometry,
+        section: SmartOpeningPartSectionProperties,
+    ) -> SmartOpeningPartResult:
+        """Check bending stress using the weakest calculated section modulus."""
+
+        bending_stress = self._round(
+            value.max_bending_moment_nm
+            / section.governing_section_modulus_cm3,
+            1,
+        )
+        safety_factor = self._round(
+            bending_stress / value.allowable_bending_n_mm2,
+            3,
         )
         return SmartOpeningPartResult(
             calculation_input=value,
             geometry=geometry,
             section_properties=section,
-            bending_stress_n_mm2=stress,
+            bending_stress_n_mm2=bending_stress,
             allowable_bending_n_mm2=value.allowable_bending_n_mm2,
             safety_factor=safety_factor,
-            status="O.K" if safety_factor <= 1.0 else "N.G",
+            status=self._status_from_safety_factor(safety_factor),
         )
 
     def _validate(self, value: SmartOpeningPartInput) -> None:

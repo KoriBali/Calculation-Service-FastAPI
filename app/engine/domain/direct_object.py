@@ -1,6 +1,6 @@
 """Domain model for equipment mounted directly on a pole.
 
-Ported from python_calc ``domain/direct_object.py`` (commit dc0913e).
+Ported from python_calc ``domain/direct_object.py`` (commit 1023882).
 """
 
 from enum import Enum

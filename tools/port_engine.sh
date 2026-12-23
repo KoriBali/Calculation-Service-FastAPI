@@ -6,8 +6,9 @@
 # Copies every file of BasicFunction.py, domain/, calculation/,
 # application/calculation_service.py and tests/ from commit $PYTHON_CALC_REF.
 # application/output/ (report mapping for the legacy PDF) is not ported: the
-# API builds its own response in app/<feature>/mappers.py. Its test is skipped
-# for the same reason, and so is the test of python_calc's root example script
+# API builds its own response in app/<feature>/mappers.py. Its tests
+# (test_standard_output.py, test_opening_part_output_mapping.py) are skipped for
+# the same reason, and so is the test of python_calc's root example script
 # standard_3_backend_simulation.py, which is not ported either.
 #
 # This service needs a few engine additions that python_calc does not have. They
@@ -20,7 +21,7 @@
 # (steps in README, "Port ulang engine").
 set -euo pipefail
 
-ref="${PYTHON_CALC_REF:-dc0913e}"
+ref="${PYTHON_CALC_REF:-1023882}"
 python_calc="${PYTHON_CALC:-../python_calc_v3}"
 here="$(cd "$(dirname "$0")" && pwd)"
 export PYTHON_CALC_REF="$ref" PYTHON_CALC="$python_calc"
@@ -39,6 +40,7 @@ if [ "$preview" = 1 ]; then exec 3>&1 1>/dev/null; fi
 git -C "$python_calc" ls-tree -r --name-only "$ref" -- domain calculation tests \
   | grep '\.py$' \
   | grep -v -e '^tests/__init__\.py$' -e '^tests/test_standard_output\.py$' \
+      -e '^tests/test_opening_part_output_mapping\.py$' \
       -e '^tests/test_standard_3_backend_simulation\.py$' \
   | while read -r src; do
       case "$src" in

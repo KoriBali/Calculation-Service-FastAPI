@@ -1,6 +1,6 @@
 """Complete Arm-enabled workflows for design standards 5, 7 and 9.
 
-Ported from python_calc ``calculation/standard_arm_workflows.py`` (commit dc0913e).
+Ported from python_calc ``calculation/standard_arm_workflows.py`` (commit 1023882).
 """
 
 from collections.abc import Iterable

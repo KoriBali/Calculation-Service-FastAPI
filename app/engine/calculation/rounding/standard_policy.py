@@ -1,6 +1,6 @@
 """Select a rounding policy from a design-standard identity.
 
-Ported from python_calc ``calculation/rounding/standard_policy.py`` (commit dc0913e).
+Ported from python_calc ``calculation/rounding/standard_policy.py`` (commit 1023882).
 """
 
 from app.engine.domain.standards.codes import DesignStandardCode

@@ -14,13 +14,20 @@ legacy report slots.
 Also reads dst3_opening_requests.json (request bodies of
 POST /api/opening-part/calculate) and writes dst3_opening_expected.json:
 python_calc's own opening part output (``opening_parts`` of the same output
-layer, after calculate_with_opening_parts()), without the Smart Opening
-numbered_output (report slots holding the same values).
+layer, after calculate_with_opening_parts()), without the fields that only
+describe the legacy report: numbered_output (report slots holding the same
+values), mapping_status and report_profile.
 
 Also reads dst3_baseplate_requests.json (request bodies of
 POST /api/baseplate/calculate) and writes dst3_baseplate_expected.json:
 python_calc's own ``baseplates`` output after calculate_with_baseplates(),
-without its numbered_output. Run it again after porting a new python_calc commit.
+without its numbered_output.
+
+Also reads dst3_foundation_caisson_requests.json (request bodies of
+POST /api/foundation-caisson/calculate) and writes
+dst3_foundation_caisson_expected.json: python_calc's own ``foundation_caissons``
+output after calculate_with_foundation_caissons(). numbered_output is kept here,
+because some values are only in its report slots. Run it again after porting a new python_calc commit.
 """
 
 import json
@@ -37,6 +44,7 @@ from domain.baseplate import (
     Square8Rib8BoltBaseplate,
 )
 from domain.direct_object import DirectObject
+from domain.foundation_caisson import FoundationCaisson
 from domain.opening_part import BoxTypeOpeningPart, RTypeOpeningPart, SmartOpeningPart
 from domain.overhead_wire import OverheadWire
 from domain.pole import PoleObject
@@ -166,7 +174,8 @@ def v2_opening_output(body: dict) -> list[dict]:
     )).to_dict()
     openings = output["opening_parts"]
     for item in openings:
-        item.pop("numbered_output", None)
+        for report_field in ("numbered_output", "mapping_status", "report_profile"):
+            item.pop(report_field, None)
     return json.loads(json.dumps(openings))
 
 
@@ -182,6 +191,20 @@ def v3_baseplate_output(body: dict) -> list[dict]:
     for item in baseplates:
         item.pop("numbered_output")
     return json.loads(json.dumps(baseplates))
+
+
+def foundation_caisson_output(body: dict) -> list[dict]:
+    scenario = scenario_for(body["pole_request"])
+    workflow = build_workflow(scenario)
+    # ManualScenario has no caissons; the workflow takes them as they are.
+    workflow.foundation_caissons = tuple(FoundationCaisson(**item) for item in body["foundation_caissons"])
+    bundle = CalculationService(workflow).calculate_with_foundation_caissons(scenario.evaluated_positions_m)
+    output = StandardOutputMapperFactory.create(3).map(Standard3OutputSource(
+        calculation_results=bundle.evaluated_position_results, poles=scenario.poles,
+        direct_objects=scenario.direct_objects, overhead_wires=scenario.overhead_wires,
+        arm_assembly=scenario.arm_assembly, foundation_caisson_results=bundle.foundation_caisson_results,
+    )).to_dict()
+    return json.loads(json.dumps(output["foundation_caissons"]))
 
 
 def python_calc_commit() -> str:
@@ -229,6 +252,17 @@ def main() -> None:
         json.dumps(baseplate_expected, indent=1, ensure_ascii=False) + "\n"
     )
     print(f"{len(baseplate_requests)} baseplate scenarios")
+
+    caisson_requests = json.loads((FIXTURES / "dst3_foundation_caisson_requests.json").read_text())
+    caisson_expected = {
+        "python_calc_v2_commit": expected["python_calc_v2_commit"],
+        "generated_by": "tools/make_python_calc_v2_fixtures.py",
+        "scenarios": {name: foundation_caisson_output(body) for name, body in caisson_requests.items()},
+    }
+    (FIXTURES / "dst3_foundation_caisson_expected.json").write_text(
+        json.dumps(caisson_expected, indent=1, ensure_ascii=False) + "\n"
+    )
+    print(f"{len(caisson_requests)} foundation caisson scenarios")
 
 
 if __name__ == "__main__":

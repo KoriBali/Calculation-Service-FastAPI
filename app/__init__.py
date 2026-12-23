@@ -49,7 +49,7 @@ def create_app():
             "name": "Kori Bali Calculation Service",
             "description": (
                 "Stateless pole calculations for the Kori Bali gateway: pole, opening part, "
-                "baseplate, and all three in one call (structure)."
+                "baseplate, foundation caisson, and all of them in one call (structure)."
             ),
             "status": "online",
             "version": "1.0.0",
@@ -89,6 +89,7 @@ def create_app():
 
     # add the import here
     from app.baseplate.routes import baseplate_router
+    from app.foundation_caisson.routes import foundation_caisson_router
     from app.opening_part.routes import opening_part_router
     from app.pole.routes import pole_router
     from app.structure.routes import structure_router
@@ -97,6 +98,7 @@ def create_app():
     app.include_router(pole_router)
     app.include_router(opening_part_router)
     app.include_router(baseplate_router)
+    app.include_router(foundation_caisson_router)
     app.include_router(structure_router)
 
 

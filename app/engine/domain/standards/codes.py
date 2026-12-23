@@ -1,6 +1,6 @@
 """Stable numeric identities for supported design standards.
 
-Ported from python_calc ``domain/standards/codes.py`` (commit dc0913e).
+Ported from python_calc ``domain/standards/codes.py`` (commit 1023882).
 """
 
 from enum import IntEnum

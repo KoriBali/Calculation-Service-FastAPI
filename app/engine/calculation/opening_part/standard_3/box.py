@@ -1,6 +1,6 @@
 """VBA-compatible d_st=3 Box Type Opening Part calculation.
 
-Ported from python_calc ``calculation/opening_part/standard_3/box.py`` (commit dc0913e).
+Ported from python_calc ``calculation/opening_part/standard_3/box.py`` (commit 1023882).
 """
 
 from dataclasses import dataclass
@@ -14,6 +14,8 @@ from .base import Standard3OpeningTypeCalculator
 
 
 _PI_VBA = 3.141592654
+
+
 @dataclass(frozen=True)
 class BoxTypeOpeningPartInput:
     """Internal input derived by the d_st=3 structural workflow."""
@@ -292,7 +294,9 @@ class BoxTypeOpeningPartCalculator(Standard3OpeningTypeCalculator):
         zy2 = self._three_significant_figures.apply(
             combined_iy / zy2_denominator
         )
-        governing_section_modulus = min(zx, zy1, zy2)
+        governing_name, governing_section_modulus = (
+            self._governing_section_modulus(Zx=zx, Zy1=zy1, Zy2=zy2)
+        )
 
         bending_stress = self._round(
             value.max_bending_moment_nm / governing_section_modulus,
@@ -334,18 +338,12 @@ class BoxTypeOpeningPartCalculator(Standard3OpeningTypeCalculator):
                 section_modulus_zy1_cm3=zy1,
                 section_modulus_zy2_cm3=zy2,
                 governing_section_modulus_cm3=governing_section_modulus,
-                governing_section_modulus_name=(
-                    "Zx"
-                    if governing_section_modulus == zx
-                    else "Zy1"
-                    if governing_section_modulus == zy1
-                    else "Zy2"
-                ),
+                governing_section_modulus_name=governing_name,
             ),
             bending_stress_n_mm2=bending_stress,
             allowable_bending_n_mm2=value.allowable_bending_n_mm2,
             safety_factor=safety_factor,
-            status="O.K" if safety_factor <= 1.0 else "N.G",
+            status=self._status_from_safety_factor(safety_factor),
         )
 
     def _round(self, value: float, decimal_places: int) -> float:

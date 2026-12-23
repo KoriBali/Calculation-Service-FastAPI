@@ -1,6 +1,6 @@
 """Rounding policies selected by a design standard.
 
-Ported from python_calc ``calculation/rounding/__init__.py`` (commit dc0913e).
+Ported from python_calc ``calculation/rounding/__init__.py`` (commit 1023882).
 """
 
 from .base import RoundingPolicy

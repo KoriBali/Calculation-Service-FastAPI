@@ -1,6 +1,6 @@
 """Tests for pole material domain objects.
 
-Ported from python_calc ``tests/test_materials.py`` (commit dc0913e).
+Ported from python_calc ``tests/test_materials.py`` (commit 1023882).
 """
 
 import unittest

@@ -1,6 +1,6 @@
 """Shared contract for one d_st=3 Baseplate type.
 
-Ported from python_calc ``calculation/baseplate/standard_3/base.py`` (commit dc0913e).
+Ported from python_calc ``calculation/baseplate/standard_3/base.py`` (commit 1023882).
 """
 
 from abc import ABC, abstractmethod

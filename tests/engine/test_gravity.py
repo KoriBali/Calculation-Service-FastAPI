@@ -1,6 +1,6 @@
 """Tests for design-standard gravity selection.
 
-Ported from python_calc ``tests/test_gravity.py`` (commit dc0913e).
+Ported from python_calc ``tests/test_gravity.py`` (commit 1023882).
 """
 
 import unittest

@@ -1,6 +1,6 @@
 """Wind-case definitions and policies selected by design standard.
 
-Ported from python_calc ``calculation/wind/__init__.py`` (commit dc0913e).
+Ported from python_calc ``calculation/wind/__init__.py`` (commit 1023882).
 """
 
 from .wind_case import WindCase

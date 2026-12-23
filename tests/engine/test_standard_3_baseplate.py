@@ -1,6 +1,6 @@
 """Confirmed d_st=3 Baseplate formulas and structural integration.
 
-Ported from python_calc ``tests/test_standard_3_baseplate.py`` (commit dc0913e).
+Ported from python_calc ``tests/test_standard_3_baseplate.py`` (commit 1023882).
 """
 
 import unittest
