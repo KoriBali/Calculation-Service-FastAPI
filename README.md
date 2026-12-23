@@ -40,7 +40,7 @@ calculation_service/
 │   ├── shared/                # dipakai lebih dari satu fitur
 │   │   ├── schemas/           # sub-schema input (pydantic): pole, direct object, OHW, arm,
 │   │   │                      #   pole_request.py (body pole/calculate, juga dipakai opening part,
-│   │   │                      #   baseplate, structure)
+│   │   │                      #   baseplate, foundation caisson, structure)
 │   │   ├── adapters.py        # schema -> objek engine
 │   │   ├── pole_inputs.py     # request tiang -> design standard + objek engine
 │   │   ├── errors.py          # 400 body bukan JSON object, 422 input tidak valid
@@ -48,7 +48,8 @@ calculation_service/
 │   └── <fitur>/               # pole/ (POST /api/pole/calculate),
 │       │                      #   opening_part/ (POST /api/opening-part/calculate, d_st 3),
 │       │                      #   baseplate/ (POST /api/baseplate/calculate, d_st 3),
-│       │                      #   structure/ (POST /api/structure/calculate: ketiganya sekaligus)
+│       │                      #   foundation_caisson/ (POST /api/foundation-caisson/calculate, d_st 3),
+│       │                      #   structure/ (POST /api/structure/calculate: semuanya sekaligus)
 │       ├── routes.py          # APIRouter + endpoint, tanpa logika hitung
 │       ├── docs.py            # deskripsi + contoh OpenAPI
 │       ├── schemas.py         # request khusus fitur (memakai shared/schemas)
@@ -58,11 +59,11 @@ calculation_service/
 │   ├── port_engine.sh         # port seluruh engine + test dari python_calc
 │   ├── engine_additions.patch # tambahan engine milik service ini, diterapkan port_engine.sh
 │   ├── port.sh, port_python_calc.sed   # port satu file (hanya import yang ditulis ulang)
-│   └── make_python_calc_v2_fixtures.py # output python_calc d_st 3 + opening part + baseplate untuk test paritas
+│   └── make_python_calc_v2_fixtures.py # output python_calc d_st 3 + opening part + baseplate + caisson untuk test paritas
 └── tests/
     ├── engine/                # test python_calc, diport + tambahan engine_additions.patch
     ├── api/                   # test endpoint lewat FastAPI TestClient
-    └── fixtures/python_calc_v2/  # request + output python_calc (d_st 3, opening part, baseplate)
+    └── fixtures/python_calc_v2/  # request + output python_calc (d_st 3, opening part, baseplate, caisson)
 ```
 
 Aturan:
@@ -70,7 +71,8 @@ Aturan:
 - `app/engine/` hanya boleh meng-import stdlib dan `app.engine.*` (dijaga `tests/test_engine_boundary.py`).
 - Folder fitur tidak boleh meng-import folder fitur lain. Yang dipakai bersama dipindah ke `app/shared/`.
   Pengecualian: `app/structure/` meng-import `schemas`, `services`, dan `docs` dari `pole`,
-  `opening_part`, dan `baseplate`, supaya hasilnya sama persis dengan ketiga endpoint itu.
+  `opening_part`, `baseplate`, dan `foundation_caisson`, supaya hasilnya sama persis dengan
+  endpoint masing-masing.
   Arahnya satu: tidak ada fitur yang meng-import `structure`.
 - Engine adalah salinan python_calc commit `1023882` (python_calc_v3: rumus, rounding,
   policy per design standard, baseplate d_st 3, Smart opening, Foundation Caisson d_st 3). Commit-nya tercatat di
@@ -101,6 +103,11 @@ Aturan:
   `tests/api/test_opening_part_python_calc_v2_parity.py` dan
   `tests/api/test_baseplate_python_calc_parity.py`. Nilai opening part yang python_calc
   biarkan presisi penuh dibulatkan untuk tampilan saja: mm, mm², cm⁴ 2 desimal, rad 3 desimal.
+- Foundation Caisson (`app/foundation_caisson/`, schema `1.0`): aturan dan angka engine
+  diteruskan apa adanya. Beban diambil engine dari posisi terendah di `evaluated_positions_m`,
+  dan angkanya **tidak dibulatkan** (pengecualian dari aturan angka final di atas), karena
+  python_calc hanya membulatkan koefisien reaksi tanah. Dijaga
+  `tests/api/test_foundation_caisson_python_calc_parity.py`.
 
 ## Instalasi & Persiapan
 
