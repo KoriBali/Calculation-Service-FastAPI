@@ -56,10 +56,11 @@ calculation_service/
 │       └── mappers.py         # hasil engine -> data response (per design standard)
 ├── tools/                     # alat pengembangan (tidak dipakai runtime)
 │   ├── port_engine.sh         # port seluruh engine + test dari python_calc
+│   ├── engine_additions.patch # tambahan engine milik service ini, diterapkan port_engine.sh
 │   ├── port.sh, port_python_calc.sed   # port satu file (hanya import yang ditulis ulang)
 │   └── make_python_calc_v2_fixtures.py # output python_calc d_st 3 + opening part + baseplate untuk test paritas
 └── tests/
-    ├── engine/                # test python_calc, diport apa adanya
+    ├── engine/                # test python_calc, diport + tambahan engine_additions.patch
     ├── api/                   # test endpoint lewat FastAPI TestClient
     └── fixtures/python_calc_v2/  # request + output python_calc (d_st 3, opening part, baseplate)
 ```
@@ -73,9 +74,14 @@ Aturan:
   Arahnya satu: tidak ada fitur yang meng-import `structure`.
 - Engine adalah salinan python_calc commit `dc0913e` (python_calc_v3: rumus, rounding,
   policy per design standard, baseplate d_st 3, Smart opening). Commit-nya tercatat di
-  `PYTHON_CALC_COMMIT` (`app/engine/__init__.py`) dan tampil di `GET /`. `tools/port_engine.sh` menyalin file apa adanya dan hanya menulis
-  ulang import (`domain.` → `app.engine.domain.`, dst.). Engine tidak diubah di repo
-  ini: perubahan rumus dilakukan di python_calc dulu, lalu engine diport ulang.
+  `PYTHON_CALC_COMMIT` (`app/engine/__init__.py`) dan tampil di `GET /`. `tools/port_engine.sh` menyalin file, menulis
+  ulang import (`domain.` → `app.engine.domain.`, dst.), lalu menerapkan
+  `tools/engine_additions.patch`. Perubahan rumus dilakukan di python_calc dulu, lalu
+  engine diport ulang.
+- `tools/engine_additions.patch` berisi tambahan yang dibutuhkan service ini dan belum ada
+  di python_calc: input `air_density_kg_m3`, `mass_per_meter_kg_m` pada properti
+  penampang, dan method `PoleCalculator.section_properties()`, beserta test-nya. Engine
+  jangan diubah langsung tanpa memperbarui patch, karena port berikutnya menimpanya.
 - Yang tidak diport: `application/output/` python_calc (penyusun nomor report PDF
   lama). Response API disusun `app/<fitur>/mappers.py`; layout report adalah tugas gateway.
   Untuk d_st 3, setiap nilai angka output python_calc tetap ada di response dengan
@@ -142,6 +148,27 @@ Kami menjaga kualitas kode dengan pengujian rutin dan linting otomatis:
     ```bash
     PYTHON_CALC_REF=<commit> tools/port_engine.sh
     ```
+    Lihat dulu perubahannya tanpa mengubah repo (label commit di tiap file tidak ditampilkan):
+    ```bash
+    PREVIEW=1 PYTHON_CALC_REF=<commit> tools/port_engine.sh
+    ```
+    Lokasi clone lain: `PYTHON_CALC=<path>`. Setelah port, perbarui `PYTHON_CALC_COMMIT` di
+    `app/engine/__init__.py`.
+
+    Bila `engine_additions.patch` bentrok dengan python_calc baru, script berhenti tanpa
+    mengubah repo. Perbarui patch-nya dari working tree yang bersih:
+    ```bash
+    # 1. Port python_calc tanpa tambahan, simpan di index sebagai pembanding
+    PYTHON_CALC_REF=<commit> SKIP_ADDITIONS=1 tools/port_engine.sh
+    git add app/engine tests/engine
+    # 2. Terapkan patch lama; bagian yang bentrok ditulis ke file *.rej.
+    #    Selesaikan manual, lalu hapus file *.rej
+    git apply --reject tools/engine_additions.patch
+    # 3. Tulis ulang patch, lalu port seperti biasa untuk memastikan patch cocok
+    git diff -- app/engine tests/engine > tools/engine_additions.patch
+    PYTHON_CALC_REF=<commit> tools/port_engine.sh
+    ```
+    Langkah 2 dan 3 juga dipakai untuk menambah atau menghapus isi patch.
 * **Linting (Ruff):**
     ```bash
     ruff check .

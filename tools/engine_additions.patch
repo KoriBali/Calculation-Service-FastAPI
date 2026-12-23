@@ -1,0 +1,246 @@
+diff --git b/app/engine/calculation/pole_calculator.py a/app/engine/calculation/pole_calculator.py
+index 7ab10e4..6985f7b 100644
+--- b/app/engine/calculation/pole_calculator.py
++++ a/app/engine/calculation/pole_calculator.py
+@@ -17,7 +17,7 @@ from .result import (
+ )
+ from app.engine.domain.conditions import SeismicCondition, WindCondition
+ from app.engine.domain.loads import OverdesignFactor
+-from app.engine.domain.pole import PoleObject
++from app.engine.domain.pole import PoleObject, PoleSectionProperties
+ from .rounding import CalculationValueType, rounding_profile_for
+ from .seismic import SeismicPolicy, seismic_policy_for
+ from .gravity import gravity_for_standard
+@@ -141,8 +141,34 @@ class PoleCalculator:
+             for direction in self.wind_condition.directions
+         )
+ 
+-        section_properties = pole.section_properties(diameter_bottom)
+-        section_properties = replace(
++        section_properties = self.section_properties(pole, diameter_bottom)
++
++        return PoleCalculationResult(
++            geometry=geometry,
++            section_properties=section_properties,
++            nnc=nnc,
++            kz=kz,
++            cf=cf,
++            wind_pressure_n_m2=wind_pressure,
++            projected_area_m2=projected_area,
++            mass_kg=mass,
++            overdesign_factor=self.overdesign_factor.value,
++            fix_load_n=fix_load,
++            wind_load_n=wind_load,
++            seismic_load_n=seismic_load,
++            wind_moment_nm=wind_moment,
++            seismic_moment_nm=seismic_moment,
++            directional_results=directional_results,
++        )
++
++    def section_properties(
++        self,
++        pole: PoleObject,
++        diameter_mm: float,
++    ) -> PoleSectionProperties:
++        """Return ``pole`` section properties at ``diameter_mm``, rounded."""
++        section_properties = pole.section_properties(diameter_mm)
++        return replace(
+             section_properties,
+             cross_section_area_cm2=self.rounding.apply(
+                 section_properties.cross_section_area_cm2,
+@@ -164,24 +190,10 @@ class PoleCalculator:
+                 section_properties.radius_of_gyration_cm,
+                 CalculationValueType.RADIUS_OF_GYRATION,
+             ),
+-        )
+-
+-        return PoleCalculationResult(
+-            geometry=geometry,
+-            section_properties=section_properties,
+-            nnc=nnc,
+-            kz=kz,
+-            cf=cf,
+-            wind_pressure_n_m2=wind_pressure,
+-            projected_area_m2=projected_area,
+-            mass_kg=mass,
+-            overdesign_factor=self.overdesign_factor.value,
+-            fix_load_n=fix_load,
+-            wind_load_n=wind_load,
+-            seismic_load_n=seismic_load,
+-            wind_moment_nm=wind_moment,
+-            seismic_moment_nm=seismic_moment,
+-            directional_results=directional_results,
++            mass_per_meter_kg_m=self.rounding.apply(
++                section_properties.mass_per_meter_kg_m,
++                CalculationValueType.WEIGHT_PER_METER,
++            ),
+         )
+ 
+     def _mass_and_fix_load(
+diff --git b/app/engine/calculation/wind/wind_pressure_policies.py a/app/engine/calculation/wind/wind_pressure_policies.py
+index 50c80dc..6d5c5db 100644
+--- b/app/engine/calculation/wind/wind_pressure_policies.py
++++ a/app/engine/calculation/wind/wind_pressure_policies.py
+@@ -223,8 +223,14 @@ def wind_pressure_policy_for(
+     structure_height_m: float,
+     area_density_code: int | None = None,
+     basic_wind_speed_m_s: float | None = None,
++    air_density_kg_m3: float | None = None,
+ ) -> WindPressurePolicy:
+-    """Create the confirmed pressure policy for a design standard."""
++    """Create the confirmed pressure policy for a design standard.
++
++    Wind speed and air density are inputs only for the standards in
++    ``input_enabled_standards``; the others keep their fixed values. Act
++    standards (1, 6) derive density from the area density code instead.
++    """
+     standard = DesignStandardCode(design_standard)
+     structure_height_m = float(structure_height_m)
+     if structure_height_m <= 0:
+@@ -272,8 +278,12 @@ def wind_pressure_policy_for(
+         DesignStandardCode.OLD_TRAFFIC_SIGNAL,
+     }
+     wind_speed = default_wind_speed_by_standard[standard]
+-    if standard in input_enabled_standards and basic_wind_speed_m_s is not None:
+-        wind_speed = basic_wind_speed_m_s
++    air_density = FixedWindPressurePolicy.air_density_kg_m3
++    if standard in input_enabled_standards:
++        if basic_wind_speed_m_s is not None:
++            wind_speed = basic_wind_speed_m_s
++        if air_density_kg_m3 is not None:
++            air_density = air_density_kg_m3
+ 
+     decimal_places_by_standard = {
+         DesignStandardCode.FIXED_WIND_DISASTER: 4,
+@@ -285,5 +295,6 @@ def wind_pressure_policy_for(
+     }
+     return FixedWindPressurePolicy(
+         wind_speed_m_s=wind_speed,
++        air_density_kg_m3=air_density,
+         calculation_decimal_places=decimal_places_by_standard[standard],
+     )
+diff --git b/app/engine/domain/pole.py a/app/engine/domain/pole.py
+index 645852e..d6c9374 100644
+--- b/app/engine/domain/pole.py
++++ a/app/engine/domain/pole.py
+@@ -17,7 +17,8 @@ class PoleSectionProperties:
+     """Cross-sectional properties at an evaluated position.
+ 
+     Units follow ``M_Func_Basic.bas``: area in cm², section modulus in cm³,
+-    moment of inertia in cm⁴, and radius of gyration in cm.
++    moment of inertia in cm⁴, radius of gyration in cm, and mass per metre
++    (unit weight) in kg/m.
+     """
+ 
+     diameter_mm: float
+@@ -27,6 +28,7 @@ class PoleSectionProperties:
+     moment_of_inertia_cm4: float
+     second_moment_pair_cm4: float
+     radius_of_gyration_cm: float
++    mass_per_meter_kg_m: float
+ 
+ 
+ class PoleType(str, Enum):
+@@ -164,6 +166,10 @@ class PoleObject(LoadObject):
+                 diameter_at_position_mm,
+                 thickness,
+             ),
++            mass_per_meter_kg_m=BasicFunction.Pole_WeightKg_perMeter(
++                diameter_at_position_mm,
++                thickness,
++            ),
+         )
+ 
+     def mass_kg(
+diff --git b/app/engine/domain/standards/factory.py a/app/engine/domain/standards/factory.py
+index bc7c1fc..c8c4068 100644
+--- b/app/engine/domain/standards/factory.py
++++ a/app/engine/domain/standards/factory.py
+@@ -69,6 +69,7 @@ class DesignStandardFactory:
+         structure_height_m: float | None = None,
+         area_density_code: int | None = None,
+         basic_wind_speed_m_s: float | None = None,
++        air_density_kg_m3: float | None = None,
+         k_value: float | None = None,
+         eqa_m_s2: float = 4.71,
+         eqr: float = 1.0,
+@@ -97,6 +98,7 @@ class DesignStandardFactory:
+                 structure_height_m=structure_height_m,
+                 area_density_code=area_density_code,
+                 basic_wind_speed_m_s=basic_wind_speed_m_s,
++                air_density_kg_m3=air_density_kg_m3,
+             ),
+             wind_case_policy=wind_case_policy_for(
+                 standard,
+diff --git b/tests/engine/test_design_standard_factory.py a/tests/engine/test_design_standard_factory.py
+index 09fbef1..e1759c9 100644
+--- b/tests/engine/test_design_standard_factory.py
++++ a/tests/engine/test_design_standard_factory.py
+@@ -178,6 +178,11 @@ class DesignStandardFactoryTests(unittest.TestCase):
+ 
+         self.assertEqual(standard.wind_pressure_policy.wind_speed_m_s, 55.0)
+ 
++    def test_configurable_air_density_reaches_pressure_policy(self):
++        standard = create_standard(3, air_density_kg_m3=1.2)
++
++        self.assertEqual(standard.wind_pressure_policy.air_density_kg_m3, 1.2)
++
+ 
+ if __name__ == "__main__":
+     unittest.main()
+diff --git b/tests/engine/test_pole.py a/tests/engine/test_pole.py
+index e3172e2..d559cfb 100644
+--- b/tests/engine/test_pole.py
++++ a/tests/engine/test_pole.py
+@@ -148,6 +148,10 @@ class PoleObjectTests(unittest.TestCase):
+             properties.moment_of_inertia_cm4,
+             BasicFunction.Moment_Inertia(200, 5),
+         )
++        self.assertEqual(
++            properties.mass_per_meter_kg_m,
++            BasicFunction.Pole_WeightKg_perMeter(200, 5),
++        )
+ 
+     def test_wind_coefficient_uses_actual_active_bottom_diameter(self):
+         pole = PoleObject(
+diff --git b/tests/engine/test_wind_pressure_policies.py a/tests/engine/test_wind_pressure_policies.py
+index d69d136..fc97568 100644
+--- b/tests/engine/test_wind_pressure_policies.py
++++ a/tests/engine/test_wind_pressure_policies.py
+@@ -123,6 +123,28 @@ class WindPressurePolicyTests(unittest.TestCase):
+         self.assertEqual(policy.wind_speed_m_s, 60.0)
+         self.assertEqual(policy.wind_pressure_at(10), 2214.0)
+ 
++    def test_configurable_standards_use_input_air_density(self):
++        for standard in (3, 4, 5, 7, 9):
++            with self.subTest(standard=standard):
++                policy = wind_pressure_policy_for(
++                    standard,
++                    structure_height_m=10,
++                    basic_wind_speed_m_s=60,
++                    air_density_kg_m3=1.2,
++                )
++                self.assertEqual(policy.air_density_kg_m3, 1.2)
++                self.assertEqual(policy.wind_pressure_at(10), 2160.0)
++
++    def test_standard_two_keeps_fixed_air_density(self):
++        policy = wind_pressure_policy_for(
++            2,
++            structure_height_m=10,
++            air_density_kg_m3=1.2,
++        )
++
++        self.assertEqual(policy.air_density_kg_m3, 1.23)
++        self.assertEqual(policy.wind_pressure_at(10), 2214.0)
++
+     def test_configurable_standards_use_defaults_when_input_is_absent(self):
+         expected_speed = {3: 60.0, 4: 40.0, 5: 50.0, 7: 60.0, 9: 60.0}
+ 
+@@ -133,6 +155,7 @@ class WindPressurePolicyTests(unittest.TestCase):
+                     structure_height_m=10,
+                 )
+                 self.assertEqual(policy.wind_speed_m_s, wind_speed)
++                self.assertEqual(policy.air_density_kg_m3, 1.23)
+ 
+     def test_tower_pressure_uses_kz_factor_and_minimum(self):
+         minimum_policy = ActTowerWindPressurePolicy(40, 2, 1)
