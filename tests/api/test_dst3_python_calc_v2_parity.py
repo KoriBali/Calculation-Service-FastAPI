@@ -157,13 +157,13 @@ def compare(v2: dict, data: dict) -> Parity:
             kind = row["source_type"]
             at_row = f"{at[:-1]}, {kind} {row['name']})"
             if kind == "ARM":
-                # V2 has one row per whole arm (the API splits it into ARM and
-                # ARM_OBJECT rows), and prints every arm's wind load on it (see
-                # docs temuan-output-dst3-python-calc-v2.md, T-2).
+                # V2 prints every arm's wind load on each ARM row (see docs
+                # temuan-output-dst3-python-calc-v2.md, T-2); the API row holds
+                # that arm's own wind load.
                 p.same("evaluated_positions[].load_rows[].source_type", kind, rows[(kind, row["name"])]["kind"], at_row)
                 p.same("evaluated_positions[].load_rows[].name", row["name"], rows[(kind, row["name"])]["name"], at_row)
                 p.same("evaluated_positions[].load_rows[].quantity", row["quantity"], rows[(kind, row["name"])]["quantity"], at_row)
-                p.same("evaluated_positions[].load_rows[].fix_load_n", row["fix_load_n"], api_arms[row["name"]]["totals"]["fix_load_n"], at_row)
+                p.same("evaluated_positions[].load_rows[].fix_load_n", row["fix_load_n"], rows[(kind, row["name"])]["fix_load_n"], at_row)
                 p.same("evaluated_positions[].load_rows[].wind_load_n", row["wind_load_n"], api_totals["arm_wind_load_n"], at_row)
                 continue
             api_row = rows[(kind, row["name"])]
