@@ -5,6 +5,8 @@ coefficients and keeps the other values at full precision, and so does the API.
 
 Status is the engine's own: OK only when the ratio is below 1.0, as for the
 baseplate. The gateway copies ``status``, it never compares the ratio.
+
+``recommendation`` never changes the caisson's own values, its status or the summary.
 """
 
 from dataclasses import asdict
@@ -13,6 +15,7 @@ from app.engine.calculation.result import (
     Standard3FoundationCaissonCalculationBundle,
     Standard3FoundationCaissonEvaluationResult,
 )
+from app.engine.domain.foundation_caisson import FoundationCaissonRecommendation
 from app.engine.domain.standards import DesignStandard
 
 SCHEMA_VERSION = "1.0"
@@ -59,9 +62,16 @@ _CALCULATION_VALUES = (
 
 
 def map_foundation_caissons(
-    *, standard: DesignStandard, bundle: Standard3FoundationCaissonCalculationBundle
+    *,
+    standard: DesignStandard,
+    bundle: Standard3FoundationCaissonCalculationBundle,
+    recommendations: list[FoundationCaissonRecommendation | None],
 ) -> dict:
-    caissons = [_caisson(item) for item in bundle.foundation_caisson_results]
+    """``recommendations`` has one entry per caisson result, in the same order."""
+    caissons = [
+        {**_caisson(item), "recommendation": _recommendation(recommendation)}
+        for item, recommendation in zip(bundle.foundation_caisson_results, recommendations, strict=True)
+    ]
     return {
         "schema_version": SCHEMA_VERSION,
         "design_standard": {"code": int(standard.code), "name": standard.name},
@@ -102,5 +112,19 @@ def _caisson(item: Standard3FoundationCaissonEvaluationResult) -> dict:
         "stability_capacity": result.stability_capacity,
         "utilization_ratio": result.safety_factor,
         "limit_ratio": _LIMIT_RATIO,
+        "status": result.status,
+    }
+
+
+def _recommendation(recommendation: FoundationCaissonRecommendation | None) -> dict | None:
+    if recommendation is None:
+        return None
+    result = recommendation.result
+    return {
+        "width_a_mm": result.width_a_mm,
+        "width_b_mm": result.width_b_mm,
+        "depth_mm": result.depth_mm,
+        "utilization_ratio": result.safety_factor,
+        "target_ratio": recommendation.target_safety_factor,
         "status": result.status,
     }
