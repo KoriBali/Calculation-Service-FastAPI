@@ -107,7 +107,9 @@ Aturan:
   diteruskan apa adanya. Beban diambil engine dari posisi terendah di `evaluated_positions_m`,
   dan angkanya **tidak dibulatkan** (pengecualian dari aturan angka final di atas), karena
   python_calc hanya membulatkan koefisien reaksi tanah. Dijaga
-  `tests/api/test_foundation_caisson_python_calc_parity.py`.
+  `tests/api/test_foundation_caisson_python_calc_parity.py`. `recommendation` tiap caisson
+  berasal dari `recommend()` engine, dibatasi 1.000 percobaan ukuran per caisson; `null` bila
+  tidak ditemukan.
 
 ## Instalasi & Persiapan
 

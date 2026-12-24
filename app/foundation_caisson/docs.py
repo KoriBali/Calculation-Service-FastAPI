@@ -32,7 +32,15 @@ Envelope `{"success": true, "data": {...}}`.
   - `calculation_values`: nilai antara, K1 sampai K3, dan sudut rotasi. Nilai yang hanya
     dipakai metode lain `null`;
   - `stability_demand` (h・θ), `stability_capacity` (2.4・L・γ・Kp/KH),
-    `utilization_ratio` (demand / capacity), `limit_ratio` 1.0, `status`.
+    `utilization_ratio` (demand / capacity), `limit_ratio` 1.0, `status`;
+  - `recommendation`: ukuran yang disarankan engine untuk beban dan tanah yang sama
+    (`width_a_mm`, `width_b_mm`, `depth_mm`, `utilization_ratio`, `target_ratio` 0.9, `status`).
+    `null` bila tidak ditemukan. Tidak mengubah hasil, status, maupun `summary` caisson.
+
+**Recommendation** adalah ukuran pertama dengan `utilization_ratio` < `target_ratio`. Pencarian
+mulai dari ukuran denah input dan kedalaman minimum, naik per 100 mm. Bila batas 5,8 kali ukuran
+denah terlewati, ukuran denah naik 100 mm. Ukuran denah tidak pernah diperkecil. Selalu dicari,
+juga saat input OK, sehingga kedalamannya bisa lebih kecil dari input.
 
 **Angka tidak dibulatkan.** Berbeda dengan endpoint lain, python_calc hanya membulatkan
 koefisien reaksi tanah; nilai lain presisi penuh dan dikirim apa adanya.
