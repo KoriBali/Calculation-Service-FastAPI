@@ -455,7 +455,7 @@ def _in_case(directional_results, case_name: str):
 
 
 def _load_rows(rounding, result, case_name: str, *, seismic: bool = False) -> list[dict]:
-    """Report order: arms, direct objects, overhead wires, poles from the top.
+    """Report order: direct objects, overhead wires, arms, poles from the top.
 
     An ARM row is the whole arm: the arm body plus its mounted objects.
     ``seismic`` (d_st 7) adds seismic load and moment to every row, and the
@@ -474,6 +474,31 @@ def _load_rows(rounding, result, case_name: str, *, seismic: bool = False) -> li
         return rounding.apply(fsum(values), CalculationValueType.MOMENT)
 
     rows = []
+    for item in result.direct_object_aggregation.direct_object_results:
+        wind = _in_case(item.directional_results, case_name)
+        add(_row(
+            "DIRECT_OBJECT", item.object_name,
+            quantity=item.quantity,
+            fix_load_n=item.fix_load_n,
+            projected_area_m2=wind.projected_area_m2,
+            wind_coefficient=item.cf,
+            wind_load_n=wind.wind_load_n,
+            load_center_height_m=item.load_center_height_m,
+            wind_moment_nm=wind.wind_moment_nm,
+        ), item)
+    for item in result.overhead_wire_aggregation.wire_results:
+        wind = _in_case(item.directional_results, case_name)
+        add(_row(
+            "OVERHEAD_WIRE", item.wire_name,
+            quantity=1,
+            fix_load_n=item.fix_load_n,
+            projected_area_m2=wind.directional_projected_area_m2,
+            wind_coefficient=item.cf,
+            wind_load_n=wind.wind_load_n,
+            load_center_height_m=item.load_center_height_m,
+            wind_moment_nm=wind.wind_moment_nm,
+            wind_tension_n=wind.wind_tension_n,
+        ), item)
     if result.arm_aggregation is not None:
         for arm in result.arm_aggregation.arm_results:
             in_case = [_in_case(obj.directional_results, case_name) for obj in arm.object_results]
@@ -502,31 +527,6 @@ def _load_rows(rounding, result, case_name: str, *, seismic: bool = False) -> li
                     seismic_torque_nm=moment_sum(item.seismic_torque_nm for item in in_case),
                 )
             rows.append(row)
-    for item in result.direct_object_aggregation.direct_object_results:
-        wind = _in_case(item.directional_results, case_name)
-        add(_row(
-            "DIRECT_OBJECT", item.object_name,
-            quantity=item.quantity,
-            fix_load_n=item.fix_load_n,
-            projected_area_m2=wind.projected_area_m2,
-            wind_coefficient=item.cf,
-            wind_load_n=wind.wind_load_n,
-            load_center_height_m=item.load_center_height_m,
-            wind_moment_nm=wind.wind_moment_nm,
-        ), item)
-    for item in result.overhead_wire_aggregation.wire_results:
-        wind = _in_case(item.directional_results, case_name)
-        add(_row(
-            "OVERHEAD_WIRE", item.wire_name,
-            quantity=1,
-            fix_load_n=item.fix_load_n,
-            projected_area_m2=wind.directional_projected_area_m2,
-            wind_coefficient=item.cf,
-            wind_load_n=wind.wind_load_n,
-            load_center_height_m=item.load_center_height_m,
-            wind_moment_nm=wind.wind_moment_nm,
-            wind_tension_n=wind.wind_tension_n,
-        ), item)
     # pole_results starts at the evaluated (lowest active) segment.
     for item in reversed(result.pole_aggregation.pole_results):
         add(_row(

@@ -107,9 +107,9 @@ def test_case_3_matches_python_calc_report_values(client):
     }
     assert position["vertical_fix_load_n"] == 1343.4
     (case,) = position["wind_cases"]
-    assert [row["kind"] for row in case["load_rows"]] == ["ARM", "OVERHEAD_WIRE", "POLE", "POLE"]
+    assert [row["kind"] for row in case["load_rows"]] == ["OVERHEAD_WIRE", "ARM", "POLE", "POLE"]
     # One row per arm: the body (9.4 N, 17.0 N) plus AO-11 (137.3 N, 287.8 N).
-    arm_row = case["load_rows"][0]
+    arm_row = case["load_rows"][1]
     assert (arm_row["name"], arm_row["quantity"]) == ("Arm-1", 1)
     assert (arm_row["fix_load_n"], arm_row["wind_load_n"]) == (146.7, 304.8)
     assert arm_row["fix_load_n"] == data["arms"][0]["totals"]["fix_load_n"]
