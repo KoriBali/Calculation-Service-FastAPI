@@ -1,6 +1,6 @@
 """Public d_st=3 Baseplate calculation extension points.
 
-Ported from python_calc ``calculation/baseplate/standard_3/__init__.py`` (commit 1023882).
+Ported from python_calc ``calculation/baseplate/standard_3/__init__.py`` (commit f247ef0).
 """
 
 from .base import Standard3BaseplateTypeCalculator

@@ -1,6 +1,6 @@
 """Contracts for design-standard-specific Foundation Caisson calculations.
 
-Ported from python_calc ``calculation/foundation_caisson/base.py`` (commit 1023882).
+Ported from python_calc ``calculation/foundation_caisson/base.py`` (commit f247ef0).
 """
 
 from abc import ABC, abstractmethod

@@ -61,9 +61,20 @@ _ENGINEERING_NOTE = {
 }
 
 
-def map_opening_parts(*, standard: DesignStandard, request, bundle: Standard3CalculationBundle) -> dict:
+def map_opening_parts(
+    *,
+    standard: DesignStandard,
+    request,
+    bundle: Standard3CalculationBundle,
+    equations_by_height: dict[float, dict],
+) -> dict:
+    """``equations_by_height`` has the moment equations of every evaluated position."""
     openings = [
-        _opening_part(item, result)
+        {
+            **_opening_part(item, result),
+            # The wind moment alone; max_bending_moment_nm is the combined moment.
+            "equations": equations_by_height[result.moment_evaluation_height_m],
+        }
         for item, result in zip(request.opening_parts, bundle.opening_part_results, strict=True)
     ]
     return {

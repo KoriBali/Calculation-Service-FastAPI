@@ -89,11 +89,26 @@ dibulatkan, di sini dibulatkan dengan rounding profile d_st 3:
 - `evaluated_positions[].wind_cases[].totals`: `arm_wind_load_n` (semua arm),
   komponen X/Y
   `arm_fix_load_moment_*` dan `wind_tension_moment_*`, serta
-  `ordinary_wind_moment_nm` (= `combined_moment_x_nm`) dan
-  `wire_tension_moment_nm` (= |`combined_moment_y_nm`| − `arm_fix_load_moment_nm`,
-  dibulatkan sebagai MOMENT). Dua nilai terakhir mengikuti rumus V2: hanya berarti
-  momen angin dan momen tension kabel bila semua kabel dan arm di 0°; bila ada
-  yang bersudut, lihat komponen X/Y. `checks[].limit_ratio`.
+  `ordinary_wind_moment_nm` (momen angin saja di sumbu X, tanpa tension overhead wire dan
+  fix load arm) dan `wire_tension_moment_nm` (= |`wind_tension_moment_y_nm`|).
+  `checks[].limit_ratio`.
+
+**Lever angin badan arm (d_st 3).** `objects[].wind_load_distance_m` adalah lever
+`wind_moment_nm`: `exposed_length_m` / 2 untuk badan arm, dan sama dengan
+`horizontal_load_distance_m` untuk objek arm. Lever `fix_load_moment_nm` selalu
+`horizontal_load_distance_m`.
+
+**Persamaan momen (d_st 3)**, siap cetak, simbol dari python_calc:
+- `arms[].equations`: `fix_load` (Mw) dan `wind` (Mp) di tumpuan arm.
+- `evaluated_positions[].equations`: `wind` (Mp), momen angin saja pada angin STRAIGHT;
+  `moment_nm` = `ordinary_wind_moment_nm`.
+- Tiap persamaan: `text` (mis. `"Mp2 = P1·H4 + P2·H1 + P3·(H2′ + H3) + P4·H3/2"`),
+  `terms[]` (`symbol`, `name`, `quantity`, `unit_load_n`, `lever`, `lever_m`, `moment_nm`,
+  `text`), dan `moment_nm`. Urutan `terms` = urutan `load_rows` (atau `objects`), jadi P1
+  adalah baris pertama.
+- `dimensions[]` (`symbol`, `value_m`): arti simbol H atau L **di persamaan itu saja**; nilai
+  H2′ bisa berbeda antarposisi. H1 = puncak pole dari dasar.
+- Jangan menghitung ulang total dari teks: engine membulatkan momen per suku.
 
 ### Tambahan d_st 7 untuk laporan New JIL
 Hanya design standard 7. Nilai komponen yang dihitung engine, dan beberapa nilai

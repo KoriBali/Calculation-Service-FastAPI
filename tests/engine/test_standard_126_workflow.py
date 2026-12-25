@@ -1,6 +1,6 @@
 """Stage 8 parity and integration tests for d_st 1, 2, and 6.
 
-Ported from python_calc ``tests/test_standard_126_workflow.py`` (commit 1023882).
+Ported from python_calc ``tests/test_standard_126_workflow.py`` (commit f247ef0).
 """
 
 import unittest

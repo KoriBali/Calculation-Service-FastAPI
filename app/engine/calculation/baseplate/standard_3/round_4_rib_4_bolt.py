@@ -1,6 +1,6 @@
 """d_st=3 Round Baseplate, 4 ribs and 4 bolts.
 
-Ported from python_calc ``calculation/baseplate/standard_3/round_4_rib_4_bolt.py`` (commit 1023882).
+Ported from python_calc ``calculation/baseplate/standard_3/round_4_rib_4_bolt.py`` (commit f247ef0).
 """
 
 from dataclasses import dataclass

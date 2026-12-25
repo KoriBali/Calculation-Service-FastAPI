@@ -17,6 +17,7 @@ import pytest
 
 from app.engine import PYTHON_CALC_COMMIT
 from app.engine.calculation.rounding import DecimalRoundingPolicy
+from tests.api.python_calc_equations import equation_differences
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "python_calc_v2"
 REQUESTS = json.loads((FIXTURES / "dst3_opening_requests.json").read_text())
@@ -56,6 +57,9 @@ _GOVERNING = ("governing_section_modulus_cm3", "governing_section_modulus_name")
 
 
 def leaf_paths(value, path: str = "") -> set[str]:
+    """Paths of every leaf. The equations block is one leaf."""
+    if path == "equations":
+        return {path}
     if isinstance(value, dict):
         return {p for key, item in value.items() for p in leaf_paths(item, f"{path}.{key}" if path else key)}
     return {path}
@@ -80,6 +84,9 @@ def compare(expected: dict, api: dict) -> Parity:
     for key, value in expected.items():
         if key == "status":
             p.same(key, _STATUS[value], api["status"], at)
+        elif key == "equations":
+            p.compared.add(key)
+            p.errors += [f"{item}{at}" for item in equation_differences(value, api["equations"])]
         elif key not in _NESTED:
             p.same(key, value, api.get(_RENAMED.get(key, key)), at)
     # The opening's own input and the pole values are at the top of the API item.

@@ -1,6 +1,6 @@
 """d_st=7 Square Foundation Caisson formula location.
 
-Ported from python_calc ``calculation/foundation_caisson/standard_7/square.py`` (commit 1023882).
+Ported from python_calc ``calculation/foundation_caisson/standard_7/square.py`` (commit f247ef0).
 """
 
 from app.engine.domain.foundation_caisson import FoundationCaissonType

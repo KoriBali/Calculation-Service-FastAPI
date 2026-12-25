@@ -9,7 +9,9 @@ Hitung **tiang, opening part, baseplate, dan Foundation Caisson** design standar
 Lighting Pole) dalam satu call. Isinya sama persis dengan memanggil
 `POST /api/pole/calculate`, `POST /api/opening-part/calculate`,
 `POST /api/baseplate/calculate`, dan `POST /api/foundation-caisson/calculate` satu per satu
-dengan `pole_request` yang sama. Stateless: tidak ada yang disimpan.
+dengan `pole_request` yang sama, kecuali simbol H di persamaan momen tiang: di sini tinggi
+opening ikut diberi nomor, supaya satu gambar berlaku untuk seluruh report. Stateless: tidak
+ada yang disimpan.
 
 ### Request
 - `pole_request`: body `POST /api/pole/calculate` design standard 3, **persis** seperti

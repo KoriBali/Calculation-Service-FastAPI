@@ -1,6 +1,6 @@
 """Integration tests for Arm-enabled standards 5, 7 and 9.
 
-Ported from python_calc ``tests/test_standard_arm_workflows.py`` (commit 1023882).
+Ported from python_calc ``tests/test_standard_arm_workflows.py`` (commit f247ef0).
 """
 
 import unittest

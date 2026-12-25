@@ -13,9 +13,7 @@ d_st 3 also carries every numeric value of the python_calc_V2 output layer
 (``application/output/standard_3.py``, commit b6ca120) with V2's own formula.
 Every number leaves this service final (the gateway does not round): the few
 values V2 leaves unrounded are rounded here with the design standard's rounding
-profile. Suspected V2 output bugs (e.g. ordinary_wind_moment_nm /
-wire_tension_moment_nm when a wire or arm is angled) are reported to
-python_calc, not fixed here; the engine x/y components are reported next to them.
+profile.
 
 Report layout (numbered slots of the legacy PDF, "・・・O.K" text) is not built
 here: that is the gateway report formatter's job.
@@ -92,14 +90,20 @@ def map_standard_3(
     wire_results,
     arm_parts: tuple[ArmPart, ...],
     arm_results,
+    pole_equations: list[dict],
+    arm_equations: list[dict],
 ) -> dict:
+    """``pole_equations`` has one entry per position and ``arm_equations`` one per arm, in order."""
     rounding = rounding_profile_for(standard.code)
     case_names = [case.name for case in standard.wind_case_policy.cases()]
     arms = [
-        _arm_3(standard, rounding, part, result, case_names)
-        for part, result in zip(arm_parts, arm_results, strict=True)
+        {**_arm_3(standard, rounding, part, result, case_names), "equations": equations}
+        for part, result, equations in zip(arm_parts, arm_results, arm_equations, strict=True)
     ]
-    evaluated_positions = [_evaluated_position(rounding, result) for result in positions]
+    evaluated_positions = [
+        {**_evaluated_position(rounding, result), "equations": equations}
+        for result, equations in zip(positions, pole_equations, strict=True)
+    ]
     return {
         "schema_version": SCHEMA_VERSION,
         "design_standard": {"code": int(standard.code), "name": standard.name},
@@ -219,6 +223,8 @@ def _arm_3(standard: DesignStandard, rounding, part: ArmPart, result, case_names
     object and of the arm per wind case, and limit_ratio."""
     mapped = _arm(standard, part, result)
     for item, engine_item in zip(mapped["objects"], result.object_results, strict=True):
+        # The lever of wind_moment_nm; horizontal_load_distance_m is that of fix_load_moment_nm.
+        item["wind_load_distance_m"] = engine_item.wind_load_distance_m
         item["wind_cases"] = [
             {
                 "code": name,
@@ -386,15 +392,10 @@ def _evaluated_position(rounding, result: Standard34CalculationResult) -> dict:
                     "wind_tension_moment_y_nm": (
                         wire_by_case[case.wind_case_name].total_wind_tension_moment_y_nm
                     ),
-                    # V2 Case 3 report slots 89 and 90 (93 and 94 before
-                    # b6ca120), with V2's formula. They hold only the wind moment
-                    # and the wire tension moment when every wire and arm is at
-                    # 0 degrees; the x/y parts above show the rest.
-                    "ordinary_wind_moment_nm": case.combined_wind_moment_x_nm,
-                    "wire_tension_moment_nm": rounding.apply(
-                        abs(case.combined_wind_moment_y_nm) - arm_fix_load_moment,
-                        CalculationValueType.MOMENT,
-                    ),
+                    # Case 3 report slots 89 and 90: the wind moment about x without
+                    # wire tension and arm fix load, and the wire tension moment about y.
+                    "ordinary_wind_moment_nm": case.ordinary_wind_moment_x_nm,
+                    "wire_tension_moment_nm": abs(case.wire_tension_moment_y_nm),
                     "combined_moment_x_nm": case.combined_wind_moment_x_nm,
                     "combined_moment_y_nm": case.combined_wind_moment_y_nm,
                     "combined_moment_nm": case.combined_wind_moment_nm,

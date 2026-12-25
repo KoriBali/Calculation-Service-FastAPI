@@ -27,7 +27,12 @@ def test_each_block_is_the_data_of_its_own_endpoint(client):
 
     data = calculate(client, URL, body)
 
-    assert data["pole"] == calculate(client, "/api/pole/calculate", body["pole_request"])
+    pole = calculate(client, "/api/pole/calculate", body["pole_request"])
+    # Only the symbols of the moment equations know the openings here.
+    for item in (data["pole"], pole):
+        for position in item["evaluated_positions"]:
+            position.pop("equations")
+    assert data["pole"] == pole
     assert data["opening_part"] == calculate(
         client,
         "/api/opening-part/calculate",

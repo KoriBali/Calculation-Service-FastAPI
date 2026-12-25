@@ -21,6 +21,7 @@ import pytest
 from app.engine import PYTHON_CALC_COMMIT
 from app.engine.calculation.rounding import CalculationValueType, rounding_profile_for
 from app.engine.domain.standards import DesignStandardCode
+from tests.api.python_calc_equations import equation_differences
 
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures" / "python_calc_v2"
 REQUESTS = json.loads((FIXTURES / "dst3_requests.json").read_text())
@@ -35,6 +36,12 @@ V2_NOT_CARRIED = {
     "arms[].material": "text; slot 19, the gateway sends it in the request",
     "arms[].totals.status_display": 'text "O.K"/"N.G"; checks[].status carries it',
     "evaluated_positions[].totals.status_display": 'text "O.K"/"N.G"; checks[].status carries it',
+    "arms[].objects[].unit_fix_load_n": "fix_load_n / quantity; equations terms carry it",
+    "arms[].objects[].unit_front_wind_load_n": "front_wind_load_n / quantity; equations terms carry it",
+    "arms[].objects[].unit_wind_load_n": "wind_load_n / quantity",
+    "evaluated_positions[].load_rows[].unit_fix_load_n": "fix_load_n / quantity",
+    "evaluated_positions[].load_rows[].unit_wind_load_n": "wind_load_n / quantity; equations terms carry it",
+    "evaluated_positions[].load_rows[].elevation_m": "input value; only used to order V2's rows",
 }
 
 ROUNDING = rounding_profile_for(DesignStandardCode.OLD_LIGHTING_POLE)
@@ -48,13 +55,13 @@ V2_ROUNDED_BY_CALC = {
     "arms[].totals.wind_load_n": lambda v: ROUNDING.apply(v, CalculationValueType.LOAD),
     "evaluated_positions[].totals.moment_due_to_arm_fix_load_nm":
         lambda v: ROUNDING.apply(v, CalculationValueType.MOMENT),
-    "evaluated_positions[].totals.wire_tension_moment_nm":
-        lambda v: ROUNDING.apply(v, CalculationValueType.MOMENT),
 }
 
 
 def leaf_paths(value, path: str = "") -> set[str]:
-    """Paths of every leaf, list indices written as []."""
+    """Paths of every leaf, list indices written as []. An equations block is one leaf."""
+    if path.endswith(".equations"):
+        return {path}
     if isinstance(value, dict):
         return {p for key, item in value.items() for p in leaf_paths(item, f"{path}.{key}" if path else key)}
     if isinstance(value, list):
@@ -73,6 +80,11 @@ class Parity:
             v2_value = V2_ROUNDED_BY_CALC[path](v2_value)
         if v2_value != api_value or isinstance(v2_value, bool) is not isinstance(api_value, bool):
             self.errors.append(f"{path}{where}: V2 {v2_value!r} != API {api_value!r}")
+
+
+    def same_equations(self, path: str, v2_value: dict, api_value: dict, where: str = "") -> None:
+        self.compared.add(path)
+        self.errors += [f"{path}{where}: {item}" for item in equation_differences(v2_value, api_value)]
 
 
 def by_code(cases: list[dict], code: str) -> dict:
@@ -127,7 +139,7 @@ def compare(v2: dict, data: dict) -> Parity:
         assert len(arm["objects"]) == len(api["objects"])
         for item, api_item in zip(arm["objects"], api["objects"]):
             at_item = f" ({arm['name']}/{item['name']})"
-            for key in ("index", "name", "object_type", "quantity", "fix_load_n", "wind_coefficient", "horizontal_load_distance_m"):
+            for key in ("index", "name", "object_type", "quantity", "fix_load_n", "wind_coefficient", "horizontal_load_distance_m", "wind_load_distance_m"):
                 p.same(f"arms[].objects[].{key}", item[key], api_item[key], at_item)
             api_case = by_code(api_item["wind_cases"], code)
             for key in ("projected_area_m2", "wind_load_n"):
@@ -142,6 +154,7 @@ def compare(v2: dict, data: dict) -> Parity:
         p.same("arms[].totals.moment_due_to_fix_load_nm", totals["moment_due_to_fix_load_nm"], api_totals["fix_load_moment_nm"], at)
         p.same("arms[].totals.moment_due_to_wind_load_nm", totals["moment_due_to_wind_load_nm"], api_totals["wind_moment_nm"], at)
         _check(p, "arms[].totals", totals, check, at)
+        p.same_equations("arms[].equations", arm["equations"], api["equations"], at)
 
     assert len(v2["evaluated_positions"]) == len(data["evaluated_positions"])
     for position, api in zip(v2["evaluated_positions"], data["evaluated_positions"]):
@@ -156,20 +169,17 @@ def compare(v2: dict, data: dict) -> Parity:
         for row in position["load_rows"]:
             kind = row["source_type"]
             at_row = f"{at[:-1]}, {kind} {row['name']})"
-            if kind == "ARM":
-                # V2 prints every arm's wind load on each ARM row (see docs
-                # temuan-output-dst3-python-calc-v2.md, T-2); the API row holds
-                # that arm's own wind load.
-                p.same("evaluated_positions[].load_rows[].source_type", kind, rows[(kind, row["name"])]["kind"], at_row)
-                p.same("evaluated_positions[].load_rows[].name", row["name"], rows[(kind, row["name"])]["name"], at_row)
-                p.same("evaluated_positions[].load_rows[].quantity", row["quantity"], rows[(kind, row["name"])]["quantity"], at_row)
-                p.same("evaluated_positions[].load_rows[].fix_load_n", row["fix_load_n"], rows[(kind, row["name"])]["fix_load_n"], at_row)
-                p.same("evaluated_positions[].load_rows[].wind_load_n", row["wind_load_n"], api_totals["arm_wind_load_n"], at_row)
-                continue
             api_row = rows[(kind, row["name"])]
             p.same("evaluated_positions[].load_rows[].source_type", kind, api_row["kind"], at_row)
             for key, value in row.items():
-                if key != "source_type":
+                path = f"evaluated_positions[].load_rows[].{key}"
+                if key == "source_type" or path in V2_NOT_CARRIED:
+                    continue
+                if kind == "ARM" and key == "wind_moment_nm":
+                    # The API keeps it null on ARM rows; the equation term carries it.
+                    terms = {term["name"]: term for term in api["equations"]["wind"]["terms"]}
+                    p.same(path, value, terms[row["name"]]["moment_nm"], at_row)
+                else:
                     p.same(f"evaluated_positions[].load_rows[].{key}", value, api_row[key], at_row)
 
         totals = position["totals"]
@@ -186,6 +196,7 @@ def compare(v2: dict, data: dict) -> Parity:
         ):
             p.same(f"evaluated_positions[].totals.{key}", totals[key], api_totals[api_key], at)
         _check(p, "evaluated_positions[].totals", totals, check, at, moment=False)
+        p.same_equations("evaluated_positions[].equations", position["equations"], api["equations"], at)
     return p
 
 

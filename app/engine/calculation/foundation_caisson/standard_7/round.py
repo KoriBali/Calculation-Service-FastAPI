@@ -1,6 +1,6 @@
 """d_st=7 Round Foundation Caisson formula location.
 
-Ported from python_calc ``calculation/foundation_caisson/standard_7/round.py`` (commit 1023882).
+Ported from python_calc ``calculation/foundation_caisson/standard_7/round.py`` (commit f247ef0).
 """
 
 from app.engine.domain.foundation_caisson import FoundationCaissonType

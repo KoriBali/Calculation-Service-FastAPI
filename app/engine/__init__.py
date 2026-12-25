@@ -2,4 +2,4 @@
 
 # The python_calc commit this copy is ported from. Change it with every port,
 # together with the default ref in tools/port_engine.sh.
-PYTHON_CALC_COMMIT = "1023882"
+PYTHON_CALC_COMMIT = "f247ef0"

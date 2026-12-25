@@ -1,6 +1,6 @@
 """d_st=3 Totsuresu Opening calculation.
 
-Ported from python_calc ``calculation/opening_part/standard_3/totsuresu.py`` (commit 1023882).
+Ported from python_calc ``calculation/opening_part/standard_3/totsuresu.py`` (commit f247ef0).
 """
 
 from typing import Any

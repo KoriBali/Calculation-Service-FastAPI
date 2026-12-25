@@ -1,6 +1,6 @@
 """Shared, readable calculation steps for d_st=3 Foundation Caisson.
 
-Ported from python_calc ``calculation/foundation_caisson/standard_3/base.py`` (commit 1023882).
+Ported from python_calc ``calculation/foundation_caisson/standard_3/base.py`` (commit f247ef0).
 """
 
 from abc import ABC, abstractmethod

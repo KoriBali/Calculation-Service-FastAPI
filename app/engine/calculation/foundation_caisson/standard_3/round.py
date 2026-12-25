@@ -1,6 +1,6 @@
 """d_st=3 Round Foundation Caisson calculation.
 
-Ported from python_calc ``calculation/foundation_caisson/standard_3/round.py`` (commit 1023882).
+Ported from python_calc ``calculation/foundation_caisson/standard_3/round.py`` (commit f247ef0).
 """
 
 from math import cos, pi, sin

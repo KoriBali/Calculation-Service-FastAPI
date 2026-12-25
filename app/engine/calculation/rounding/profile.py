@@ -1,6 +1,6 @@
 """Precision rules for calculated values, selected by design standard.
 
-Ported from python_calc ``calculation/rounding/profile.py`` (commit 1023882).
+Ported from python_calc ``calculation/rounding/profile.py`` (commit f247ef0).
 """
 
 from dataclasses import dataclass

@@ -1,6 +1,6 @@
 """Foundation Caisson policies selected explicitly by design standard.
 
-Ported from python_calc ``calculation/foundation_caisson/policies.py`` (commit 1023882).
+Ported from python_calc ``calculation/foundation_caisson/policies.py`` (commit f247ef0).
 """
 
 from typing import Any

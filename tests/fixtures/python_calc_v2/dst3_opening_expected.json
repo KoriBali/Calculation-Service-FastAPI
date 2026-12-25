@@ -1,5 +1,5 @@
 {
- "python_calc_v2_commit": "1023882",
+ "python_calc_v2_commit": "f247ef0",
  "generated_by": "tools/make_python_calc_v2_fixtures.py",
  "scenarios": {
   "case3_box_manual_check": [
@@ -61,6 +61,62 @@
      "section_modulus_zy2_cm3": 87.3,
      "governing_section_modulus_cm3": 70.59,
      "governing_section_modulus_name": "Zy1"
+    },
+    "equations": {
+     "dimensions_m": {
+      "H1": 10.1,
+      "H2": 10.0,
+      "H3": 0.1,
+      "H4": 6.0,
+      "H5": 0.45,
+      "H2′": 4.333
+     },
+     "wind": {
+      "text": "Mp2 = P1·H4 + P2·H1 + P3·(H2′ + H3) + P4·H3/2",
+      "terms": [
+       {
+        "symbol": "P1",
+        "name": "OHW-1",
+        "quantity": 1,
+        "unit_load_n": 128.4,
+        "lever": "H4",
+        "lever_m": 6.0,
+        "moment_nm": 770.4,
+        "text": "P1·H4"
+       },
+       {
+        "symbol": "P2",
+        "name": "Arm-1",
+        "quantity": 1,
+        "unit_load_n": 304.8,
+        "lever": "H1",
+        "lever_m": 10.1,
+        "moment_nm": 3078.5,
+        "text": "P2·H1"
+       },
+       {
+        "symbol": "P3",
+        "name": "Pole-1",
+        "quantity": 1,
+        "unit_load_n": 1937.3,
+        "lever": "(H2′ + H3)",
+        "lever_m": 4.433,
+        "moment_nm": 8588.1,
+        "text": "P3·(H2′ + H3)"
+       },
+       {
+        "symbol": "P4",
+        "name": "Pole-2",
+        "quantity": 1,
+        "unit_load_n": 27.9,
+        "lever": "H3/2",
+        "lever_m": 0.05,
+        "moment_nm": 1.4,
+        "text": "P4·H3/2"
+       }
+      ],
+      "moment_nm": 12438.4
+     }
     }
    }
   ],
@@ -105,6 +161,52 @@
      "section_modulus_y2_cm3": 46.66,
      "governing_section_modulus_cm3": 46.66,
      "governing_section_modulus_name": "Zy2"
+    },
+    "equations": {
+     "dimensions_m": {
+      "H1": 10.1,
+      "H2": 10.0,
+      "H3": 0.1,
+      "H4": 6.0,
+      "H5": 1.2,
+      "H2′": 4.998
+     },
+     "wind": {
+      "text": "Mp1′ = P1·(H4 − H5) + P2·(H1 − H5) + P3·(H2′ + H3 − H5)",
+      "terms": [
+       {
+        "symbol": "P1",
+        "name": "OHW-1",
+        "quantity": 1,
+        "unit_load_n": 128.4,
+        "lever": "(H4 − H5)",
+        "lever_m": 4.8,
+        "moment_nm": 616.3,
+        "text": "P1·(H4 − H5)"
+       },
+       {
+        "symbol": "P2",
+        "name": "Arm-1",
+        "quantity": 1,
+        "unit_load_n": 304.8,
+        "lever": "(H1 − H5)",
+        "lever_m": 8.9,
+        "moment_nm": 2712.7,
+        "text": "P2·(H1 − H5)"
+       },
+       {
+        "symbol": "P3",
+        "name": "Pole-1",
+        "quantity": 1,
+        "unit_load_n": 1649.0,
+        "lever": "(H2′ + H3 − H5)",
+        "lever_m": 3.898,
+        "moment_nm": 6427.8,
+        "text": "P3·(H2′ + H3 − H5)"
+       }
+      ],
+      "moment_nm": 9756.8
+     }
     }
    }
   ],
@@ -167,6 +269,53 @@
      "section_modulus_zy2_cm3": 75.2,
      "governing_section_modulus_cm3": 59.86,
      "governing_section_modulus_name": "Zy1"
+    },
+    "equations": {
+     "dimensions_m": {
+      "H1": 10.1,
+      "H2": 10.0,
+      "H3": 0.1,
+      "H4": 6.0,
+      "H5": 2.0,
+      "H6": 0.3,
+      "H2′": 5.477
+     },
+     "wind": {
+      "text": "Mp1′ = P1·(H4 − H5) + P2·(H1 − H5) + P3·(H2′ + H3 − H5)",
+      "terms": [
+       {
+        "symbol": "P1",
+        "name": "OHW-1",
+        "quantity": 1,
+        "unit_load_n": 128.4,
+        "lever": "(H4 − H5)",
+        "lever_m": 4.0,
+        "moment_nm": 513.6,
+        "text": "P1·(H4 − H5)"
+       },
+       {
+        "symbol": "P2",
+        "name": "Arm-1",
+        "quantity": 1,
+        "unit_load_n": 304.8,
+        "lever": "(H1 − H5)",
+        "lever_m": 8.1,
+        "moment_nm": 2468.9,
+        "text": "P2·(H1 − H5)"
+       },
+       {
+        "symbol": "P3",
+        "name": "Pole-1",
+        "quantity": 1,
+        "unit_load_n": 1450.6,
+        "lever": "(H2′ + H3 − H5)",
+        "lever_m": 3.577,
+        "moment_nm": 5188.8,
+        "text": "P3·(H2′ + H3 − H5)"
+       }
+      ],
+      "moment_nm": 8171.3
+     }
     }
    },
    {
@@ -209,6 +358,63 @@
      "section_modulus_y2_cm3": 61.52,
      "governing_section_modulus_cm3": 61.52,
      "governing_section_modulus_name": "Zy2"
+    },
+    "equations": {
+     "dimensions_m": {
+      "H1": 10.1,
+      "H2": 10.0,
+      "H3": 0.1,
+      "H4": 6.0,
+      "H5": 2.0,
+      "H6": 0.3,
+      "H2′": 4.333
+     },
+     "wind": {
+      "text": "Mp2 = P1·H4 + P2·H1 + P3·(H2′ + H3) + P4·H3/2",
+      "terms": [
+       {
+        "symbol": "P1",
+        "name": "OHW-1",
+        "quantity": 1,
+        "unit_load_n": 128.4,
+        "lever": "H4",
+        "lever_m": 6.0,
+        "moment_nm": 770.4,
+        "text": "P1·H4"
+       },
+       {
+        "symbol": "P2",
+        "name": "Arm-1",
+        "quantity": 1,
+        "unit_load_n": 304.8,
+        "lever": "H1",
+        "lever_m": 10.1,
+        "moment_nm": 3078.5,
+        "text": "P2·H1"
+       },
+       {
+        "symbol": "P3",
+        "name": "Pole-1",
+        "quantity": 1,
+        "unit_load_n": 1937.3,
+        "lever": "(H2′ + H3)",
+        "lever_m": 4.433,
+        "moment_nm": 8588.1,
+        "text": "P3·(H2′ + H3)"
+       },
+       {
+        "symbol": "P4",
+        "name": "Pole-2",
+        "quantity": 1,
+        "unit_load_n": 27.9,
+        "lever": "H3/2",
+        "lever_m": 0.05,
+        "moment_nm": 1.4,
+        "text": "P4·H3/2"
+       }
+      ],
+      "moment_nm": 12438.4
+     }
     }
    }
   ],
@@ -271,6 +477,64 @@
      "section_modulus_zy2_cm3": 87.3,
      "governing_section_modulus_cm3": 70.59,
      "governing_section_modulus_name": "Zy1"
+    },
+    "equations": {
+     "dimensions_m": {
+      "H1": 10.1,
+      "H2": 10.0,
+      "H3": 0.1,
+      "H4": 6.0,
+      "H5": 0.45,
+      "H6": 1.2,
+      "H7": 5.0,
+      "H2′": 4.333
+     },
+     "wind": {
+      "text": "Mp2 = P1·H4 + P2·H1 + P3·(H2′ + H3) + P4·H3/2",
+      "terms": [
+       {
+        "symbol": "P1",
+        "name": "OHW-1",
+        "quantity": 1,
+        "unit_load_n": 128.4,
+        "lever": "H4",
+        "lever_m": 6.0,
+        "moment_nm": 770.4,
+        "text": "P1·H4"
+       },
+       {
+        "symbol": "P2",
+        "name": "Arm-1",
+        "quantity": 1,
+        "unit_load_n": 304.8,
+        "lever": "H1",
+        "lever_m": 10.1,
+        "moment_nm": 3078.5,
+        "text": "P2·H1"
+       },
+       {
+        "symbol": "P3",
+        "name": "Pole-1",
+        "quantity": 1,
+        "unit_load_n": 1937.3,
+        "lever": "(H2′ + H3)",
+        "lever_m": 4.433,
+        "moment_nm": 8588.1,
+        "text": "P3·(H2′ + H3)"
+       },
+       {
+        "symbol": "P4",
+        "name": "Pole-2",
+        "quantity": 1,
+        "unit_load_n": 27.9,
+        "lever": "H3/2",
+        "lever_m": 0.05,
+        "moment_nm": 1.4,
+        "text": "P4·H3/2"
+       }
+      ],
+      "moment_nm": 12438.4
+     }
     }
    },
    {
@@ -313,6 +577,54 @@
      "section_modulus_y2_cm3": 46.66,
      "governing_section_modulus_cm3": 46.66,
      "governing_section_modulus_name": "Zy2"
+    },
+    "equations": {
+     "dimensions_m": {
+      "H1": 10.1,
+      "H2": 10.0,
+      "H3": 0.1,
+      "H4": 6.0,
+      "H5": 0.45,
+      "H6": 1.2,
+      "H7": 5.0,
+      "H2′": 4.998
+     },
+     "wind": {
+      "text": "Mp1′ = P1·(H4 − H6) + P2·(H1 − H6) + P3·(H2′ + H3 − H6)",
+      "terms": [
+       {
+        "symbol": "P1",
+        "name": "OHW-1",
+        "quantity": 1,
+        "unit_load_n": 128.4,
+        "lever": "(H4 − H6)",
+        "lever_m": 4.8,
+        "moment_nm": 616.3,
+        "text": "P1·(H4 − H6)"
+       },
+       {
+        "symbol": "P2",
+        "name": "Arm-1",
+        "quantity": 1,
+        "unit_load_n": 304.8,
+        "lever": "(H1 − H6)",
+        "lever_m": 8.9,
+        "moment_nm": 2712.7,
+        "text": "P2·(H1 − H6)"
+       },
+       {
+        "symbol": "P3",
+        "name": "Pole-1",
+        "quantity": 1,
+        "unit_load_n": 1649.0,
+        "lever": "(H2′ + H3 − H6)",
+        "lever_m": 3.898,
+        "moment_nm": 6427.8,
+        "text": "P3·(H2′ + H3 − H6)"
+       }
+      ],
+      "moment_nm": 9756.8
+     }
     }
    }
   ],
@@ -375,6 +687,62 @@
      "section_modulus_zy2_cm3": 87.3,
      "governing_section_modulus_cm3": 70.59,
      "governing_section_modulus_name": "Zy1"
+    },
+    "equations": {
+     "dimensions_m": {
+      "H1": 10.1,
+      "H2": 10.0,
+      "H3": 0.1,
+      "H4": 6.0,
+      "H5": 0.45,
+      "H2′": 4.333
+     },
+     "wind": {
+      "text": "Mp2 = P1·H4 + P2·H1 + P3·(H2′ + H3) + P4·H3/2",
+      "terms": [
+       {
+        "symbol": "P1",
+        "name": "OHW-1",
+        "quantity": 1,
+        "unit_load_n": 128.4,
+        "lever": "H4",
+        "lever_m": 6.0,
+        "moment_nm": 770.4,
+        "text": "P1·H4"
+       },
+       {
+        "symbol": "P2",
+        "name": "Arm-1",
+        "quantity": 1,
+        "unit_load_n": 304.8,
+        "lever": "H1",
+        "lever_m": 10.1,
+        "moment_nm": 3078.5,
+        "text": "P2·H1"
+       },
+       {
+        "symbol": "P3",
+        "name": "Pole-1",
+        "quantity": 1,
+        "unit_load_n": 1937.3,
+        "lever": "(H2′ + H3)",
+        "lever_m": 4.433,
+        "moment_nm": 8588.1,
+        "text": "P3·(H2′ + H3)"
+       },
+       {
+        "symbol": "P4",
+        "name": "Pole-2",
+        "quantity": 1,
+        "unit_load_n": 27.9,
+        "lever": "H3/2",
+        "lever_m": 0.05,
+        "moment_nm": 1.4,
+        "text": "P4·H3/2"
+       }
+      ],
+      "moment_nm": 12438.4
+     }
     }
    },
    {
@@ -433,6 +801,62 @@
      "section_modulus_zy2_cm3": 94.3,
      "governing_section_modulus_cm3": 83.63,
      "governing_section_modulus_name": "Zy1"
+    },
+    "equations": {
+     "dimensions_m": {
+      "H1": 10.1,
+      "H2": 10.0,
+      "H3": 0.1,
+      "H4": 6.0,
+      "H5": 0.45,
+      "H2′": 4.333
+     },
+     "wind": {
+      "text": "Mp2 = P1·H4 + P2·H1 + P3·(H2′ + H3) + P4·H3/2",
+      "terms": [
+       {
+        "symbol": "P1",
+        "name": "OHW-1",
+        "quantity": 1,
+        "unit_load_n": 128.4,
+        "lever": "H4",
+        "lever_m": 6.0,
+        "moment_nm": 770.4,
+        "text": "P1·H4"
+       },
+       {
+        "symbol": "P2",
+        "name": "Arm-1",
+        "quantity": 1,
+        "unit_load_n": 304.8,
+        "lever": "H1",
+        "lever_m": 10.1,
+        "moment_nm": 3078.5,
+        "text": "P2·H1"
+       },
+       {
+        "symbol": "P3",
+        "name": "Pole-1",
+        "quantity": 1,
+        "unit_load_n": 1937.3,
+        "lever": "(H2′ + H3)",
+        "lever_m": 4.433,
+        "moment_nm": 8588.1,
+        "text": "P3·(H2′ + H3)"
+       },
+       {
+        "symbol": "P4",
+        "name": "Pole-2",
+        "quantity": 1,
+        "unit_load_n": 27.9,
+        "lever": "H3/2",
+        "lever_m": 0.05,
+        "moment_nm": 1.4,
+        "text": "P4·H3/2"
+       }
+      ],
+      "moment_nm": 12438.4
+     }
     }
    }
   ],
@@ -493,6 +917,52 @@
      "section_modulus_zy2_cm3": 84.04,
      "governing_section_modulus_cm3": 74.72,
      "governing_section_modulus_name": "Zy1"
+    },
+    "equations": {
+     "dimensions_m": {
+      "H1": 10.1,
+      "H2": 10.0,
+      "H3": 0.1,
+      "H4": 6.0,
+      "H5": 1.2,
+      "H2′": 4.998
+     },
+     "wind": {
+      "text": "Mp1′ = P1·(H4 − H5) + P2·(H1 − H5) + P3·(H2′ + H3 − H5)",
+      "terms": [
+       {
+        "symbol": "P1",
+        "name": "OHW-1",
+        "quantity": 1,
+        "unit_load_n": 128.4,
+        "lever": "(H4 − H5)",
+        "lever_m": 4.8,
+        "moment_nm": 616.3,
+        "text": "P1·(H4 − H5)"
+       },
+       {
+        "symbol": "P2",
+        "name": "Arm-1",
+        "quantity": 1,
+        "unit_load_n": 304.8,
+        "lever": "(H1 − H5)",
+        "lever_m": 8.9,
+        "moment_nm": 2712.7,
+        "text": "P2·(H1 − H5)"
+       },
+       {
+        "symbol": "P3",
+        "name": "Pole-1",
+        "quantity": 1,
+        "unit_load_n": 1649.0,
+        "lever": "(H2′ + H3 − H5)",
+        "lever_m": 3.898,
+        "moment_nm": 6427.8,
+        "text": "P3·(H2′ + H3 − H5)"
+       }
+      ],
+      "moment_nm": 9756.8
+     }
     }
    }
   ]
