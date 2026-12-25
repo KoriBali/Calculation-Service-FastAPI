@@ -2,7 +2,9 @@
 
 Each part is the ``data`` of its own endpoint, built by that endpoint's own
 service from the same pole request, so it is identical to calling those
-endpoints one by one. This feature is the only one that imports other
+endpoints one by one. One difference: the pole's moment equations also have the
+opening heights among their H symbols, so one schematic fits the whole report.
+This feature is the only one that imports other
 features; no feature imports it.
 """
 
@@ -23,7 +25,9 @@ NG = "NG"
 
 def calculate_structure(request: StructureRequest) -> dict:
     pole_request = request.pole_request
-    pole = calculate_pole(pole_request)
+    pole = calculate_pole(
+        pole_request, opening_heights_m=tuple(item.evaluation_height_m for item in request.opening_parts)
+    )
     opening_part = None
     if request.opening_parts:
         opening_part = calculate_opening_parts(

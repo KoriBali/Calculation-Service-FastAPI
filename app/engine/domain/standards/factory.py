@@ -1,6 +1,6 @@
 """Factory for complete, explicit design-standard configurations.
 
-Ported from python_calc ``domain/standards/factory.py`` (commit 1023882).
+Ported from python_calc ``domain/standards/factory.py`` (commit f247ef0).
 """
 
 from app.engine.calculation.baseplate import baseplate_policy_for

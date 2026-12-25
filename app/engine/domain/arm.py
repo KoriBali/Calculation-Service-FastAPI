@@ -1,6 +1,6 @@
 """Domain objects for horizontal arms and equipment mounted on them.
 
-Ported from python_calc ``domain/arm.py`` (commit 1023882).
+Ported from python_calc ``domain/arm.py`` (commit f247ef0).
 """
 
 from dataclasses import dataclass

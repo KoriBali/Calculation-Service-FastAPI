@@ -1,6 +1,6 @@
 """d_st=3 Strongbase calculation extension point.
 
-Ported from python_calc ``calculation/baseplate/standard_3/strongbase.py`` (commit 1023882).
+Ported from python_calc ``calculation/baseplate/standard_3/strongbase.py`` (commit f247ef0).
 """
 
 from typing import Any

@@ -1,6 +1,6 @@
 """d_st=3 Square Foundation Caisson calculation.
 
-Ported from python_calc ``calculation/foundation_caisson/standard_3/square.py`` (commit 1023882).
+Ported from python_calc ``calculation/foundation_caisson/standard_3/square.py`` (commit f247ef0).
 """
 
 from math import tan

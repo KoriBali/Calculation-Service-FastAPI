@@ -1,6 +1,6 @@
 """Immutable aggregate of policies for one design standard.
 
-Ported from python_calc ``domain/standards/design_standard.py`` (commit 1023882).
+Ported from python_calc ``domain/standards/design_standard.py`` (commit f247ef0).
 """
 
 from dataclasses import dataclass

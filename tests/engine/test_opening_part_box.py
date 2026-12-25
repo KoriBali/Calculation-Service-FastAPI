@@ -1,6 +1,6 @@
 """Regression tests for the VBA d_st=3 Box Type Opening Part method.
 
-Ported from python_calc ``tests/test_opening_part_box.py`` (commit 1023882).
+Ported from python_calc ``tests/test_opening_part_box.py`` (commit f247ef0).
 """
 
 import unittest

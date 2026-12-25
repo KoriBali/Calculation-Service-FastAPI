@@ -4,6 +4,7 @@ from app.engine.domain.opening_part import BoxTypeOpeningPart, RTypeOpeningPart,
 from app.opening_part.mappers import map_opening_parts
 from app.opening_part.schemas import OpeningPartRequest
 from app.shared.errors import CalculationInputError
+from app.shared.moment_equations import pole_moment_equations
 from app.shared.pole_inputs import PoleEngineInputs, pole_engine_inputs
 
 
@@ -19,7 +20,25 @@ def calculate_opening_parts(request: OpeningPartRequest) -> dict:
         bundle = _workflow(inputs, openings).calculate_with_opening_parts(pole.evaluated_positions_m)
     except ValueError as error:
         raise _located(inputs, openings, pole.evaluated_positions_m, error) from error
-    return map_opening_parts(standard=inputs.standard, request=request, bundle=bundle)
+    positions = bundle.evaluated_position_results
+    equations = pole_moment_equations(
+        standard=inputs.standard,
+        poles=inputs.poles,
+        direct_objects=inputs.direct_objects,
+        wires=inputs.wires,
+        arm_parts=inputs.arm_parts,
+        base_elevation_m=pole.base_elevation_m,
+        positions=positions,
+        opening_heights_m=[item.evaluation_height_m for item in request.opening_parts],
+    )
+    return map_opening_parts(
+        standard=inputs.standard,
+        request=request,
+        bundle=bundle,
+        equations_by_height={
+            position.evaluated_position_m: item for position, item in zip(positions, equations, strict=True)
+        },
+    )
 
 
 def _workflow(inputs: PoleEngineInputs, openings: tuple) -> Standard34CalculationWorkflow:

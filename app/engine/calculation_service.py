@@ -1,6 +1,6 @@
 """Application service coordinating a complete structural calculation.
 
-Ported from python_calc ``application/calculation_service.py`` (commit 1023882).
+Ported from python_calc ``application/calculation_service.py`` (commit f247ef0).
 """
 
 from collections.abc import Iterable

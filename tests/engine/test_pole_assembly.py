@@ -1,6 +1,6 @@
 """Tests for assembled pole geometry at evaluated positions.
 
-Ported from python_calc ``tests/test_pole_assembly.py`` (commit 1023882).
+Ported from python_calc ``tests/test_pole_assembly.py`` (commit f247ef0).
 """
 
 import unittest

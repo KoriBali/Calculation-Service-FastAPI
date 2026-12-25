@@ -1,6 +1,6 @@
 """Confirmed seismic methods selected by design standard.
 
-Ported from python_calc ``calculation/seismic/seismic_policies.py`` (commit 1023882).
+Ported from python_calc ``calculation/seismic/seismic_policies.py`` (commit f247ef0).
 """
 
 from dataclasses import dataclass

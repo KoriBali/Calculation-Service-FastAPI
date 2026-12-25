@@ -1,6 +1,6 @@
 """Geometry and ordering of assembled pole segments.
 
-Ported from python_calc ``calculation/pole_assembly.py`` (commit 1023882).
+Ported from python_calc ``calculation/pole_assembly.py`` (commit f247ef0).
 """
 
 from collections.abc import Iterable

@@ -1,6 +1,6 @@
 """Tests for confirmed wind and seismic condition rules.
 
-Ported from python_calc ``tests/test_conditions.py`` (commit 1023882).
+Ported from python_calc ``tests/test_conditions.py`` (commit f247ef0).
 """
 
 import unittest

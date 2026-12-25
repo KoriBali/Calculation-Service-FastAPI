@@ -1,6 +1,6 @@
 """Regression tests for the confirmed d_st=3 Smart Opening formula.
 
-Ported from python_calc ``tests/test_opening_part_smart.py`` (commit 1023882).
+Ported from python_calc ``tests/test_opening_part_smart.py`` (commit f247ef0).
 """
 
 import unittest

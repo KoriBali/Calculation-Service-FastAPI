@@ -1,6 +1,6 @@
 """Tests for design-standard rounding policies.
 
-Ported from python_calc ``tests/test_rounding_policies.py`` (commit 1023882).
+Ported from python_calc ``tests/test_rounding_policies.py`` (commit f247ef0).
 """
 
 import unittest

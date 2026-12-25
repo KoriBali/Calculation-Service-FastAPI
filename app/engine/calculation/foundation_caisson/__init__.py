@@ -1,6 +1,6 @@
 """Public Foundation Caisson calculation contracts.
 
-Ported from python_calc ``calculation/foundation_caisson/__init__.py`` (commit 1023882).
+Ported from python_calc ``calculation/foundation_caisson/__init__.py`` (commit f247ef0).
 """
 
 from app.engine.domain.foundation_caisson import (

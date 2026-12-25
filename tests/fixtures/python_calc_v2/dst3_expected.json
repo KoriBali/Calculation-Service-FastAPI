@@ -1,5 +1,5 @@
 {
- "python_calc_v2_commit": "1023882",
+ "python_calc_v2_commit": "f247ef0",
  "generated_by": "tools/make_python_calc_v2_fixtures.py",
  "scenarios": {
   "case3": {
@@ -68,6 +68,10 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 17.0,
        "horizontal_load_distance_m": 0.09,
+       "wind_load_distance_m": 0.09,
+       "unit_fix_load_n": 9.4,
+       "unit_front_wind_load_n": 17.0,
+       "unit_wind_load_n": 17.0,
        "moment_due_to_fix_load_nm": 0.8,
        "moment_due_to_wind_load_nm": 1.5
       },
@@ -81,6 +85,10 @@
        "wind_coefficient": 1.0,
        "wind_load_n": 287.8,
        "horizontal_load_distance_m": 0.18,
+       "wind_load_distance_m": 0.18,
+       "unit_fix_load_n": 137.3,
+       "unit_front_wind_load_n": 287.8,
+       "unit_wind_load_n": 287.8,
        "moment_due_to_fix_load_nm": 24.7,
        "moment_due_to_wind_load_nm": 51.8
       }
@@ -97,6 +105,63 @@
       "limit_ratio": 1.0,
       "status_code": "OK",
       "status_display": "O.K"
+     },
+     "equations": {
+      "dimensions_m": {
+       "L1": 0.18
+      },
+      "fix_load": {
+       "text": "Mw1 = W1·L1/2 + W2·L1",
+       "terms": [
+        {
+         "symbol": "W1",
+         "name": "Arm-1",
+         "quantity": 1,
+         "unit_load_n": 9.4,
+         "lever": "L1/2",
+         "lever_m": 0.09,
+         "moment_nm": 0.8,
+         "text": "W1·L1/2"
+        },
+        {
+         "symbol": "W2",
+         "name": "AO-11",
+         "quantity": 1,
+         "unit_load_n": 137.3,
+         "lever": "L1",
+         "lever_m": 0.18,
+         "moment_nm": 24.7,
+         "text": "W2·L1"
+        }
+       ],
+       "moment_nm": 25.5
+      },
+      "wind": {
+       "text": "Mp1 = P1·L1/2 + P2·L1",
+       "terms": [
+        {
+         "symbol": "P1",
+         "name": "Arm-1",
+         "quantity": 1,
+         "unit_load_n": 17.0,
+         "lever": "L1/2",
+         "lever_m": 0.09,
+         "moment_nm": 1.5,
+         "text": "P1·L1/2"
+        },
+        {
+         "symbol": "P2",
+         "name": "AO-11",
+         "quantity": 1,
+         "unit_load_n": 287.8,
+         "lever": "L1",
+         "lever_m": 0.18,
+         "moment_nm": 51.8,
+         "text": "P2·L1"
+        }
+       ],
+       "moment_nm": 53.3
+      }
      }
     }
    ],
@@ -112,23 +177,34 @@
      "section_modulus_cm3": 89.81,
      "load_rows": [
       {
-       "source_type": "ARM",
-       "name": "Arm-1",
-       "quantity": 1,
-       "fix_load_n": 146.7,
-       "wind_load_n": 304.8
-      },
-      {
        "source_type": "OVERHEAD_WIRE",
+       "elevation_m": 6.0,
+       "load_center_height_m": 6.0,
+       "wind_moment_nm": 770.4,
        "name": "OHW-1",
        "quantity": 1,
        "fix_load_n": 9.3,
        "projected_area_m2": 0.058,
        "wind_coefficient": 1.0,
-       "wind_load_n": 128.4
+       "wind_load_n": 128.4,
+       "unit_wind_load_n": 128.4,
+       "unit_fix_load_n": 9.3
+      },
+      {
+       "source_type": "ARM",
+       "name": "Arm-1",
+       "quantity": 1,
+       "fix_load_n": 146.7,
+       "wind_load_n": 304.8,
+       "wind_moment_nm": 3078.5,
+       "elevation_m": 10.1,
+       "load_center_height_m": 10.1,
+       "unit_wind_load_n": 304.8,
+       "unit_fix_load_n": 146.7
       },
       {
        "source_type": "POLE",
+       "elevation_m": 10.1,
        "name": "Pole-1",
        "quantity": 1,
        "fix_load_n": 1170.9,
@@ -136,10 +212,13 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 1937.3,
        "load_center_height_m": 4.433,
-       "wind_moment_nm": 8588.1
+       "wind_moment_nm": 8588.1,
+       "unit_wind_load_n": 1937.3,
+       "unit_fix_load_n": 1170.9
       },
       {
        "source_type": "POLE",
+       "elevation_m": 0.1,
        "name": "Pole-2",
        "quantity": 1,
        "fix_load_n": 16.5,
@@ -147,9 +226,66 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 27.9,
        "load_center_height_m": 0.05,
-       "wind_moment_nm": 1.4
+       "wind_moment_nm": 1.4,
+       "unit_wind_load_n": 27.9,
+       "unit_fix_load_n": 16.5
       }
      ],
+     "equations": {
+      "dimensions_m": {
+       "H1": 10.1,
+       "H2": 10.0,
+       "H3": 0.1,
+       "H4": 6.0,
+       "H2′": 4.333
+      },
+      "wind": {
+       "text": "Mp2 = P1·H4 + P2·H1 + P3·(H2′ + H3) + P4·H3/2",
+       "terms": [
+        {
+         "symbol": "P1",
+         "name": "OHW-1",
+         "quantity": 1,
+         "unit_load_n": 128.4,
+         "lever": "H4",
+         "lever_m": 6.0,
+         "moment_nm": 770.4,
+         "text": "P1·H4"
+        },
+        {
+         "symbol": "P2",
+         "name": "Arm-1",
+         "quantity": 1,
+         "unit_load_n": 304.8,
+         "lever": "H1",
+         "lever_m": 10.1,
+         "moment_nm": 3078.5,
+         "text": "P2·H1"
+        },
+        {
+         "symbol": "P3",
+         "name": "Pole-1",
+         "quantity": 1,
+         "unit_load_n": 1937.3,
+         "lever": "(H2′ + H3)",
+         "lever_m": 4.433,
+         "moment_nm": 8588.1,
+         "text": "P3·(H2′ + H3)"
+        },
+        {
+         "symbol": "P4",
+         "name": "Pole-2",
+         "quantity": 1,
+         "unit_load_n": 27.9,
+         "lever": "H3/2",
+         "lever_m": 0.05,
+         "moment_nm": 1.4,
+         "text": "P4·H3/2"
+        }
+       ],
+       "moment_nm": 12438.4
+      }
+     },
      "totals": {
       "vertical_fix_load_n": 1343.4,
       "ordinary_wind_load_n": 2398.4,
@@ -236,6 +372,10 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 17.0,
        "horizontal_load_distance_m": 0.09,
+       "wind_load_distance_m": 0.09,
+       "unit_fix_load_n": 9.4,
+       "unit_front_wind_load_n": 17.0,
+       "unit_wind_load_n": 17.0,
        "moment_due_to_fix_load_nm": 0.8,
        "moment_due_to_wind_load_nm": 1.5
       },
@@ -249,6 +389,10 @@
        "wind_coefficient": 1.0,
        "wind_load_n": 287.8,
        "horizontal_load_distance_m": 0.18,
+       "wind_load_distance_m": 0.18,
+       "unit_fix_load_n": 137.3,
+       "unit_front_wind_load_n": 287.8,
+       "unit_wind_load_n": 287.8,
        "moment_due_to_fix_load_nm": 24.7,
        "moment_due_to_wind_load_nm": 51.8
       }
@@ -265,6 +409,63 @@
       "limit_ratio": 1.0,
       "status_code": "OK",
       "status_display": "O.K"
+     },
+     "equations": {
+      "dimensions_m": {
+       "L1": 0.18
+      },
+      "fix_load": {
+       "text": "Mw1 = W1·L1/2 + W2·L1",
+       "terms": [
+        {
+         "symbol": "W1",
+         "name": "Arm-1",
+         "quantity": 1,
+         "unit_load_n": 9.4,
+         "lever": "L1/2",
+         "lever_m": 0.09,
+         "moment_nm": 0.8,
+         "text": "W1·L1/2"
+        },
+        {
+         "symbol": "W2",
+         "name": "AO-11",
+         "quantity": 1,
+         "unit_load_n": 137.3,
+         "lever": "L1",
+         "lever_m": 0.18,
+         "moment_nm": 24.7,
+         "text": "W2·L1"
+        }
+       ],
+       "moment_nm": 25.5
+      },
+      "wind": {
+       "text": "Mp1 = P1·L1/2 + P2·L1",
+       "terms": [
+        {
+         "symbol": "P1",
+         "name": "Arm-1",
+         "quantity": 1,
+         "unit_load_n": 17.0,
+         "lever": "L1/2",
+         "lever_m": 0.09,
+         "moment_nm": 1.5,
+         "text": "P1·L1/2"
+        },
+        {
+         "symbol": "P2",
+         "name": "AO-11",
+         "quantity": 1,
+         "unit_load_n": 287.8,
+         "lever": "L1",
+         "lever_m": 0.18,
+         "moment_nm": 51.8,
+         "text": "P2·L1"
+        }
+       ],
+       "moment_nm": 53.3
+      }
      }
     }
    ],
@@ -280,23 +481,34 @@
      "section_modulus_cm3": 89.81,
      "load_rows": [
       {
-       "source_type": "ARM",
-       "name": "Arm-1",
-       "quantity": 1,
-       "fix_load_n": 146.7,
-       "wind_load_n": 304.8
-      },
-      {
        "source_type": "OVERHEAD_WIRE",
+       "elevation_m": 6.0,
+       "load_center_height_m": 6.0,
+       "wind_moment_nm": 544.8,
        "name": "OHW-1",
        "quantity": 1,
        "fix_load_n": 9.3,
        "projected_area_m2": 0.041,
        "wind_coefficient": 1.0,
-       "wind_load_n": 90.8
+       "wind_load_n": 90.8,
+       "unit_wind_load_n": 90.8,
+       "unit_fix_load_n": 9.3
+      },
+      {
+       "source_type": "ARM",
+       "name": "Arm-1",
+       "quantity": 1,
+       "fix_load_n": 146.7,
+       "wind_load_n": 304.8,
+       "wind_moment_nm": 3078.5,
+       "elevation_m": 10.1,
+       "load_center_height_m": 10.1,
+       "unit_wind_load_n": 304.8,
+       "unit_fix_load_n": 146.7
       },
       {
        "source_type": "POLE",
+       "elevation_m": 10.1,
        "name": "Pole-1",
        "quantity": 1,
        "fix_load_n": 1170.9,
@@ -304,10 +516,13 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 1937.3,
        "load_center_height_m": 4.433,
-       "wind_moment_nm": 8588.1
+       "wind_moment_nm": 8588.1,
+       "unit_wind_load_n": 1937.3,
+       "unit_fix_load_n": 1170.9
       },
       {
        "source_type": "POLE",
+       "elevation_m": 0.1,
        "name": "Pole-2",
        "quantity": 1,
        "fix_load_n": 16.5,
@@ -315,16 +530,73 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 27.9,
        "load_center_height_m": 0.05,
-       "wind_moment_nm": 1.4
+       "wind_moment_nm": 1.4,
+       "unit_wind_load_n": 27.9,
+       "unit_fix_load_n": 16.5
       }
      ],
+     "equations": {
+      "dimensions_m": {
+       "H1": 10.1,
+       "H2": 10.0,
+       "H3": 0.1,
+       "H4": 6.0,
+       "H2′": 4.333
+      },
+      "wind": {
+       "text": "Mp2 = P1·H4 + P2·H1 + P3·(H2′ + H3) + P4·H3/2",
+       "terms": [
+        {
+         "symbol": "P1",
+         "name": "OHW-1",
+         "quantity": 1,
+         "unit_load_n": 90.8,
+         "lever": "H4",
+         "lever_m": 6.0,
+         "moment_nm": 544.8,
+         "text": "P1·H4"
+        },
+        {
+         "symbol": "P2",
+         "name": "Arm-1",
+         "quantity": 1,
+         "unit_load_n": 304.8,
+         "lever": "H1",
+         "lever_m": 10.1,
+         "moment_nm": 3078.5,
+         "text": "P2·H1"
+        },
+        {
+         "symbol": "P3",
+         "name": "Pole-1",
+         "quantity": 1,
+         "unit_load_n": 1937.3,
+         "lever": "(H2′ + H3)",
+         "lever_m": 4.433,
+         "moment_nm": 8588.1,
+         "text": "P3·(H2′ + H3)"
+        },
+        {
+         "symbol": "P4",
+         "name": "Pole-2",
+         "quantity": 1,
+         "unit_load_n": 27.9,
+         "lever": "H3/2",
+         "lever_m": 0.05,
+         "moment_nm": 1.4,
+         "text": "P4·H3/2"
+        }
+       ],
+       "moment_nm": 12212.8
+      }
+     },
      "totals": {
       "vertical_fix_load_n": 1343.4,
       "ordinary_wind_load_n": 2360.8,
       "wire_wind_tension_n": 754.2,
       "resultant_horizontal_load_n": 1903.8,
       "moment_due_to_arm_fix_load_nm": 25.5,
-      "ordinary_wind_moment_nm": 9013.6,
+      "ordinary_wind_moment_nm": 12212.8,
       "wire_tension_moment_nm": 3199.2,
       "combined_moment_nm": 9573.1,
       "bending_stress_n_mm2": 106.6,
@@ -404,6 +676,10 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 17.0,
        "horizontal_load_distance_m": 0.09,
+       "wind_load_distance_m": 0.09,
+       "unit_fix_load_n": 9.4,
+       "unit_front_wind_load_n": 17.0,
+       "unit_wind_load_n": 17.0,
        "moment_due_to_fix_load_nm": 0.8,
        "moment_due_to_wind_load_nm": 1.5
       },
@@ -417,6 +693,10 @@
        "wind_coefficient": 1.0,
        "wind_load_n": 287.8,
        "horizontal_load_distance_m": 0.18,
+       "wind_load_distance_m": 0.18,
+       "unit_fix_load_n": 137.3,
+       "unit_front_wind_load_n": 287.8,
+       "unit_wind_load_n": 287.8,
        "moment_due_to_fix_load_nm": 24.7,
        "moment_due_to_wind_load_nm": 51.8
       }
@@ -433,6 +713,63 @@
       "limit_ratio": 1.0,
       "status_code": "OK",
       "status_display": "O.K"
+     },
+     "equations": {
+      "dimensions_m": {
+       "L1": 0.18
+      },
+      "fix_load": {
+       "text": "Mw1 = W1·L1/2 + W2·L1",
+       "terms": [
+        {
+         "symbol": "W1",
+         "name": "Arm-1",
+         "quantity": 1,
+         "unit_load_n": 9.4,
+         "lever": "L1/2",
+         "lever_m": 0.09,
+         "moment_nm": 0.8,
+         "text": "W1·L1/2"
+        },
+        {
+         "symbol": "W2",
+         "name": "AO-11",
+         "quantity": 1,
+         "unit_load_n": 137.3,
+         "lever": "L1",
+         "lever_m": 0.18,
+         "moment_nm": 24.7,
+         "text": "W2·L1"
+        }
+       ],
+       "moment_nm": 25.5
+      },
+      "wind": {
+       "text": "Mp1 = P1·L1/2 + P2·L1",
+       "terms": [
+        {
+         "symbol": "P1",
+         "name": "Arm-1",
+         "quantity": 1,
+         "unit_load_n": 17.0,
+         "lever": "L1/2",
+         "lever_m": 0.09,
+         "moment_nm": 1.5,
+         "text": "P1·L1/2"
+        },
+        {
+         "symbol": "P2",
+         "name": "AO-11",
+         "quantity": 1,
+         "unit_load_n": 287.8,
+         "lever": "L1",
+         "lever_m": 0.18,
+         "moment_nm": 51.8,
+         "text": "P2·L1"
+        }
+       ],
+       "moment_nm": 53.3
+      }
      }
     },
     {
@@ -466,8 +803,12 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 130.2,
        "horizontal_load_distance_m": 0.6,
+       "wind_load_distance_m": 0.55,
+       "unit_fix_load_n": 67.9,
+       "unit_front_wind_load_n": 130.2,
+       "unit_wind_load_n": 130.2,
        "moment_due_to_fix_load_nm": 40.7,
-       "moment_due_to_wind_load_nm": 78.1
+       "moment_due_to_wind_load_nm": 71.6
       },
       {
        "index": 1,
@@ -479,6 +820,10 @@
        "wind_coefficient": 1.2,
        "wind_load_n": 1062.7,
        "horizontal_load_distance_m": 1.1,
+       "wind_load_distance_m": 1.1,
+       "unit_fix_load_n": 93.15,
+       "unit_front_wind_load_n": 531.35,
+       "unit_wind_load_n": 531.35,
        "moment_due_to_fix_load_nm": 204.9,
        "moment_due_to_wind_load_nm": 1169.0
       }
@@ -487,14 +832,73 @@
       "fix_load_n": 254.2,
       "wind_load_n": 1192.9,
       "moment_due_to_fix_load_nm": 245.6,
-      "moment_due_to_wind_load_nm": 1247.1,
-      "combined_moment_nm": 1271.1,
-      "bending_stress_n_mm2": 98.6,
+      "moment_due_to_wind_load_nm": 1240.6,
+      "combined_moment_nm": 1264.7,
+      "bending_stress_n_mm2": 98.1,
       "allowable_stress_n_mm2": 235,
-      "utilization_ratio": 0.42,
+      "utilization_ratio": 0.417,
       "limit_ratio": 1.0,
       "status_code": "OK",
       "status_display": "O.K"
+     },
+     "equations": {
+      "dimensions_m": {
+       "L2": 1.2,
+       "L2′": 1.1,
+       "L3": 1.1
+      },
+      "fix_load": {
+       "text": "Mw2 = W1·L2/2 + 2·W2·L3",
+       "terms": [
+        {
+         "symbol": "W1",
+         "name": "Arm-2",
+         "quantity": 1,
+         "unit_load_n": 67.9,
+         "lever": "L2/2",
+         "lever_m": 0.6,
+         "moment_nm": 40.7,
+         "text": "W1·L2/2"
+        },
+        {
+         "symbol": "W2",
+         "name": "AO-21",
+         "quantity": 2,
+         "unit_load_n": 93.15,
+         "lever": "L3",
+         "lever_m": 1.1,
+         "moment_nm": 204.9,
+         "text": "2·W2·L3"
+        }
+       ],
+       "moment_nm": 245.6
+      },
+      "wind": {
+       "text": "Mp2 = P1·L2′/2 + 2·P2·L3",
+       "terms": [
+        {
+         "symbol": "P1",
+         "name": "Arm-2",
+         "quantity": 1,
+         "unit_load_n": 130.2,
+         "lever": "L2′/2",
+         "lever_m": 0.55,
+         "moment_nm": 71.6,
+         "text": "P1·L2′/2"
+        },
+        {
+         "symbol": "P2",
+         "name": "AO-21",
+         "quantity": 2,
+         "unit_load_n": 531.35,
+         "lever": "L3",
+         "lever_m": 1.1,
+         "moment_nm": 1169.0,
+         "text": "2·P2·L3"
+        }
+       ],
+       "moment_nm": 1240.6
+      }
      }
     }
    ],
@@ -510,30 +914,46 @@
      "section_modulus_cm3": 89.81,
      "load_rows": [
       {
+       "source_type": "OVERHEAD_WIRE",
+       "elevation_m": 6.0,
+       "load_center_height_m": 6.0,
+       "wind_moment_nm": 770.4,
+       "name": "OHW-1",
+       "quantity": 1,
+       "fix_load_n": 9.3,
+       "projected_area_m2": 0.058,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 128.4,
+       "unit_wind_load_n": 128.4,
+       "unit_fix_load_n": 9.3
+      },
+      {
        "source_type": "ARM",
        "name": "Arm-1",
        "quantity": 1,
        "fix_load_n": 146.7,
-       "wind_load_n": 1497.7
+       "wind_load_n": 304.8,
+       "wind_moment_nm": 3078.5,
+       "elevation_m": 10.1,
+       "load_center_height_m": 10.1,
+       "unit_wind_load_n": 304.8,
+       "unit_fix_load_n": 146.7
       },
       {
        "source_type": "ARM",
        "name": "Arm-2",
        "quantity": 1,
        "fix_load_n": 254.2,
-       "wind_load_n": 1497.7
-      },
-      {
-       "source_type": "OVERHEAD_WIRE",
-       "name": "OHW-1",
-       "quantity": 1,
-       "fix_load_n": 9.3,
-       "projected_area_m2": 0.058,
-       "wind_coefficient": 1.0,
-       "wind_load_n": 128.4
+       "wind_load_n": 1192.9,
+       "wind_moment_nm": 9543.2,
+       "elevation_m": 8.0,
+       "load_center_height_m": 8.0,
+       "unit_wind_load_n": 1192.9,
+       "unit_fix_load_n": 254.2
       },
       {
        "source_type": "POLE",
+       "elevation_m": 10.1,
        "name": "Pole-1",
        "quantity": 1,
        "fix_load_n": 1170.9,
@@ -541,10 +961,13 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 1937.3,
        "load_center_height_m": 4.433,
-       "wind_moment_nm": 8588.1
+       "wind_moment_nm": 8588.1,
+       "unit_wind_load_n": 1937.3,
+       "unit_fix_load_n": 1170.9
       },
       {
        "source_type": "POLE",
+       "elevation_m": 0.1,
        "name": "Pole-2",
        "quantity": 1,
        "fix_load_n": 16.5,
@@ -552,9 +975,77 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 27.9,
        "load_center_height_m": 0.05,
-       "wind_moment_nm": 1.4
+       "wind_moment_nm": 1.4,
+       "unit_wind_load_n": 27.9,
+       "unit_fix_load_n": 16.5
       }
      ],
+     "equations": {
+      "dimensions_m": {
+       "H1": 10.1,
+       "H2": 10.0,
+       "H3": 0.1,
+       "H4": 8.0,
+       "H5": 6.0,
+       "H2′": 4.333
+      },
+      "wind": {
+       "text": "Mp2 = P1·H5 + P2·H1 + P3·H4 + P4·(H2′ + H3) + P5·H3/2",
+       "terms": [
+        {
+         "symbol": "P1",
+         "name": "OHW-1",
+         "quantity": 1,
+         "unit_load_n": 128.4,
+         "lever": "H5",
+         "lever_m": 6.0,
+         "moment_nm": 770.4,
+         "text": "P1·H5"
+        },
+        {
+         "symbol": "P2",
+         "name": "Arm-1",
+         "quantity": 1,
+         "unit_load_n": 304.8,
+         "lever": "H1",
+         "lever_m": 10.1,
+         "moment_nm": 3078.5,
+         "text": "P2·H1"
+        },
+        {
+         "symbol": "P3",
+         "name": "Arm-2",
+         "quantity": 1,
+         "unit_load_n": 1192.9,
+         "lever": "H4",
+         "lever_m": 8.0,
+         "moment_nm": 9543.2,
+         "text": "P3·H4"
+        },
+        {
+         "symbol": "P4",
+         "name": "Pole-1",
+         "quantity": 1,
+         "unit_load_n": 1937.3,
+         "lever": "(H2′ + H3)",
+         "lever_m": 4.433,
+         "moment_nm": 8588.1,
+         "text": "P4·(H2′ + H3)"
+        },
+        {
+         "symbol": "P5",
+         "name": "Pole-2",
+         "quantity": 1,
+         "unit_load_n": 27.9,
+         "lever": "H3/2",
+         "lever_m": 0.05,
+         "moment_nm": 1.4,
+         "text": "P5·H3/2"
+        }
+       ],
+       "moment_nm": 21981.6
+      }
+     },
      "totals": {
       "vertical_fix_load_n": 1597.6,
       "ordinary_wind_load_n": 3591.3,
@@ -562,7 +1053,7 @@
       "resultant_horizontal_load_n": 3745.5,
       "moment_due_to_arm_fix_load_nm": 271.1,
       "ordinary_wind_moment_nm": 21981.6,
-      "wire_tension_moment_nm": 6382.799999999999,
+      "wire_tension_moment_nm": 6382.8,
       "combined_moment_nm": 22966.6,
       "bending_stress_n_mm2": 255.7,
       "allowable_stress_n_mm2": 235,
@@ -641,6 +1132,10 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 17.0,
        "horizontal_load_distance_m": 0.09,
+       "wind_load_distance_m": 0.09,
+       "unit_fix_load_n": 9.4,
+       "unit_front_wind_load_n": 17.0,
+       "unit_wind_load_n": 17.0,
        "moment_due_to_fix_load_nm": 0.8,
        "moment_due_to_wind_load_nm": 1.5
       },
@@ -654,6 +1149,10 @@
        "wind_coefficient": 1.0,
        "wind_load_n": 287.8,
        "horizontal_load_distance_m": 0.18,
+       "wind_load_distance_m": 0.18,
+       "unit_fix_load_n": 137.3,
+       "unit_front_wind_load_n": 287.8,
+       "unit_wind_load_n": 287.8,
        "moment_due_to_fix_load_nm": 24.7,
        "moment_due_to_wind_load_nm": 51.8
       }
@@ -670,6 +1169,63 @@
       "limit_ratio": 1.0,
       "status_code": "OK",
       "status_display": "O.K"
+     },
+     "equations": {
+      "dimensions_m": {
+       "L1": 0.18
+      },
+      "fix_load": {
+       "text": "Mw1 = W1·L1/2 + W2·L1",
+       "terms": [
+        {
+         "symbol": "W1",
+         "name": "Arm-1",
+         "quantity": 1,
+         "unit_load_n": 9.4,
+         "lever": "L1/2",
+         "lever_m": 0.09,
+         "moment_nm": 0.8,
+         "text": "W1·L1/2"
+        },
+        {
+         "symbol": "W2",
+         "name": "AO-11",
+         "quantity": 1,
+         "unit_load_n": 137.3,
+         "lever": "L1",
+         "lever_m": 0.18,
+         "moment_nm": 24.7,
+         "text": "W2·L1"
+        }
+       ],
+       "moment_nm": 25.5
+      },
+      "wind": {
+       "text": "Mp1 = P1·L1/2 + P2·L1",
+       "terms": [
+        {
+         "symbol": "P1",
+         "name": "Arm-1",
+         "quantity": 1,
+         "unit_load_n": 17.0,
+         "lever": "L1/2",
+         "lever_m": 0.09,
+         "moment_nm": 1.5,
+         "text": "P1·L1/2"
+        },
+        {
+         "symbol": "P2",
+         "name": "AO-11",
+         "quantity": 1,
+         "unit_load_n": 287.8,
+         "lever": "L1",
+         "lever_m": 0.18,
+         "moment_nm": 51.8,
+         "text": "P2·L1"
+        }
+       ],
+       "moment_nm": 53.3
+      }
      }
     },
     {
@@ -703,8 +1259,12 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 0.0,
        "horizontal_load_distance_m": 0.6,
+       "wind_load_distance_m": 0.55,
+       "unit_fix_load_n": 67.9,
+       "unit_front_wind_load_n": 130.2,
+       "unit_wind_load_n": 0.0,
        "moment_due_to_fix_load_nm": 40.7,
-       "moment_due_to_wind_load_nm": 78.1
+       "moment_due_to_wind_load_nm": 71.6
       },
       {
        "index": 1,
@@ -716,6 +1276,10 @@
        "wind_coefficient": 1.2,
        "wind_load_n": 425.1,
        "horizontal_load_distance_m": 1.1,
+       "wind_load_distance_m": 1.1,
+       "unit_fix_load_n": 93.15,
+       "unit_front_wind_load_n": 531.35,
+       "unit_wind_load_n": 212.55,
        "moment_due_to_fix_load_nm": 204.9,
        "moment_due_to_wind_load_nm": 1169.0
       }
@@ -724,14 +1288,73 @@
       "fix_load_n": 254.2,
       "wind_load_n": 425.1,
       "moment_due_to_fix_load_nm": 245.6,
-      "moment_due_to_wind_load_nm": 1247.1,
-      "combined_moment_nm": 1271.1,
-      "bending_stress_n_mm2": 98.6,
+      "moment_due_to_wind_load_nm": 1240.6,
+      "combined_moment_nm": 1264.7,
+      "bending_stress_n_mm2": 98.1,
       "allowable_stress_n_mm2": 235,
-      "utilization_ratio": 0.42,
+      "utilization_ratio": 0.417,
       "limit_ratio": 1.0,
       "status_code": "OK",
       "status_display": "O.K"
+     },
+     "equations": {
+      "dimensions_m": {
+       "L2": 1.2,
+       "L2′": 1.1,
+       "L3": 1.1
+      },
+      "fix_load": {
+       "text": "Mw2 = W1·L2/2 + 2·W2·L3",
+       "terms": [
+        {
+         "symbol": "W1",
+         "name": "Arm-2",
+         "quantity": 1,
+         "unit_load_n": 67.9,
+         "lever": "L2/2",
+         "lever_m": 0.6,
+         "moment_nm": 40.7,
+         "text": "W1·L2/2"
+        },
+        {
+         "symbol": "W2",
+         "name": "AO-21",
+         "quantity": 2,
+         "unit_load_n": 93.15,
+         "lever": "L3",
+         "lever_m": 1.1,
+         "moment_nm": 204.9,
+         "text": "2·W2·L3"
+        }
+       ],
+       "moment_nm": 245.6
+      },
+      "wind": {
+       "text": "Mp2 = P1·L2′/2 + 2·P2·L3",
+       "terms": [
+        {
+         "symbol": "P1",
+         "name": "Arm-2",
+         "quantity": 1,
+         "unit_load_n": 130.2,
+         "lever": "L2′/2",
+         "lever_m": 0.55,
+         "moment_nm": 71.6,
+         "text": "P1·L2′/2"
+        },
+        {
+         "symbol": "P2",
+         "name": "AO-21",
+         "quantity": 2,
+         "unit_load_n": 531.35,
+         "lever": "L3",
+         "lever_m": 1.1,
+         "moment_nm": 1169.0,
+         "text": "2·P2·L3"
+        }
+       ],
+       "moment_nm": 1240.6
+      }
      }
     }
    ],
@@ -747,30 +1370,46 @@
      "section_modulus_cm3": 89.81,
      "load_rows": [
       {
+       "source_type": "OVERHEAD_WIRE",
+       "elevation_m": 6.0,
+       "load_center_height_m": 6.0,
+       "wind_moment_nm": 770.4,
+       "name": "OHW-1",
+       "quantity": 1,
+       "fix_load_n": 9.3,
+       "projected_area_m2": 0.058,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 128.4,
+       "unit_wind_load_n": 128.4,
+       "unit_fix_load_n": 9.3
+      },
+      {
        "source_type": "ARM",
        "name": "Arm-1",
        "quantity": 1,
        "fix_load_n": 146.7,
-       "wind_load_n": 729.9
+       "wind_load_n": 304.8,
+       "wind_moment_nm": 3078.5,
+       "elevation_m": 10.1,
+       "load_center_height_m": 10.1,
+       "unit_wind_load_n": 304.8,
+       "unit_fix_load_n": 146.7
       },
       {
        "source_type": "ARM",
        "name": "Arm-2",
        "quantity": 1,
        "fix_load_n": 254.2,
-       "wind_load_n": 729.9
-      },
-      {
-       "source_type": "OVERHEAD_WIRE",
-       "name": "OHW-1",
-       "quantity": 1,
-       "fix_load_n": 9.3,
-       "projected_area_m2": 0.058,
-       "wind_coefficient": 1.0,
-       "wind_load_n": 128.4
+       "wind_load_n": 425.1,
+       "wind_moment_nm": 3400.8,
+       "elevation_m": 8.0,
+       "load_center_height_m": 8.0,
+       "unit_wind_load_n": 425.1,
+       "unit_fix_load_n": 254.2
       },
       {
        "source_type": "POLE",
+       "elevation_m": 10.1,
        "name": "Pole-1",
        "quantity": 1,
        "fix_load_n": 1170.9,
@@ -778,10 +1417,13 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 1937.3,
        "load_center_height_m": 4.433,
-       "wind_moment_nm": 8588.1
+       "wind_moment_nm": 8588.1,
+       "unit_wind_load_n": 1937.3,
+       "unit_fix_load_n": 1170.9
       },
       {
        "source_type": "POLE",
+       "elevation_m": 0.1,
        "name": "Pole-2",
        "quantity": 1,
        "fix_load_n": 16.5,
@@ -789,17 +1431,85 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 27.9,
        "load_center_height_m": 0.05,
-       "wind_moment_nm": 1.4
+       "wind_moment_nm": 1.4,
+       "unit_wind_load_n": 27.9,
+       "unit_fix_load_n": 16.5
       }
      ],
+     "equations": {
+      "dimensions_m": {
+       "H1": 10.1,
+       "H2": 10.0,
+       "H3": 0.1,
+       "H4": 8.0,
+       "H5": 6.0,
+       "H2′": 4.333
+      },
+      "wind": {
+       "text": "Mp2 = P1·H5 + P2·H1 + P3·H4 + P4·(H2′ + H3) + P5·H3/2",
+       "terms": [
+        {
+         "symbol": "P1",
+         "name": "OHW-1",
+         "quantity": 1,
+         "unit_load_n": 128.4,
+         "lever": "H5",
+         "lever_m": 6.0,
+         "moment_nm": 770.4,
+         "text": "P1·H5"
+        },
+        {
+         "symbol": "P2",
+         "name": "Arm-1",
+         "quantity": 1,
+         "unit_load_n": 304.8,
+         "lever": "H1",
+         "lever_m": 10.1,
+         "moment_nm": 3078.5,
+         "text": "P2·H1"
+        },
+        {
+         "symbol": "P3",
+         "name": "Arm-2",
+         "quantity": 1,
+         "unit_load_n": 425.1,
+         "lever": "H4",
+         "lever_m": 8.0,
+         "moment_nm": 3400.8,
+         "text": "P3·H4"
+        },
+        {
+         "symbol": "P4",
+         "name": "Pole-1",
+         "quantity": 1,
+         "unit_load_n": 1937.3,
+         "lever": "(H2′ + H3)",
+         "lever_m": 4.433,
+         "moment_nm": 8588.1,
+         "text": "P4·(H2′ + H3)"
+        },
+        {
+         "symbol": "P5",
+         "name": "Pole-2",
+         "quantity": 1,
+         "unit_load_n": 27.9,
+         "lever": "H3/2",
+         "lever_m": 0.05,
+         "moment_nm": 1.4,
+         "text": "P5·H3/2"
+        }
+       ],
+       "moment_nm": 15839.2
+      }
+     },
      "totals": {
       "vertical_fix_load_n": 1597.6,
       "ordinary_wind_load_n": 2823.5,
       "wire_wind_tension_n": 1063.8,
       "resultant_horizontal_load_n": 3017.3,
       "moment_due_to_arm_fix_load_nm": 271.1,
-      "ordinary_wind_moment_nm": 15593.6,
-      "wire_tension_moment_nm": 6137.2,
+      "ordinary_wind_moment_nm": 15839.2,
+      "wire_tension_moment_nm": 6382.8,
       "combined_moment_nm": 16859.0,
       "bending_stress_n_mm2": 187.7,
       "allowable_stress_n_mm2": 235,
@@ -878,6 +1588,10 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 17.0,
        "horizontal_load_distance_m": 0.09,
+       "wind_load_distance_m": 0.09,
+       "unit_fix_load_n": 9.4,
+       "unit_front_wind_load_n": 17.0,
+       "unit_wind_load_n": 17.0,
        "moment_due_to_fix_load_nm": 0.8,
        "moment_due_to_wind_load_nm": 1.5
       },
@@ -891,6 +1605,10 @@
        "wind_coefficient": 1.0,
        "wind_load_n": 287.8,
        "horizontal_load_distance_m": 0.18,
+       "wind_load_distance_m": 0.18,
+       "unit_fix_load_n": 137.3,
+       "unit_front_wind_load_n": 287.8,
+       "unit_wind_load_n": 287.8,
        "moment_due_to_fix_load_nm": 24.7,
        "moment_due_to_wind_load_nm": 51.8
       }
@@ -907,6 +1625,63 @@
       "limit_ratio": 1.0,
       "status_code": "OK",
       "status_display": "O.K"
+     },
+     "equations": {
+      "dimensions_m": {
+       "L1": 0.18
+      },
+      "fix_load": {
+       "text": "Mw1 = W1·L1/2 + W2·L1",
+       "terms": [
+        {
+         "symbol": "W1",
+         "name": "Arm-1",
+         "quantity": 1,
+         "unit_load_n": 9.4,
+         "lever": "L1/2",
+         "lever_m": 0.09,
+         "moment_nm": 0.8,
+         "text": "W1·L1/2"
+        },
+        {
+         "symbol": "W2",
+         "name": "AO-11",
+         "quantity": 1,
+         "unit_load_n": 137.3,
+         "lever": "L1",
+         "lever_m": 0.18,
+         "moment_nm": 24.7,
+         "text": "W2·L1"
+        }
+       ],
+       "moment_nm": 25.5
+      },
+      "wind": {
+       "text": "Mp1 = P1·L1/2 + P2·L1",
+       "terms": [
+        {
+         "symbol": "P1",
+         "name": "Arm-1",
+         "quantity": 1,
+         "unit_load_n": 17.0,
+         "lever": "L1/2",
+         "lever_m": 0.09,
+         "moment_nm": 1.5,
+         "text": "P1·L1/2"
+        },
+        {
+         "symbol": "P2",
+         "name": "AO-11",
+         "quantity": 1,
+         "unit_load_n": 287.8,
+         "lever": "L1",
+         "lever_m": 0.18,
+         "moment_nm": 51.8,
+         "text": "P2·L1"
+        }
+       ],
+       "moment_nm": 53.3
+      }
      }
     },
     {
@@ -940,8 +1715,12 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 0.0,
        "horizontal_load_distance_m": 0.6,
+       "wind_load_distance_m": 0.55,
+       "unit_fix_load_n": 67.9,
+       "unit_front_wind_load_n": 130.2,
+       "unit_wind_load_n": 0.0,
        "moment_due_to_fix_load_nm": 40.7,
-       "moment_due_to_wind_load_nm": 78.1
+       "moment_due_to_wind_load_nm": 71.6
       },
       {
        "index": 1,
@@ -953,6 +1732,10 @@
        "wind_coefficient": 1.2,
        "wind_load_n": 425.1,
        "horizontal_load_distance_m": 1.1,
+       "wind_load_distance_m": 1.1,
+       "unit_fix_load_n": 93.15,
+       "unit_front_wind_load_n": 531.35,
+       "unit_wind_load_n": 212.55,
        "moment_due_to_fix_load_nm": 204.9,
        "moment_due_to_wind_load_nm": 1169.0
       },
@@ -966,22 +1749,106 @@
        "wind_coefficient": 1.0,
        "wind_load_n": 110.7,
        "horizontal_load_distance_m": 0.6,
+       "wind_load_distance_m": 0.6,
+       "unit_fix_load_n": 29.4,
+       "unit_front_wind_load_n": 110.7,
+       "unit_wind_load_n": 110.7,
        "moment_due_to_fix_load_nm": 17.6,
        "moment_due_to_wind_load_nm": 66.4
       }
      ],
      "totals": {
       "fix_load_n": 283.6,
-      "wind_load_n": 535.8000000000001,
+      "wind_load_n": 535.8,
       "moment_due_to_fix_load_nm": 263.2,
-      "moment_due_to_wind_load_nm": 1313.5,
-      "combined_moment_nm": 1339.6,
-      "bending_stress_n_mm2": 103.9,
+      "moment_due_to_wind_load_nm": 1307.0,
+      "combined_moment_nm": 1333.2,
+      "bending_stress_n_mm2": 103.4,
       "allowable_stress_n_mm2": 235,
-      "utilization_ratio": 0.442,
+      "utilization_ratio": 0.44,
       "limit_ratio": 1.0,
       "status_code": "OK",
       "status_display": "O.K"
+     },
+     "equations": {
+      "dimensions_m": {
+       "L2": 1.2,
+       "L2′": 1.1,
+       "L3": 1.1,
+       "L4": 0.6
+      },
+      "fix_load": {
+       "text": "Mw2 = W1·L2/2 + 2·W2·L3 + W3·L4",
+       "terms": [
+        {
+         "symbol": "W1",
+         "name": "Arm-2",
+         "quantity": 1,
+         "unit_load_n": 67.9,
+         "lever": "L2/2",
+         "lever_m": 0.6,
+         "moment_nm": 40.7,
+         "text": "W1·L2/2"
+        },
+        {
+         "symbol": "W2",
+         "name": "AO-21",
+         "quantity": 2,
+         "unit_load_n": 93.15,
+         "lever": "L3",
+         "lever_m": 1.1,
+         "moment_nm": 204.9,
+         "text": "2·W2·L3"
+        },
+        {
+         "symbol": "W3",
+         "name": "AO-22",
+         "quantity": 1,
+         "unit_load_n": 29.4,
+         "lever": "L4",
+         "lever_m": 0.6,
+         "moment_nm": 17.6,
+         "text": "W3·L4"
+        }
+       ],
+       "moment_nm": 263.2
+      },
+      "wind": {
+       "text": "Mp2 = P1·L2′/2 + 2·P2·L3 + P3·L4",
+       "terms": [
+        {
+         "symbol": "P1",
+         "name": "Arm-2",
+         "quantity": 1,
+         "unit_load_n": 130.2,
+         "lever": "L2′/2",
+         "lever_m": 0.55,
+         "moment_nm": 71.6,
+         "text": "P1·L2′/2"
+        },
+        {
+         "symbol": "P2",
+         "name": "AO-21",
+         "quantity": 2,
+         "unit_load_n": 531.35,
+         "lever": "L3",
+         "lever_m": 1.1,
+         "moment_nm": 1169.0,
+         "text": "2·P2·L3"
+        },
+        {
+         "symbol": "P3",
+         "name": "AO-22",
+         "quantity": 1,
+         "unit_load_n": 110.7,
+         "lever": "L4",
+         "lever_m": 0.6,
+         "moment_nm": 66.4,
+         "text": "P3·L4"
+        }
+       ],
+       "moment_nm": 1307.0
+      }
      }
     }
    ],
@@ -997,30 +1864,46 @@
      "section_modulus_cm3": 89.81,
      "load_rows": [
       {
+       "source_type": "OVERHEAD_WIRE",
+       "elevation_m": 6.0,
+       "load_center_height_m": 6.0,
+       "wind_moment_nm": 770.4,
+       "name": "OHW-1",
+       "quantity": 1,
+       "fix_load_n": 9.3,
+       "projected_area_m2": 0.058,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 128.4,
+       "unit_wind_load_n": 128.4,
+       "unit_fix_load_n": 9.3
+      },
+      {
        "source_type": "ARM",
        "name": "Arm-1",
        "quantity": 1,
        "fix_load_n": 146.7,
-       "wind_load_n": 840.6
+       "wind_load_n": 304.8,
+       "wind_moment_nm": 3078.5,
+       "elevation_m": 10.1,
+       "load_center_height_m": 10.1,
+       "unit_wind_load_n": 304.8,
+       "unit_fix_load_n": 146.7
       },
       {
        "source_type": "ARM",
        "name": "Arm-2",
        "quantity": 1,
        "fix_load_n": 283.6,
-       "wind_load_n": 840.6
-      },
-      {
-       "source_type": "OVERHEAD_WIRE",
-       "name": "OHW-1",
-       "quantity": 1,
-       "fix_load_n": 9.3,
-       "projected_area_m2": 0.058,
-       "wind_coefficient": 1.0,
-       "wind_load_n": 128.4
+       "wind_load_n": 535.8,
+       "wind_moment_nm": 4286.4,
+       "elevation_m": 8.0,
+       "load_center_height_m": 8.0,
+       "unit_wind_load_n": 535.8,
+       "unit_fix_load_n": 283.6
       },
       {
        "source_type": "POLE",
+       "elevation_m": 10.1,
        "name": "Pole-1",
        "quantity": 1,
        "fix_load_n": 1170.9,
@@ -1028,10 +1911,13 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 1937.3,
        "load_center_height_m": 4.433,
-       "wind_moment_nm": 8588.1
+       "wind_moment_nm": 8588.1,
+       "unit_wind_load_n": 1937.3,
+       "unit_fix_load_n": 1170.9
       },
       {
        "source_type": "POLE",
+       "elevation_m": 0.1,
        "name": "Pole-2",
        "quantity": 1,
        "fix_load_n": 16.5,
@@ -1039,17 +1925,85 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 27.9,
        "load_center_height_m": 0.05,
-       "wind_moment_nm": 1.4
+       "wind_moment_nm": 1.4,
+       "unit_wind_load_n": 27.9,
+       "unit_fix_load_n": 16.5
       }
      ],
+     "equations": {
+      "dimensions_m": {
+       "H1": 10.1,
+       "H2": 10.0,
+       "H3": 0.1,
+       "H4": 8.0,
+       "H5": 6.0,
+       "H2′": 4.333
+      },
+      "wind": {
+       "text": "Mp2 = P1·H5 + P2·H1 + P3·H4 + P4·(H2′ + H3) + P5·H3/2",
+       "terms": [
+        {
+         "symbol": "P1",
+         "name": "OHW-1",
+         "quantity": 1,
+         "unit_load_n": 128.4,
+         "lever": "H5",
+         "lever_m": 6.0,
+         "moment_nm": 770.4,
+         "text": "P1·H5"
+        },
+        {
+         "symbol": "P2",
+         "name": "Arm-1",
+         "quantity": 1,
+         "unit_load_n": 304.8,
+         "lever": "H1",
+         "lever_m": 10.1,
+         "moment_nm": 3078.5,
+         "text": "P2·H1"
+        },
+        {
+         "symbol": "P3",
+         "name": "Arm-2",
+         "quantity": 1,
+         "unit_load_n": 535.8,
+         "lever": "H4",
+         "lever_m": 8.0,
+         "moment_nm": 4286.4,
+         "text": "P3·H4"
+        },
+        {
+         "symbol": "P4",
+         "name": "Pole-1",
+         "quantity": 1,
+         "unit_load_n": 1937.3,
+         "lever": "(H2′ + H3)",
+         "lever_m": 4.433,
+         "moment_nm": 8588.1,
+         "text": "P4·(H2′ + H3)"
+        },
+        {
+         "symbol": "P5",
+         "name": "Pole-2",
+         "quantity": 1,
+         "unit_load_n": 27.9,
+         "lever": "H3/2",
+         "lever_m": 0.05,
+         "moment_nm": 1.4,
+         "text": "P5·H3/2"
+        }
+       ],
+       "moment_nm": 16724.8
+      }
+     },
      "totals": {
       "vertical_fix_load_n": 1627.0,
       "ordinary_wind_load_n": 2934.2,
       "wire_wind_tension_n": 1063.8,
       "resultant_horizontal_load_n": 3121.1,
       "moment_due_to_arm_fix_load_nm": 288.7,
-      "ordinary_wind_moment_nm": 16461.6,
-      "wire_tension_moment_nm": 6119.6,
+      "ordinary_wind_moment_nm": 16724.8,
+      "wire_tension_moment_nm": 6382.8,
       "combined_moment_nm": 17665.0,
       "bending_stress_n_mm2": 196.7,
       "allowable_stress_n_mm2": 235,
@@ -1128,6 +2082,10 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 17.0,
        "horizontal_load_distance_m": 0.09,
+       "wind_load_distance_m": 0.09,
+       "unit_fix_load_n": 9.4,
+       "unit_front_wind_load_n": 17.0,
+       "unit_wind_load_n": 17.0,
        "moment_due_to_fix_load_nm": 0.8,
        "moment_due_to_wind_load_nm": 1.5
       },
@@ -1141,6 +2099,10 @@
        "wind_coefficient": 1.0,
        "wind_load_n": 287.8,
        "horizontal_load_distance_m": 0.18,
+       "wind_load_distance_m": 0.18,
+       "unit_fix_load_n": 137.3,
+       "unit_front_wind_load_n": 287.8,
+       "unit_wind_load_n": 287.8,
        "moment_due_to_fix_load_nm": 24.7,
        "moment_due_to_wind_load_nm": 51.8
       }
@@ -1157,6 +2119,63 @@
       "limit_ratio": 1.0,
       "status_code": "OK",
       "status_display": "O.K"
+     },
+     "equations": {
+      "dimensions_m": {
+       "L1": 0.18
+      },
+      "fix_load": {
+       "text": "Mw1 = W1·L1/2 + W2·L1",
+       "terms": [
+        {
+         "symbol": "W1",
+         "name": "Arm-1",
+         "quantity": 1,
+         "unit_load_n": 9.4,
+         "lever": "L1/2",
+         "lever_m": 0.09,
+         "moment_nm": 0.8,
+         "text": "W1·L1/2"
+        },
+        {
+         "symbol": "W2",
+         "name": "AO-11",
+         "quantity": 1,
+         "unit_load_n": 137.3,
+         "lever": "L1",
+         "lever_m": 0.18,
+         "moment_nm": 24.7,
+         "text": "W2·L1"
+        }
+       ],
+       "moment_nm": 25.5
+      },
+      "wind": {
+       "text": "Mp1 = P1·L1/2 + P2·L1",
+       "terms": [
+        {
+         "symbol": "P1",
+         "name": "Arm-1",
+         "quantity": 1,
+         "unit_load_n": 17.0,
+         "lever": "L1/2",
+         "lever_m": 0.09,
+         "moment_nm": 1.5,
+         "text": "P1·L1/2"
+        },
+        {
+         "symbol": "P2",
+         "name": "AO-11",
+         "quantity": 1,
+         "unit_load_n": 287.8,
+         "lever": "L1",
+         "lever_m": 0.18,
+         "moment_nm": 51.8,
+         "text": "P2·L1"
+        }
+       ],
+       "moment_nm": 53.3
+      }
      }
     }
    ],
@@ -1172,23 +2191,34 @@
      "section_modulus_cm3": 89.81,
      "load_rows": [
       {
-       "source_type": "ARM",
-       "name": "Arm-1",
-       "quantity": 1,
-       "fix_load_n": 146.7,
-       "wind_load_n": 304.8
-      },
-      {
        "source_type": "OVERHEAD_WIRE",
+       "elevation_m": 6.0,
+       "load_center_height_m": 6.0,
+       "wind_moment_nm": 770.4,
        "name": "OHW-1",
        "quantity": 1,
        "fix_load_n": 9.3,
        "projected_area_m2": 0.058,
        "wind_coefficient": 1.0,
-       "wind_load_n": 128.4
+       "wind_load_n": 128.4,
+       "unit_wind_load_n": 128.4,
+       "unit_fix_load_n": 9.3
+      },
+      {
+       "source_type": "ARM",
+       "name": "Arm-1",
+       "quantity": 1,
+       "fix_load_n": 146.7,
+       "wind_load_n": 304.8,
+       "wind_moment_nm": 3078.5,
+       "elevation_m": 10.1,
+       "load_center_height_m": 10.1,
+       "unit_wind_load_n": 304.8,
+       "unit_fix_load_n": 146.7
       },
       {
        "source_type": "POLE",
+       "elevation_m": 10.1,
        "name": "Pole-1",
        "quantity": 1,
        "fix_load_n": 1170.9,
@@ -1196,10 +2226,13 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 1937.3,
        "load_center_height_m": 4.433,
-       "wind_moment_nm": 8588.1
+       "wind_moment_nm": 8588.1,
+       "unit_wind_load_n": 1937.3,
+       "unit_fix_load_n": 1170.9
       },
       {
        "source_type": "POLE",
+       "elevation_m": 0.1,
        "name": "Pole-2",
        "quantity": 1,
        "fix_load_n": 16.5,
@@ -1207,9 +2240,67 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 27.9,
        "load_center_height_m": 0.05,
-       "wind_moment_nm": 1.4
+       "wind_moment_nm": 1.4,
+       "unit_wind_load_n": 27.9,
+       "unit_fix_load_n": 16.5
       }
      ],
+     "equations": {
+      "dimensions_m": {
+       "H1": 10.1,
+       "H2": 10.0,
+       "H3": 0.1,
+       "H4": 6.0,
+       "H5": 5.0,
+       "H2′": 4.333
+      },
+      "wind": {
+       "text": "Mp2 = P1·H4 + P2·H1 + P3·(H2′ + H3) + P4·H3/2",
+       "terms": [
+        {
+         "symbol": "P1",
+         "name": "OHW-1",
+         "quantity": 1,
+         "unit_load_n": 128.4,
+         "lever": "H4",
+         "lever_m": 6.0,
+         "moment_nm": 770.4,
+         "text": "P1·H4"
+        },
+        {
+         "symbol": "P2",
+         "name": "Arm-1",
+         "quantity": 1,
+         "unit_load_n": 304.8,
+         "lever": "H1",
+         "lever_m": 10.1,
+         "moment_nm": 3078.5,
+         "text": "P2·H1"
+        },
+        {
+         "symbol": "P3",
+         "name": "Pole-1",
+         "quantity": 1,
+         "unit_load_n": 1937.3,
+         "lever": "(H2′ + H3)",
+         "lever_m": 4.433,
+         "moment_nm": 8588.1,
+         "text": "P3·(H2′ + H3)"
+        },
+        {
+         "symbol": "P4",
+         "name": "Pole-2",
+         "quantity": 1,
+         "unit_load_n": 27.9,
+         "lever": "H3/2",
+         "lever_m": 0.05,
+         "moment_nm": 1.4,
+         "text": "P4·H3/2"
+        }
+       ],
+       "moment_nm": 12438.4
+      }
+     },
      "totals": {
       "vertical_fix_load_n": 1343.4,
       "ordinary_wind_load_n": 2398.4,
@@ -1236,23 +2327,34 @@
      "section_modulus_cm3": 45.32,
      "load_rows": [
       {
-       "source_type": "ARM",
-       "name": "Arm-1",
-       "quantity": 1,
-       "fix_load_n": 146.7,
-       "wind_load_n": 304.8
-      },
-      {
        "source_type": "OVERHEAD_WIRE",
+       "elevation_m": 6.0,
+       "load_center_height_m": 1.0,
+       "wind_moment_nm": 128.4,
        "name": "OHW-1",
        "quantity": 1,
        "fix_load_n": 9.3,
        "projected_area_m2": 0.058,
        "wind_coefficient": 1.0,
-       "wind_load_n": 128.4
+       "wind_load_n": 128.4,
+       "unit_wind_load_n": 128.4,
+       "unit_fix_load_n": 9.3
+      },
+      {
+       "source_type": "ARM",
+       "name": "Arm-1",
+       "quantity": 1,
+       "fix_load_n": 146.7,
+       "wind_load_n": 304.8,
+       "wind_moment_nm": 1554.5,
+       "elevation_m": 10.1,
+       "load_center_height_m": 5.1,
+       "unit_wind_load_n": 304.8,
+       "unit_fix_load_n": 146.7
       },
       {
        "source_type": "POLE",
+       "elevation_m": 10.1,
        "name": "Pole-1",
        "quantity": 1,
        "fix_load_n": 475.6,
@@ -1260,9 +2362,57 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 795.0,
        "load_center_height_m": 2.334,
-       "wind_moment_nm": 1855.5
+       "wind_moment_nm": 1855.5,
+       "unit_wind_load_n": 795.0,
+       "unit_fix_load_n": 475.6
       }
      ],
+     "equations": {
+      "dimensions_m": {
+       "H1": 10.1,
+       "H2": 10.0,
+       "H3": 0.1,
+       "H4": 6.0,
+       "H5": 5.0,
+       "H2′": 7.234
+      },
+      "wind": {
+       "text": "Mp1′ = P1·(H4 − H5) + P2·(H1 − H5) + P3·(H2′ + H3 − H5)",
+       "terms": [
+        {
+         "symbol": "P1",
+         "name": "OHW-1",
+         "quantity": 1,
+         "unit_load_n": 128.4,
+         "lever": "(H4 − H5)",
+         "lever_m": 1.0,
+         "moment_nm": 128.4,
+         "text": "P1·(H4 − H5)"
+        },
+        {
+         "symbol": "P2",
+         "name": "Arm-1",
+         "quantity": 1,
+         "unit_load_n": 304.8,
+         "lever": "(H1 − H5)",
+         "lever_m": 5.1,
+         "moment_nm": 1554.5,
+         "text": "P2·(H1 − H5)"
+        },
+        {
+         "symbol": "P3",
+         "name": "Pole-1",
+         "quantity": 1,
+         "unit_load_n": 795.0,
+         "lever": "(H2′ + H3 − H5)",
+         "lever_m": 2.334,
+         "moment_nm": 1855.5,
+         "text": "P3·(H2′ + H3 − H5)"
+        }
+       ],
+       "moment_nm": 3538.4
+      }
+     },
      "totals": {
       "vertical_fix_load_n": 631.6,
       "ordinary_wind_load_n": 1228.2,
@@ -1317,6 +2467,7 @@
      "load_rows": [
       {
        "source_type": "POLE",
+       "elevation_m": 6.0,
        "name": "Pole",
        "quantity": 1,
        "fix_load_n": 717.0,
@@ -1324,9 +2475,33 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 1063.2,
        "load_center_height_m": 3.0,
-       "wind_moment_nm": 3189.6
+       "wind_moment_nm": 3189.6,
+       "unit_wind_load_n": 1063.2,
+       "unit_fix_load_n": 717.0
       }
      ],
+     "equations": {
+      "dimensions_m": {
+       "H1": 6.0,
+       "H2": 2.0
+      },
+      "wind": {
+       "text": "Mp1 = P1·H1/2",
+       "terms": [
+        {
+         "symbol": "P1",
+         "name": "Pole",
+         "quantity": 1,
+         "unit_load_n": 1063.2,
+         "lever": "H1/2",
+         "lever_m": 3.0,
+         "moment_nm": 3189.6,
+         "text": "P1·H1/2"
+        }
+       ],
+       "moment_nm": 3189.6
+      }
+     },
      "totals": {
       "vertical_fix_load_n": 717.0,
       "ordinary_wind_load_n": 1063.2,
@@ -1354,6 +2529,7 @@
      "load_rows": [
       {
        "source_type": "POLE",
+       "elevation_m": 6.0,
        "name": "Pole",
        "quantity": 1,
        "fix_load_n": 478.0,
@@ -1361,9 +2537,33 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 708.3,
        "load_center_height_m": 2.0,
-       "wind_moment_nm": 1416.6
+       "wind_moment_nm": 1416.6,
+       "unit_wind_load_n": 708.3,
+       "unit_fix_load_n": 478.0
       }
      ],
+     "equations": {
+      "dimensions_m": {
+       "H1": 6.0,
+       "H2": 2.0
+      },
+      "wind": {
+       "text": "Mp1′ = P1·(H1 − H2)/2",
+       "terms": [
+        {
+         "symbol": "P1",
+         "name": "Pole",
+         "quantity": 1,
+         "unit_load_n": 708.3,
+         "lever": "(H1 − H2)/2",
+         "lever_m": 2.0,
+         "moment_nm": 1416.6,
+         "text": "P1·(H1 − H2)/2"
+        }
+       ],
+       "moment_nm": 1416.6
+      }
+     },
      "totals": {
       "vertical_fix_load_n": 478.0,
       "ordinary_wind_load_n": 708.3,
@@ -1418,15 +2618,21 @@
      "load_rows": [
       {
        "source_type": "DIRECT_OBJECT",
+       "elevation_m": 8.15,
+       "load_center_height_m": 1.5,
+       "wind_moment_nm": 162.8,
        "name": "DO1",
        "quantity": 1,
        "fix_load_n": 56.9,
        "projected_area_m2": 0.049,
        "wind_coefficient": 1.0,
-       "wind_load_n": 108.5
+       "wind_load_n": 108.5,
+       "unit_wind_load_n": 108.5,
+       "unit_fix_load_n": 56.9
       },
       {
        "source_type": "POLE",
+       "elevation_m": 8.15,
        "name": "Pole-1",
        "quantity": 1,
        "fix_load_n": 115.1,
@@ -1434,9 +2640,45 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 175.1,
        "load_center_height_m": 0.75,
-       "wind_moment_nm": 131.3
+       "wind_moment_nm": 131.3,
+       "unit_wind_load_n": 175.1,
+       "unit_fix_load_n": 115.1
       }
      ],
+     "equations": {
+      "dimensions_m": {
+       "H1": 8.15,
+       "H2": 1.5,
+       "H3": 5.0,
+       "H4": 1.65
+      },
+      "wind": {
+       "text": "Mp1 = P1·H2 + P2·H2/2",
+       "terms": [
+        {
+         "symbol": "P1",
+         "name": "DO1",
+         "quantity": 1,
+         "unit_load_n": 108.5,
+         "lever": "H2",
+         "lever_m": 1.5,
+         "moment_nm": 162.8,
+         "text": "P1·H2"
+        },
+        {
+         "symbol": "P2",
+         "name": "Pole-1",
+         "quantity": 1,
+         "unit_load_n": 175.1,
+         "lever": "H2/2",
+         "lever_m": 0.75,
+         "moment_nm": 131.3,
+         "text": "P2·H2/2"
+        }
+       ],
+       "moment_nm": 294.1
+      }
+     },
      "totals": {
       "vertical_fix_load_n": 172.0,
       "ordinary_wind_load_n": 283.6,
@@ -1464,15 +2706,21 @@
      "load_rows": [
       {
        "source_type": "DIRECT_OBJECT",
+       "elevation_m": 8.15,
+       "load_center_height_m": 6.5,
+       "wind_moment_nm": 705.3,
        "name": "DO1",
        "quantity": 1,
        "fix_load_n": 56.9,
        "projected_area_m2": 0.049,
        "wind_coefficient": 1.0,
-       "wind_load_n": 108.5
+       "wind_load_n": 108.5,
+       "unit_wind_load_n": 108.5,
+       "unit_fix_load_n": 56.9
       },
       {
        "source_type": "POLE",
+       "elevation_m": 8.15,
        "name": "Pole-1",
        "quantity": 1,
        "fix_load_n": 115.1,
@@ -1480,10 +2728,13 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 175.1,
        "load_center_height_m": 5.75,
-       "wind_moment_nm": 1006.8
+       "wind_moment_nm": 1006.8,
+       "unit_wind_load_n": 175.1,
+       "unit_fix_load_n": 115.1
       },
       {
        "source_type": "POLE",
+       "elevation_m": 6.65,
        "name": "Pole-2",
        "quantity": 1,
        "fix_load_n": 628.6,
@@ -1491,9 +2742,56 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 931.4,
        "load_center_height_m": 2.187,
-       "wind_moment_nm": 2037.0
+       "wind_moment_nm": 2037.0,
+       "unit_wind_load_n": 931.4,
+       "unit_fix_load_n": 628.6
       }
      ],
+     "equations": {
+      "dimensions_m": {
+       "H1": 8.15,
+       "H2": 1.5,
+       "H3": 5.0,
+       "H4": 1.65,
+       "H3′": 2.187
+      },
+      "wind": {
+       "text": "Mp2 = P1·(H1 − H4) + P2·(H2/2 + H3) + P3·H3′",
+       "terms": [
+        {
+         "symbol": "P1",
+         "name": "DO1",
+         "quantity": 1,
+         "unit_load_n": 108.5,
+         "lever": "(H1 − H4)",
+         "lever_m": 6.5,
+         "moment_nm": 705.3,
+         "text": "P1·(H1 − H4)"
+        },
+        {
+         "symbol": "P2",
+         "name": "Pole-1",
+         "quantity": 1,
+         "unit_load_n": 175.1,
+         "lever": "(H2/2 + H3)",
+         "lever_m": 5.75,
+         "moment_nm": 1006.8,
+         "text": "P2·(H2/2 + H3)"
+        },
+        {
+         "symbol": "P3",
+         "name": "Pole-2",
+         "quantity": 1,
+         "unit_load_n": 931.4,
+         "lever": "H3′",
+         "lever_m": 2.187,
+         "moment_nm": 2037.0,
+         "text": "P3·H3′"
+        }
+       ],
+       "moment_nm": 3749.1
+      }
+     },
      "totals": {
       "vertical_fix_load_n": 800.6,
       "ordinary_wind_load_n": 1215.0,
@@ -1521,15 +2819,21 @@
      "load_rows": [
       {
        "source_type": "DIRECT_OBJECT",
+       "elevation_m": 8.15,
+       "load_center_height_m": 8.15,
+       "wind_moment_nm": 884.3,
        "name": "DO1",
        "quantity": 1,
        "fix_load_n": 56.9,
        "projected_area_m2": 0.049,
        "wind_coefficient": 1.0,
-       "wind_load_n": 108.5
+       "wind_load_n": 108.5,
+       "unit_wind_load_n": 108.5,
+       "unit_fix_load_n": 56.9
       },
       {
        "source_type": "POLE",
+       "elevation_m": 8.15,
        "name": "Pole-1",
        "quantity": 1,
        "fix_load_n": 115.1,
@@ -1537,10 +2841,13 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 175.1,
        "load_center_height_m": 7.4,
-       "wind_moment_nm": 1295.7
+       "wind_moment_nm": 1295.7,
+       "unit_wind_load_n": 175.1,
+       "unit_fix_load_n": 115.1
       },
       {
        "source_type": "POLE",
+       "elevation_m": 6.65,
        "name": "Pole-2",
        "quantity": 1,
        "fix_load_n": 628.6,
@@ -1548,10 +2855,13 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 931.4,
        "load_center_height_m": 3.837,
-       "wind_moment_nm": 3573.8
+       "wind_moment_nm": 3573.8,
+       "unit_wind_load_n": 931.4,
+       "unit_fix_load_n": 628.6
       },
       {
        "source_type": "POLE",
+       "elevation_m": 1.65,
        "name": "Pole-3",
        "quantity": 1,
        "fix_load_n": 288.6,
@@ -1559,9 +2869,66 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 423.1,
        "load_center_height_m": 0.825,
-       "wind_moment_nm": 349.1
+       "wind_moment_nm": 349.1,
+       "unit_wind_load_n": 423.1,
+       "unit_fix_load_n": 288.6
       }
      ],
+     "equations": {
+      "dimensions_m": {
+       "H1": 8.15,
+       "H2": 1.5,
+       "H3": 5.0,
+       "H4": 1.65,
+       "H3′": 2.187
+      },
+      "wind": {
+       "text": "Mp3 = P1·H1 + P2·(H2/2 + H3 + H4) + P3·(H3′ + H4) + P4·H4/2",
+       "terms": [
+        {
+         "symbol": "P1",
+         "name": "DO1",
+         "quantity": 1,
+         "unit_load_n": 108.5,
+         "lever": "H1",
+         "lever_m": 8.15,
+         "moment_nm": 884.3,
+         "text": "P1·H1"
+        },
+        {
+         "symbol": "P2",
+         "name": "Pole-1",
+         "quantity": 1,
+         "unit_load_n": 175.1,
+         "lever": "(H2/2 + H3 + H4)",
+         "lever_m": 7.4,
+         "moment_nm": 1295.7,
+         "text": "P2·(H2/2 + H3 + H4)"
+        },
+        {
+         "symbol": "P3",
+         "name": "Pole-2",
+         "quantity": 1,
+         "unit_load_n": 931.4,
+         "lever": "(H3′ + H4)",
+         "lever_m": 3.837,
+         "moment_nm": 3573.8,
+         "text": "P3·(H3′ + H4)"
+        },
+        {
+         "symbol": "P4",
+         "name": "Pole-3",
+         "quantity": 1,
+         "unit_load_n": 423.1,
+         "lever": "H4/2",
+         "lever_m": 0.825,
+         "moment_nm": 349.1,
+         "text": "P4·H4/2"
+        }
+       ],
+       "moment_nm": 6102.9
+      }
+     },
      "totals": {
       "vertical_fix_load_n": 1089.2,
       "ordinary_wind_load_n": 1638.1,
@@ -1661,6 +3028,10 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 17.0,
        "horizontal_load_distance_m": 0.09,
+       "wind_load_distance_m": 0.09,
+       "unit_fix_load_n": 9.4,
+       "unit_front_wind_load_n": 17.0,
+       "unit_wind_load_n": 17.0,
        "moment_due_to_fix_load_nm": 0.8,
        "moment_due_to_wind_load_nm": 1.5
       },
@@ -1674,6 +3045,10 @@
        "wind_coefficient": 1.0,
        "wind_load_n": 287.8,
        "horizontal_load_distance_m": 0.18,
+       "wind_load_distance_m": 0.18,
+       "unit_fix_load_n": 137.3,
+       "unit_front_wind_load_n": 287.8,
+       "unit_wind_load_n": 287.8,
        "moment_due_to_fix_load_nm": 24.7,
        "moment_due_to_wind_load_nm": 51.8
       }
@@ -1690,6 +3065,63 @@
       "limit_ratio": 1.0,
       "status_code": "OK",
       "status_display": "O.K"
+     },
+     "equations": {
+      "dimensions_m": {
+       "L1": 0.18
+      },
+      "fix_load": {
+       "text": "Mw1 = W1·L1/2 + W2·L1",
+       "terms": [
+        {
+         "symbol": "W1",
+         "name": "Arm-1",
+         "quantity": 1,
+         "unit_load_n": 9.4,
+         "lever": "L1/2",
+         "lever_m": 0.09,
+         "moment_nm": 0.8,
+         "text": "W1·L1/2"
+        },
+        {
+         "symbol": "W2",
+         "name": "AO-11",
+         "quantity": 1,
+         "unit_load_n": 137.3,
+         "lever": "L1",
+         "lever_m": 0.18,
+         "moment_nm": 24.7,
+         "text": "W2·L1"
+        }
+       ],
+       "moment_nm": 25.5
+      },
+      "wind": {
+       "text": "Mp1 = P1·L1/2 + P2·L1",
+       "terms": [
+        {
+         "symbol": "P1",
+         "name": "Arm-1",
+         "quantity": 1,
+         "unit_load_n": 17.0,
+         "lever": "L1/2",
+         "lever_m": 0.09,
+         "moment_nm": 1.5,
+         "text": "P1·L1/2"
+        },
+        {
+         "symbol": "P2",
+         "name": "AO-11",
+         "quantity": 1,
+         "unit_load_n": 287.8,
+         "lever": "L1",
+         "lever_m": 0.18,
+         "moment_nm": 51.8,
+         "text": "P2·L1"
+        }
+       ],
+       "moment_nm": 53.3
+      }
      }
     }
    ],
@@ -1705,41 +3137,62 @@
      "section_modulus_cm3": 89.81,
      "load_rows": [
       {
-       "source_type": "ARM",
-       "name": "Arm-1",
-       "quantity": 1,
-       "fix_load_n": 146.7,
-       "wind_load_n": 304.8
-      },
-      {
        "source_type": "DIRECT_OBJECT",
+       "elevation_m": 9.0,
+       "load_center_height_m": 9.0,
+       "wind_moment_nm": 2391.3,
        "name": "DO1",
        "quantity": 2,
        "fix_load_n": 113.8,
        "projected_area_m2": 0.12,
        "wind_coefficient": 1.0,
-       "wind_load_n": 265.7
+       "wind_load_n": 265.7,
+       "unit_wind_load_n": 132.85,
+       "unit_fix_load_n": 56.9
       },
       {
        "source_type": "OVERHEAD_WIRE",
-       "name": "OHW-1",
-       "quantity": 1,
-       "fix_load_n": 9.3,
-       "projected_area_m2": 0.05,
-       "wind_coefficient": 1.0,
-       "wind_load_n": 110.7
-      },
-      {
-       "source_type": "OVERHEAD_WIRE",
+       "elevation_m": 8.0,
+       "load_center_height_m": 8.0,
+       "wind_moment_nm": 0.0,
        "name": "OHW-2",
        "quantity": 1,
        "fix_load_n": 9.3,
        "projected_area_m2": 0.0,
        "wind_coefficient": 1.0,
-       "wind_load_n": 0.0
+       "wind_load_n": 0.0,
+       "unit_wind_load_n": 0.0,
+       "unit_fix_load_n": 9.3
+      },
+      {
+       "source_type": "OVERHEAD_WIRE",
+       "elevation_m": 6.0,
+       "load_center_height_m": 6.0,
+       "wind_moment_nm": 664.2,
+       "name": "OHW-1",
+       "quantity": 1,
+       "fix_load_n": 9.3,
+       "projected_area_m2": 0.05,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 110.7,
+       "unit_wind_load_n": 110.7,
+       "unit_fix_load_n": 9.3
+      },
+      {
+       "source_type": "ARM",
+       "name": "Arm-1",
+       "quantity": 1,
+       "fix_load_n": 146.7,
+       "wind_load_n": 304.8,
+       "wind_moment_nm": 3078.5,
+       "elevation_m": 10.1,
+       "load_center_height_m": 10.1,
+       "unit_wind_load_n": 304.8,
+       "unit_fix_load_n": 146.7
       },
       {
        "source_type": "POLE",
+       "elevation_m": 10.1,
        "name": "Pole-1",
        "quantity": 1,
        "fix_load_n": 1170.9,
@@ -1747,10 +3200,13 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 1937.3,
        "load_center_height_m": 4.433,
-       "wind_moment_nm": 8588.1
+       "wind_moment_nm": 8588.1,
+       "unit_wind_load_n": 1937.3,
+       "unit_fix_load_n": 1170.9
       },
       {
        "source_type": "POLE",
+       "elevation_m": 0.1,
        "name": "Pole-2",
        "quantity": 1,
        "fix_load_n": 16.5,
@@ -1758,16 +3214,96 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 27.9,
        "load_center_height_m": 0.05,
-       "wind_moment_nm": 1.4
+       "wind_moment_nm": 1.4,
+       "unit_wind_load_n": 27.9,
+       "unit_fix_load_n": 16.5
       }
      ],
+     "equations": {
+      "dimensions_m": {
+       "H1": 10.1,
+       "H2": 10.0,
+       "H3": 0.1,
+       "H4": 9.0,
+       "H5": 8.0,
+       "H6": 6.0,
+       "H7": 5.0,
+       "H2′": 4.333
+      },
+      "wind": {
+       "text": "Mp2 = 2·P1·H4 + P2·H5 + P3·H6 + P4·H1 + P5·(H2′ + H3) + P6·H3/2",
+       "terms": [
+        {
+         "symbol": "P1",
+         "name": "DO1",
+         "quantity": 2,
+         "unit_load_n": 132.85,
+         "lever": "H4",
+         "lever_m": 9.0,
+         "moment_nm": 2391.3,
+         "text": "2·P1·H4"
+        },
+        {
+         "symbol": "P2",
+         "name": "OHW-2",
+         "quantity": 1,
+         "unit_load_n": 0.0,
+         "lever": "H5",
+         "lever_m": 8.0,
+         "moment_nm": 0.0,
+         "text": "P2·H5"
+        },
+        {
+         "symbol": "P3",
+         "name": "OHW-1",
+         "quantity": 1,
+         "unit_load_n": 110.7,
+         "lever": "H6",
+         "lever_m": 6.0,
+         "moment_nm": 664.2,
+         "text": "P3·H6"
+        },
+        {
+         "symbol": "P4",
+         "name": "Arm-1",
+         "quantity": 1,
+         "unit_load_n": 304.8,
+         "lever": "H1",
+         "lever_m": 10.1,
+         "moment_nm": 3078.5,
+         "text": "P4·H1"
+        },
+        {
+         "symbol": "P5",
+         "name": "Pole-1",
+         "quantity": 1,
+         "unit_load_n": 1937.3,
+         "lever": "(H2′ + H3)",
+         "lever_m": 4.433,
+         "moment_nm": 8588.1,
+         "text": "P5·(H2′ + H3)"
+        },
+        {
+         "symbol": "P6",
+         "name": "Pole-2",
+         "quantity": 1,
+         "unit_load_n": 27.9,
+         "lever": "H3/2",
+         "lever_m": 0.05,
+         "moment_nm": 1.4,
+         "text": "P6·H3/2"
+        }
+       ],
+       "moment_nm": 14723.5
+      }
+     },
      "totals": {
       "vertical_fix_load_n": 1466.5,
       "ordinary_wind_load_n": 2646.4,
       "wire_wind_tension_n": 999.6,
       "resultant_horizontal_load_n": 2254.0,
       "moment_due_to_arm_fix_load_nm": 25.5,
-      "ordinary_wind_moment_nm": 11336.9,
+      "ordinary_wind_moment_nm": 14723.5,
       "wire_tension_moment_nm": 4791.0,
       "combined_moment_nm": 12317.6,
       "bending_stress_n_mm2": 137.2,
@@ -1787,41 +3323,62 @@
      "section_modulus_cm3": 89.81,
      "load_rows": [
       {
-       "source_type": "ARM",
-       "name": "Arm-1",
-       "quantity": 1,
-       "fix_load_n": 146.7,
-       "wind_load_n": 304.8
-      },
-      {
        "source_type": "DIRECT_OBJECT",
+       "elevation_m": 9.0,
+       "load_center_height_m": 8.9,
+       "wind_moment_nm": 2364.7,
        "name": "DO1",
        "quantity": 2,
        "fix_load_n": 113.8,
        "projected_area_m2": 0.12,
        "wind_coefficient": 1.0,
-       "wind_load_n": 265.7
+       "wind_load_n": 265.7,
+       "unit_wind_load_n": 132.85,
+       "unit_fix_load_n": 56.9
       },
       {
        "source_type": "OVERHEAD_WIRE",
-       "name": "OHW-1",
-       "quantity": 1,
-       "fix_load_n": 9.3,
-       "projected_area_m2": 0.05,
-       "wind_coefficient": 1.0,
-       "wind_load_n": 110.7
-      },
-      {
-       "source_type": "OVERHEAD_WIRE",
+       "elevation_m": 8.0,
+       "load_center_height_m": 7.9,
+       "wind_moment_nm": 0.0,
        "name": "OHW-2",
        "quantity": 1,
        "fix_load_n": 9.3,
        "projected_area_m2": 0.0,
        "wind_coefficient": 1.0,
-       "wind_load_n": 0.0
+       "wind_load_n": 0.0,
+       "unit_wind_load_n": 0.0,
+       "unit_fix_load_n": 9.3
+      },
+      {
+       "source_type": "OVERHEAD_WIRE",
+       "elevation_m": 6.0,
+       "load_center_height_m": 5.9,
+       "wind_moment_nm": 653.1,
+       "name": "OHW-1",
+       "quantity": 1,
+       "fix_load_n": 9.3,
+       "projected_area_m2": 0.05,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 110.7,
+       "unit_wind_load_n": 110.7,
+       "unit_fix_load_n": 9.3
+      },
+      {
+       "source_type": "ARM",
+       "name": "Arm-1",
+       "quantity": 1,
+       "fix_load_n": 146.7,
+       "wind_load_n": 304.8,
+       "wind_moment_nm": 3048.0,
+       "elevation_m": 10.1,
+       "load_center_height_m": 10.0,
+       "unit_wind_load_n": 304.8,
+       "unit_fix_load_n": 146.7
       },
       {
        "source_type": "POLE",
+       "elevation_m": 10.1,
        "name": "Pole-1",
        "quantity": 1,
        "fix_load_n": 1170.9,
@@ -1829,16 +3386,86 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 1937.3,
        "load_center_height_m": 4.333,
-       "wind_moment_nm": 8394.3
+       "wind_moment_nm": 8394.3,
+       "unit_wind_load_n": 1937.3,
+       "unit_fix_load_n": 1170.9
       }
      ],
+     "equations": {
+      "dimensions_m": {
+       "H1": 10.1,
+       "H2": 10.0,
+       "H3": 0.1,
+       "H4": 9.0,
+       "H5": 8.0,
+       "H6": 6.0,
+       "H7": 5.0,
+       "H2′": 4.333
+      },
+      "wind": {
+       "text": "Mp1 = 2·P1·(H4 − H3) + P2·(H5 − H3) + P3·(H6 − H3) + P4·H2 + P5·H2′",
+       "terms": [
+        {
+         "symbol": "P1",
+         "name": "DO1",
+         "quantity": 2,
+         "unit_load_n": 132.85,
+         "lever": "(H4 − H3)",
+         "lever_m": 8.9,
+         "moment_nm": 2364.7,
+         "text": "2·P1·(H4 − H3)"
+        },
+        {
+         "symbol": "P2",
+         "name": "OHW-2",
+         "quantity": 1,
+         "unit_load_n": 0.0,
+         "lever": "(H5 − H3)",
+         "lever_m": 7.9,
+         "moment_nm": 0.0,
+         "text": "P2·(H5 − H3)"
+        },
+        {
+         "symbol": "P3",
+         "name": "OHW-1",
+         "quantity": 1,
+         "unit_load_n": 110.7,
+         "lever": "(H6 − H3)",
+         "lever_m": 5.9,
+         "moment_nm": 653.1,
+         "text": "P3·(H6 − H3)"
+        },
+        {
+         "symbol": "P4",
+         "name": "Arm-1",
+         "quantity": 1,
+         "unit_load_n": 304.8,
+         "lever": "H2",
+         "lever_m": 10.0,
+         "moment_nm": 3048.0,
+         "text": "P4·H2"
+        },
+        {
+         "symbol": "P5",
+         "name": "Pole-1",
+         "quantity": 1,
+         "unit_load_n": 1937.3,
+         "lever": "H2′",
+         "lever_m": 4.333,
+         "moment_nm": 8394.3,
+         "text": "P5·H2′"
+        }
+       ],
+       "moment_nm": 14460.1
+      }
+     },
      "totals": {
       "vertical_fix_load_n": 1450.0,
       "ordinary_wind_load_n": 2618.5,
       "wire_wind_tension_n": 999.6,
       "resultant_horizontal_load_n": 2227.9,
       "moment_due_to_arm_fix_load_nm": 25.5,
-      "ordinary_wind_moment_nm": 11127.3,
+      "ordinary_wind_moment_nm": 14460.1,
       "wire_tension_moment_nm": 4711.2,
       "combined_moment_nm": 12093.5,
       "bending_stress_n_mm2": 134.7,
@@ -1858,41 +3485,62 @@
      "section_modulus_cm3": 45.32,
      "load_rows": [
       {
-       "source_type": "ARM",
-       "name": "Arm-1",
-       "quantity": 1,
-       "fix_load_n": 146.7,
-       "wind_load_n": 304.8
-      },
-      {
        "source_type": "DIRECT_OBJECT",
+       "elevation_m": 9.0,
+       "load_center_height_m": 4.0,
+       "wind_moment_nm": 1062.8,
        "name": "DO1",
        "quantity": 2,
        "fix_load_n": 113.8,
        "projected_area_m2": 0.12,
        "wind_coefficient": 1.0,
-       "wind_load_n": 265.7
+       "wind_load_n": 265.7,
+       "unit_wind_load_n": 132.85,
+       "unit_fix_load_n": 56.9
       },
       {
        "source_type": "OVERHEAD_WIRE",
-       "name": "OHW-1",
-       "quantity": 1,
-       "fix_load_n": 9.3,
-       "projected_area_m2": 0.05,
-       "wind_coefficient": 1.0,
-       "wind_load_n": 110.7
-      },
-      {
-       "source_type": "OVERHEAD_WIRE",
+       "elevation_m": 8.0,
+       "load_center_height_m": 3.0,
+       "wind_moment_nm": 0.0,
        "name": "OHW-2",
        "quantity": 1,
        "fix_load_n": 9.3,
        "projected_area_m2": 0.0,
        "wind_coefficient": 1.0,
-       "wind_load_n": 0.0
+       "wind_load_n": 0.0,
+       "unit_wind_load_n": 0.0,
+       "unit_fix_load_n": 9.3
+      },
+      {
+       "source_type": "OVERHEAD_WIRE",
+       "elevation_m": 6.0,
+       "load_center_height_m": 1.0,
+       "wind_moment_nm": 110.7,
+       "name": "OHW-1",
+       "quantity": 1,
+       "fix_load_n": 9.3,
+       "projected_area_m2": 0.05,
+       "wind_coefficient": 1.0,
+       "wind_load_n": 110.7,
+       "unit_wind_load_n": 110.7,
+       "unit_fix_load_n": 9.3
+      },
+      {
+       "source_type": "ARM",
+       "name": "Arm-1",
+       "quantity": 1,
+       "fix_load_n": 146.7,
+       "wind_load_n": 304.8,
+       "wind_moment_nm": 1554.5,
+       "elevation_m": 10.1,
+       "load_center_height_m": 5.1,
+       "unit_wind_load_n": 304.8,
+       "unit_fix_load_n": 146.7
       },
       {
        "source_type": "POLE",
+       "elevation_m": 10.1,
        "name": "Pole-1",
        "quantity": 1,
        "fix_load_n": 475.6,
@@ -1900,16 +3548,86 @@
        "wind_coefficient": 0.7,
        "wind_load_n": 795.0,
        "load_center_height_m": 2.334,
-       "wind_moment_nm": 1855.5
+       "wind_moment_nm": 1855.5,
+       "unit_wind_load_n": 795.0,
+       "unit_fix_load_n": 475.6
       }
      ],
+     "equations": {
+      "dimensions_m": {
+       "H1": 10.1,
+       "H2": 10.0,
+       "H3": 0.1,
+       "H4": 9.0,
+       "H5": 8.0,
+       "H6": 6.0,
+       "H7": 5.0,
+       "H2′": 7.234
+      },
+      "wind": {
+       "text": "Mp1′ = 2·P1·(H4 − H7) + P2·(H5 − H7) + P3·(H6 − H7) + P4·(H1 − H7) + P5·(H2′ + H3 − H7)",
+       "terms": [
+        {
+         "symbol": "P1",
+         "name": "DO1",
+         "quantity": 2,
+         "unit_load_n": 132.85,
+         "lever": "(H4 − H7)",
+         "lever_m": 4.0,
+         "moment_nm": 1062.8,
+         "text": "2·P1·(H4 − H7)"
+        },
+        {
+         "symbol": "P2",
+         "name": "OHW-2",
+         "quantity": 1,
+         "unit_load_n": 0.0,
+         "lever": "(H5 − H7)",
+         "lever_m": 3.0,
+         "moment_nm": 0.0,
+         "text": "P2·(H5 − H7)"
+        },
+        {
+         "symbol": "P3",
+         "name": "OHW-1",
+         "quantity": 1,
+         "unit_load_n": 110.7,
+         "lever": "(H6 − H7)",
+         "lever_m": 1.0,
+         "moment_nm": 110.7,
+         "text": "P3·(H6 − H7)"
+        },
+        {
+         "symbol": "P4",
+         "name": "Arm-1",
+         "quantity": 1,
+         "unit_load_n": 304.8,
+         "lever": "(H1 − H7)",
+         "lever_m": 5.1,
+         "moment_nm": 1554.5,
+         "text": "P4·(H1 − H7)"
+        },
+        {
+         "symbol": "P5",
+         "name": "Pole-1",
+         "quantity": 1,
+         "unit_load_n": 795.0,
+         "lever": "(H2′ + H3 − H7)",
+         "lever_m": 2.334,
+         "moment_nm": 1855.5,
+         "text": "P5·(H2′ + H3 − H7)"
+        }
+       ],
+       "moment_nm": 4583.5
+      }
+     },
      "totals": {
       "vertical_fix_load_n": 754.7,
       "ordinary_wind_load_n": 1476.2,
       "wire_wind_tension_n": 999.6,
       "resultant_horizontal_load_n": 1231.5,
       "moment_due_to_arm_fix_load_nm": 25.5,
-      "ordinary_wind_moment_nm": 3889.9,
+      "ordinary_wind_moment_nm": 4583.5,
       "wire_tension_moment_nm": 798.5,
       "combined_moment_nm": 3976.2,
       "bending_stress_n_mm2": 87.7,

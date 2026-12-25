@@ -1,6 +1,6 @@
 """d_st=3 Square Baseplate, 8 ribs and 8 bolts.
 
-Ported from python_calc ``calculation/baseplate/standard_3/square_8_rib_8_bolt.py`` (commit 1023882).
+Ported from python_calc ``calculation/baseplate/standard_3/square_8_rib_8_bolt.py`` (commit f247ef0).
 """
 
 from app.engine.domain.baseplate import BaseplateType, Square8Rib8BoltBaseplate

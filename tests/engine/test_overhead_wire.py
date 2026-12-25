@@ -1,6 +1,6 @@
 """Tests for OHW load, tension, moment, and aggregation.
 
-Ported from python_calc ``tests/test_overhead_wire.py`` (commit 1023882).
+Ported from python_calc ``tests/test_overhead_wire.py`` (commit f247ef0).
 """
 
 import unittest

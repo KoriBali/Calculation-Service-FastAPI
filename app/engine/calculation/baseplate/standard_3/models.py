@@ -1,6 +1,6 @@
 """Inputs and semantic results shared by d_st=3 Baseplate calculators.
 
-Ported from python_calc ``calculation/baseplate/standard_3/models.py`` (commit 1023882).
+Ported from python_calc ``calculation/baseplate/standard_3/models.py`` (commit f247ef0).
 """
 
 from dataclasses import dataclass

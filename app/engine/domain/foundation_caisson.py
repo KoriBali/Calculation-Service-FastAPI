@@ -1,6 +1,6 @@
 """Domain objects for Foundation Caisson input and calculation results.
 
-Ported from python_calc ``domain/foundation_caisson.py`` (commit 1023882).
+Ported from python_calc ``domain/foundation_caisson.py`` (commit f247ef0).
 """
 
 from dataclasses import dataclass

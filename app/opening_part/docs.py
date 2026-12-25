@@ -40,7 +40,10 @@ Envelope `{"success": true, "data": {...}}`. Semua angka sudah final.
   - `bending_stress_n_mm2` = momen / Z penentu, `allowable_stress_n_mm2`,
     `utilization_ratio` = stress / allowable (python_calc: `safety_factor`),
     `limit_ratio` 1.0, `status` OK bila ratio ≤ 1.0;
-  - `engineering_note`: catatan report (bahasa Jepang) dari python_calc.
+  - `engineering_note`: catatan report (bahasa Jepang) dari python_calc;
+  - `equations`: persamaan momen angin di `moment_evaluation_height_m`, bentuknya sama
+    dengan `evaluated_positions[].equations` di `pole/calculate`. Hanya momen angin; stress
+    opening memakai momen gabungan `max_bending_moment_nm`.
 
 Pembulatan: nilai yang dibulatkan python_calc (R/R0, sudut Box dan R-Type, Ix/Iy, Z,
 stress, ratio) dikirim apa adanya. Nilai yang python_calc biarkan presisi penuh (Box c..h,

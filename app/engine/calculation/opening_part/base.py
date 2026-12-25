@@ -1,6 +1,6 @@
 """Contracts for design-standard-specific Opening Part methods.
 
-Ported from python_calc ``calculation/opening_part/base.py`` (commit 1023882).
+Ported from python_calc ``calculation/opening_part/base.py`` (commit f247ef0).
 """
 
 from abc import ABC, abstractmethod

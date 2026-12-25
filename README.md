@@ -43,6 +43,7 @@ calculation_service/
 │   │   │                      #   baseplate, foundation caisson, structure)
 │   │   ├── adapters.py        # schema -> objek engine
 │   │   ├── pole_inputs.py     # request tiang -> design standard + objek engine
+│   │   ├── moment_equations.py # persamaan momen d_st 3 (pole, arm, opening part)
 │   │   ├── errors.py          # 400 body bukan JSON object, 422 input tidak valid
 │   │   └── response.py        # amplop {success, data, unique_code}
 │   └── <fitur>/               # pole/ (POST /api/pole/calculate),
@@ -74,7 +75,7 @@ Aturan:
   `opening_part`, `baseplate`, dan `foundation_caisson`, supaya hasilnya sama persis dengan
   endpoint masing-masing.
   Arahnya satu: tidak ada fitur yang meng-import `structure`.
-- Engine adalah salinan python_calc commit `1023882` (python_calc_v3: rumus, rounding,
+- Engine adalah salinan python_calc commit `f247ef0` (python_calc_v3: rumus, rounding,
   policy per design standard, baseplate d_st 3, Smart opening, Foundation Caisson d_st 3). Commit-nya tercatat di
   `PYTHON_CALC_COMMIT` (`app/engine/__init__.py`) dan tampil di `GET /`. `tools/port_engine.sh` menyalin file, menulis
   ulang import (`domain.` → `app.engine.domain.`, dst.), lalu menerapkan
@@ -86,7 +87,8 @@ Aturan:
   bagian test caisson yang memakai `application/output/` (tidak diport). Engine
   jangan diubah langsung tanpa memperbarui patch, karena port berikutnya menimpanya.
 - Yang tidak diport: `application/output/` python_calc (penyusun nomor report PDF
-  lama). Response API disusun `app/<fitur>/mappers.py`; layout report adalah tugas gateway.
+  lama), kecuali `equations.py` (notasi persamaan momen d_st 3) yang disalin ke
+  `app/engine/equations.py` dan dipakai lewat `app/shared/moment_equations.py`. Response API disusun `app/<fitur>/mappers.py`; layout report adalah tugas gateway.
   Untuk d_st 3, setiap nilai angka output python_calc tetap ada di response dengan
   rumus python_calc, dijaga `tests/api/test_dst3_python_calc_v2_parity.py`. Setelah
   port commit python_calc baru, jalankan ulang

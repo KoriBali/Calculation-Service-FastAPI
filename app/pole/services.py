@@ -15,6 +15,7 @@ from app.shared.schemas.pole_request import (
     PoleStandard7Request,
 )
 from app.shared.errors import CalculationInputError
+from app.shared.moment_equations import arm_moment_equations, pole_moment_equations
 from app.shared.pole_inputs import pole_engine_inputs
 
 
@@ -49,7 +50,9 @@ class _Calculated:
         }
 
 
-def calculate_pole(request: PoleCalculationRequest) -> dict:
+def calculate_pole(request: PoleCalculationRequest, *, opening_heights_m: tuple[float, ...] = ()) -> dict:
+    """``opening_heights_m`` only adds H symbols to the d_st 3 moment equations, so
+    they match the equations of the opening parts on the same pole."""
     if isinstance(request, PoleStandard7Request):
         calculated = _calculate(
             request,
@@ -79,7 +82,23 @@ def calculate_pole(request: PoleCalculationRequest) -> dict:
                 arm_assembly=ArmAssembly(arm_parts) if arm_parts else None,
             ),
         )
-        return map_standard_3(request=request, **calculated.shared())
+        return map_standard_3(
+            request=request,
+            pole_equations=pole_moment_equations(
+                standard=calculated.standard,
+                poles=calculated.poles,
+                direct_objects=calculated.direct_objects,
+                wires=calculated.wires,
+                arm_parts=calculated.arm_parts,
+                base_elevation_m=request.base_elevation_m,
+                positions=calculated.positions,
+                opening_heights_m=opening_heights_m,
+            ),
+            arm_equations=arm_moment_equations(
+                calculated.standard, calculated.arm_parts, calculated.arm_results
+            ),
+            **calculated.shared(),
+        )
 
     raise TypeError(f"Unsupported request {type(request).__name__}")
 

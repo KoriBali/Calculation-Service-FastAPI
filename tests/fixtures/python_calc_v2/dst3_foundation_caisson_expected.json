@@ -1,5 +1,5 @@
 {
- "python_calc_v2_commit": "1023882",
+ "python_calc_v2_commit": "f247ef0",
  "generated_by": "tools/make_python_calc_v2_fixtures.py",
  "scenarios": {
   "case3_round_and_square": [

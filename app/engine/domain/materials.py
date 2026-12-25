@@ -1,6 +1,6 @@
 """Material definitions used by structural domain objects.
 
-Ported from python_calc ``domain/materials.py`` (commit 1023882).
+Ported from python_calc ``domain/materials.py`` (commit f247ef0).
 """
 
 from dataclasses import dataclass

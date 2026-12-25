@@ -1,6 +1,6 @@
 """VBA-compatible d_st=3 Smart Opening calculation.
 
-Ported from python_calc ``calculation/opening_part/standard_3/smart.py`` (commit 1023882).
+Ported from python_calc ``calculation/opening_part/standard_3/smart.py`` (commit f247ef0).
 """
 
 from dataclasses import dataclass
